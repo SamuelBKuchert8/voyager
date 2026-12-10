@@ -46,7 +46,7 @@ flowchart LR
       WW -->|"'Voyager' detectado"| CORE
       CORE --> UI
     end
-    TFT["Tela 2,4&quot; ST7789<br/>+ touch XPT2046"]
+    TFT["Tela 2,4 pol. ST7789<br/>+ touch XPT2046"]
     subgraph WR["ESP32-WROOM-32 · som"]
       direction TB
       MIX["Mixer de áudio<br/>voz × música"]
