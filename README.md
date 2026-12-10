@@ -34,52 +34,44 @@ Assistentes comerciais pedem uma troca difícil: um microfone ligado o tempo tod
 ## Arquitetura
 
 ```mermaid
-flowchart LR
-  subgraph DEV["Dispositivo (tudo local)"]
-    direction LR
-    MIC["INMP441<br/>microfone I2S"]
-    subgraph S3["ESP32-S3 N16R8 · cérebro"]
-      direction TB
-      WW["Wake word local<br/>microWakeWord · TFLite Micro"]
-      CORE["Gerenciador de conversa<br/>FreeRTOS · PSRAM 8 MB"]
-      UI["Interface<br/>clima · agenda · música"]
-      WW -->|"'Voyager' detectado"| CORE
-      CORE --> UI
-    end
-    TFT["Tela 2,4 pol. ST7789<br/>+ touch XPT2046"]
-    subgraph WR["ESP32-WROOM-32 · som"]
-      direction TB
-      MIX["Mixer de áudio<br/>voz × música"]
-      BT["Bluetooth<br/>A2DP + AVRCP"]
-      BT --> MIX
-    end
-    AMP["MAX98357A<br/>classe D · 3 W"]
-    SPK(("Alto-falante<br/>4 Ω"))
-    MIC -->|"I2S 16 kHz"| WW
-    UI <-->|"SPI 40 MHz"| TFT
-    CORE <-->|"UART 921600 baud<br/>voz ↓ · metadados ↑"| MIX
-    MIX -->|"I2S"| AMP --> SPK
+flowchart TB
+  MIC["🎙️ INMP441<br/>microfone I2S"]
+  TFT["🖥️ Tela 2,4 pol. ST7789<br/>touch XPT2046"]
+
+  subgraph S3["ESP32-S3 N16R8 · cérebro"]
+    WW["Wake word local<br/>microWakeWord + TFLite Micro"]
+    CORE["Gerenciador de conversa<br/>FreeRTOS · PSRAM 8 MB"]
+    UI["Interface<br/>clima · agenda · música"]
   end
 
-  PHONE["Celular"] <-->|"música"| BT
+  subgraph WR["ESP32-WROOM-32 · som"]
+    MIX["Mixer de áudio<br/>voz × música"]
+    BT["Bluetooth A2DP + AVRCP"]
+  end
 
-  subgraph CLOUD["Internet (só quando necessário, TLS)"]
-    direction TB
+  AMP["🔊 MAX98357A + alto-falante 4 Ω"]
+  PHONE["📱 Celular"]
+
+  subgraph CLOUD["Internet · TLS · só quando necessário"]
     GEM["Gemini Live<br/>voz ↔ voz"]
-    WX["Open-Meteo + METAR<br/>clima"]
+    WX["Open-Meteo + METAR"]
     ART["iTunes · Deezer<br/>capas"]
     GAS["Apps Script<br/>na conta do usuário"]
   end
 
-  CORE ==>|"WebSocket, só após a wake word"| GEM
-  CORE -.->|"HTTPS periódico, sem áudio"| WX
-  CORE -.->|"HTTPS, sem áudio"| ART
-  CORE -.->|"HTTPS + TOKEN"| GAS
+  MIC -->|"I2S 16 kHz · nunca sai do aparelho"| WW
+  WW -->|"'Voyager' detectado"| CORE
+  CORE --> UI
+  UI <-->|"SPI 40 MHz"| TFT
+  CORE <-->|"UART 921600 baud"| MIX
+  BT --> MIX
+  MIX -->|"I2S"| AMP
+  PHONE <-->|"música"| BT
 
-  classDef local fill:#eef7f1,stroke:#3e9a6e,color:#16181d
-  classDef cloud fill:#eef3fb,stroke:#4f70b8,color:#16181d
-  class MIC,TFT,AMP,SPK,WW,CORE,UI,MIX,BT local
-  class GEM,WX,ART,GAS cloud
+  CORE ==>|"WebSocket, só após a wake word"| GEM
+  CORE -.->|"sem áudio"| WX
+  CORE -.->|"sem áudio"| ART
+  CORE -.->|"TOKEN"| GAS
 ```
 
 ### Caminho de uma pergunta
