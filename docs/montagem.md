@@ -45,11 +45,11 @@ O Battery Shield tem mais de um pino de 5 V e de GND: use um par para cada placa
 | SD, GAIN | soltos (liga, ganho de 9 dB) |
 | + / − | alto-falante |
 
-## Etapa 5 — Tela 2,8" ST7789 (SPI2 do S3)
+## Etapa 5 — Tela 2,4" ST7789 (SPI2 do S3)
 
 | Tela | ESP32-S3 |
 |---|---|
-| VCC | 3V3 (o 1º pino 3V3; confira na sua placa: o módulo TPM408 também aceita 5 V) |
+| VCC | 3V3 do **ESP32-WROOM** (no 3V3 do S3 a tela não ligou nos testes; o GND é comum) |
 | GND | G (lado do GPIO21) |
 | CS | GPIO15 |
 | RESET | GPIO4 |

@@ -9,7 +9,7 @@
 | Microfone INMP441 | 1 | I2S, 3,3 V |
 | Amplificador MAX98357A | 1 | I2S classe D, até 3 W |
 | Alto-falante 4–8 Ω, 3 W | 1 | |
-| Tela TFT 2,8" 240×320 ST7789 com touch (placa TPM408) | 1 | SPI + touch resistivo XPT2046. A ILI9341 2,4" também funciona (`TFT_DRIVER 0`) |
+| Tela TFT 2,4" 240×320 ST7789 com touch e slot SD | 1 | SPI + touch resistivo XPT2046 |
 | Battery Shield V8 (2× 18650), saída 5 V / 3 A | 1 | Opcional: para testes, o USB do computador basta |
 | Jumpers fêmea-fêmea | — | Ligação direta pino a pino, sem protoboard. Fios curtos na tela; na versão final, solde ou use conectores |
 | Caixa | 1 | Protótipo em papelão; versão final em madeira, com frente inclinada (modelada no Fusion) |
