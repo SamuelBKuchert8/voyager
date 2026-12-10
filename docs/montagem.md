@@ -59,7 +59,7 @@ O Battery Shield tem mais de um pino de 5 V e de GND: use um par para cada placa
 | DC | GPIO16 | azul |
 | SDI (MOSI) | GPIO13 | roxo |
 | SCK | GPIO14 | cinza |
-| LED | 3V3 (ponte para o VCC na própria tela) | amarelo |
+| LED | 3V3 do S3 (o 1º pino 3V3) | amarelo |
 | SDO (MISO) | GPIO21 | laranja |
 
 ## Etapa 6 — Touch XPT2046 (SPI3 próprio)

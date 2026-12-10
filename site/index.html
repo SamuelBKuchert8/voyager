@@ -901,7 +901,7 @@ const W=[
  [3,'tft',['p','tft','DC'],['b','s3','L','16'],'dado ou comando','left'],
  [3,'tft',['p','tft','SDI(MOSI)'],['b','s3','L','13'],'dados para a tela','left'],
  [3,'tft',['p','tft','SCK'],['b','s3','L','14'],'clock do SPI (40 MHz)','left'],
- [3,'v3',['p','tft','LED'],['p','tft','VCC'],'ponte na própria tela: luz de fundo sempre ligada','ui'],
+ [3,'v3',['p','tft','LED'],['b','s3','L',0],'1º pino 3V3 do S3: luz de fundo sempre ligada','left'],
  [3,'tft',['p','tft','SDO(MISO)'],['b','s3','R','21'],'o GPIO21 fica no J3, na fileira de cima',{rs3:'left',x:1262,top:640}],
  [4,'tch',['p','tft','T_CLK'],['b','s3','L','7'],'o touch tem barramento SPI próprio','left'],
  [4,'tch',['p','tft','T_CS'],['b','s3','L','5'],'','left'],
@@ -1058,7 +1058,7 @@ function draw(){const use=USE[cur];
   if(w[5]==='tin'){const p=pt(w[2]);tags+=`<g data-k="${ks}" data-wi="${i}">`+tagAt(w[3],'Tela SDO(MISO)',C[w[1]],on)+`</g>`;return}
   if(w[5]==='t'){const nm=e=>e[0]==='p'&&e[1]==='bat'?`${BATP[e[2]]} · bateria`:lab(e).replace('ESP32-S3','S3');
    tags+=`<g data-k="${ks}" data-wi="${i}">`+tagAt(w[2],nm(w[3]),C[w[1]],on)+tagAt(w[3],nm(w[2]),C[w[1]],on)+`</g>`;return}
-  const d=wpath(w,i),sw=on&&cur>=0?3:2.2,lt=['branco','amarelo','cinza'].includes(JCOL[i]),s=(lt?`<path d="${d}" fill="none" stroke="#5b5670" stroke-width="${sw+1.6}" stroke-linecap="round" stroke-linejoin="round"/>`:'')+`<path data-k="${ks}" data-wi="${i}" d="${d}" fill="none" stroke="${wcol(w,i)}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"><title>${esc(lab(w[2])+' → '+lab(w[3]))}${JCOL[i]?' · fio '+JCOL[i]:''}</title></path>`;
+  const d=wpath(w,i),sw=on&&cur>=0?3:2.2,lt=['branco','amarelo','cinza'].includes(JCOL[i]),s=`<g data-k="${ks}" data-wi="${i}">`+(lt?`<path d="${d}" fill="none" stroke="#5b5670" stroke-width="${sw+1.6}" stroke-linecap="round" stroke-linejoin="round"/>`:'')+`<path d="${d}" fill="none" stroke="${wcol(w,i)}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"><title>${esc(lab(w[2])+' → '+lab(w[3]))}${JCOL[i]?' · fio '+JCOL[i]:''}</title></path></g>`;
   if(on)lit+=s;else dim+=s});
  h+=`<g class="dimg" opacity=".12">${dim}</g>${lit}${tags}`;
  svg.innerHTML=h;
