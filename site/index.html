@@ -440,6 +440,19 @@ code,.chk code,.log,.mapc svg text{font-family:"Inter",sans-serif!important}.log
 .jtag{display:flex;align-items:center;gap:6px;font-style:normal;margin-top:4px;font-size:12.5px;color:#ddd6fe}
 .jdot{width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 2px rgba(255,255,255,.25);flex:none}
 .jname{text-transform:capitalize}
+
+/* bloco da montagem inteiro dentro da tela + zoom */
+.zbar{display:flex;align-items:center;gap:6px;flex:none;margin:0 0 6px}
+.zbar button{width:34px;height:34px;border-radius:10px;border:0;background:#fff;color:var(--ink);font:700 18px "Space Grotesk",sans-serif;cursor:pointer;box-shadow:0 0 0 1px #e4defa}
+.zbar button#zFit{width:auto;padding:0 12px;font-size:13px}
+.zbar button:hover{background:var(--ink);color:#fff}
+.zbar span{font-size:12px;color:var(--mut);margin-left:6px}
+#map.zoomed{cursor:grab}#map.panning{cursor:grabbing}
+#map{touch-action:pan-y}
+@media(min-width:1000px) and (min-height:600px){
+ .mbox{height:100svh!important;padding:92px 0 16px;box-sizing:border-box;scroll-margin-top:0!important;margin-top:0}
+ .mbox .mgrid{min-height:0}
+}
 </style>
 <div class="ap">
 <nav class="topnav" aria-label="Seções"><div class="in"><b><i aria-hidden="true"></i>Voyager</b><span><a href="#privacidade">Privacidade</a><a href="#telas">Telas</a><a href="#clima">Clima</a><a href="#porque">Como funciona</a><a href="https://github.com/SamuelBKuchert8/voyager">GitHub</a><a class="cta" href="#montagem">Montar</a></span></div></nav>
@@ -650,6 +663,22 @@ g.addEventListener('touchstart',stop,{passive:true});
 addEventListener('resize',()=>to(cur,true));
 to(0,true);mark();play();}
 
+
+addEventListener('DOMContentLoaded',()=>{/* zoom e arraste no desenho da montagem */
+const sv=document.getElementById('map'),W0=1250,H0=1190;let vb={x:0,y:0,w:W0,h:H0},drag=null,moved=false;
+const set=()=>{vb.w=Math.min(W0,Math.max(W0/6,vb.w));vb.h=vb.w*H0/W0;vb.x=Math.min(W0-vb.w,Math.max(0,vb.x));vb.y=Math.min(H0-vb.h,Math.max(0,vb.y));
+ sv.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);sv.classList.toggle('zoomed',vb.w<W0-1)};
+const toSvg=(cx,cy)=>{const r=sv.getBoundingClientRect(),s=Math.min(r.width/vb.w,r.height/vb.h),ox=(r.width-vb.w*s)/2,oy=(r.height-vb.h*s)/2;return[vb.x+(cx-r.left-ox)/s,vb.y+(cy-r.top-oy)/s]};
+const zoom=(f,cx,cy)=>{const r=sv.getBoundingClientRect();if(cx==null){cx=r.left+r.width/2;cy=r.top+r.height/2}const[px,py]=toSvg(cx,cy);const nw=Math.min(W0,Math.max(W0/6,vb.w*f)),k=nw/vb.w;vb.x=px-(px-vb.x)*k;vb.y=py-(py-vb.y)*k;vb.w=nw;set()};
+document.getElementById('zIn').onclick=()=>zoom(.7);document.getElementById('zOut').onclick=()=>zoom(1/.7);document.getElementById('zFit').onclick=()=>{vb={x:0,y:0,w:W0,h:H0};set()};
+sv.addEventListener('wheel',e=>{if(!(e.ctrlKey||e.metaKey))return;e.preventDefault();zoom(e.deltaY>0?1.15:1/1.15,e.clientX,e.clientY)},{passive:false});
+sv.addEventListener('dblclick',e=>{e.preventDefault();zoom(.6,e.clientX,e.clientY)});
+sv.addEventListener('pointerdown',e=>{if(vb.w>=W0-1||e.button!==0)return;drag={x:e.clientX,y:e.clientY,vx:vb.x,vy:vb.y};moved=false});
+addEventListener('pointermove',e=>{if(!drag)return;const r=sv.getBoundingClientRect(),s=Math.min(r.width/vb.w,r.height/vb.h),dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>4){moved=true;sv.classList.add('panning')}vb.x=drag.vx-dx/s;vb.y=drag.vy-dy/s;set()});
+addEventListener('pointerup',()=>{drag=null;sv.classList.remove('panning')});
+sv.addEventListener('click',e=>{if(moved){e.stopPropagation();e.preventDefault();moved=false}},true);
+let pd=0;sv.addEventListener('touchmove',e=>{if(e.touches.length!==2)return;e.preventDefault();const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);if(pd)zoom(pd/d,(e.touches[0].clientX+e.touches[1].clientX)/2,(e.touches[0].clientY+e.touches[1].clientY)/2);pd=d},{passive:false});sv.addEventListener('touchend',()=>pd=0);
+});
 const imgs=[...document.querySelectorAll('#hxS img')];let k=0;
 const lbs=[...document.querySelectorAll('#hxL span')];setInterval(()=>{imgs[k].classList.remove('on');lbs[k]&&lbs[k].classList.remove('on');k=(k+1)%imgs.length;imgs[k].classList.add('on');lbs[k]&&lbs[k].classList.add('on')},3200);
 }
@@ -778,6 +807,7 @@ const lbs=[...document.querySelectorAll('#hxL span')];setInterval(()=>{imgs[k].c
   <div class="tabs" id="tabs" role="group" aria-label="Etapas"></div>
   <div class="mgrid">
    <div class="mapc">
+    <div class="zbar" role="group" aria-label="Zoom do desenho"><button type="button" id="zIn" aria-label="Aproximar">+</button><button type="button" id="zOut" aria-label="Afastar">−</button><button type="button" id="zFit" aria-label="Ajustar à tela">Ajustar</button><span>Ctrl + roda ou dois cliques para aproximar · arraste para mover</span></div>
     <svg id="map" viewBox="0 0 1250 1190" font-family="Inter, sans-serif" role="img" aria-label="Diagrama de ligações da Voyager"></svg>
     <div class="leg" id="leg"></div>
  
@@ -785,7 +815,7 @@ const lbs=[...document.querySelectorAll('#hxL span')];setInterval(()=>{imgs[k].c
    <aside class="side" id="side" aria-live="polite"></aside>
   </div>
   </div>
-   <p class="mut mcap">Tudo em escala real (6 px por mm), com as placas vistas de cima, deitadas, antena à esquerda e USB à direita. Os fios correm retos por baixo, em faixas paralelas. Energia e as ligações que teriam de cruzar a placa aparecem como etiquetas com o nome da outra ponta (por exemplo, “5V · bateria”); todas estão na lista abaixo. Siga sempre o nome impresso em cada módulo, não a posição no desenho.</p>
+
   <div class="cards" id="cards" hidden></div>
  </div>
 </section>
@@ -1030,7 +1060,7 @@ function side(){const el=document.getElementById('side');let h='';
  }else if(cur<0){const tot=W.length,ok=W.filter((w,i)=>done[i]).length;
   h+=`<p class="eyebrow">Visão geral</p><h3>Tudo ligado</h3><p>${tot} ligações no total. Escolha uma etapa para montar uma peça por vez, ou clique num pino.</p><p class="eyebrow" style="margin-top:12px">Etapas · ${ok}/${tot}</p><ul class="slist">`;
   STEPS.forEach((s,i)=>{const[a,b]=cnt(i);if(!b)return;h+=`<li><button data-s="${i}"><b>${i}</b>${esc(s.n)}${b?`<em class="${a===b?'ok':''}">${a}/${b}</em>`:''}</button></li>`});
-  h+=`</ul><p class="eyebrow" style="margin-top:14px">Antes de mexer nos fios</p><ul class="dots"><li>Desligue a bateria e o cabo USB.</li><li>Siga o nome impresso em cada módulo, não a posição no desenho.</li><li>Confira cada fio com o multímetro no modo de continuidade.</li><li>O GND tem que ser comum às duas placas.</li></ul>`;
+  h+=`</ul><p class="eyebrow" style="margin-top:14px">Antes de mexer nos fios</p><ul class="dots"><li>Desligue a bateria e o cabo USB.</li><li>Siga o nome impresso em cada módulo, não a posição no desenho.</li><li>Confira cada fio com o multímetro no modo de continuidade.</li><li>O GND tem que ser comum às duas placas.</li></ul><p class="mut" style="font-size:12.5px;margin-top:12px">Desenho em escala real (6 px por mm), placas vistas de cima, antena à esquerda e USB à direita. Fios que cruzariam uma placa aparecem como etiquetas com o nome da outra ponta.</p>`;
  }else{const s=STEPS[cur],[a,b]=cnt(cur);
   h+=`<button class="back" id="bk">← Visão geral</button><p class="eyebrow">Etapa ${cur} de 6${b?` · ${a}/${b} ligações`:''}</p><h3>${s.t}</h3><p>${s.d}</p>`;
   if(s.how)h+=`<ol class="howto">${s.how.map(x=>`<li>${x}</li>`).join('')}</ol>`;
