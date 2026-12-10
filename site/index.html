@@ -72,6 +72,63 @@ a{color:var(--gold)}
  </div>
 </header>
 
+<style>
+.show{background:#0f1220;color:#eef0f6;border-bottom:1px solid #22263a;padding-top:0}
+.show h2{color:#fff}.show .sub{color:#b9bfd6;max-width:62ch;margin:0}
+.stage{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center;margin-top:26px}
+.mod{background:#d42a2a;border:1.5px solid #8f1414;border-radius:12px;padding:10px 12px 10px 34px;position:relative;box-shadow:0 30px 80px -30px rgba(90,110,255,.45)}
+.mod::before{content:"";position:absolute;left:10px;top:12%;bottom:12%;width:8px;background:repeating-linear-gradient(#e8c46a 0 8px,transparent 8px 15px);border-radius:2px}
+.glass{background:#2a2f38;border:4px solid #c9ccd2;border-radius:4px;padding:6px}
+.glass img{display:block;width:100%;height:auto;aspect-ratio:4/3;border-radius:1px}
+.info .kick{font:500 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#9aa1c4;margin:0}
+.info h3{font-size:clamp(24px,2.6vw,32px);color:#fff;margin:6px 0 10px}
+.info p{color:#c9cde0;font-size:16px;margin:0;max-width:44ch}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin-top:28px}
+.thumbs button{background:#151a2c;border:1px solid #262c46;border-radius:12px;padding:8px;cursor:pointer;color:#c9cde0;text-align:left;font:500 13px Inter,sans-serif}
+.thumbs button img{display:block;width:100%;height:auto;aspect-ratio:4/3;border-radius:6px;margin-bottom:6px}
+.thumbs button[aria-pressed=true]{border-color:#7f9cff;box-shadow:0 0 0 1px #7f9cff;color:#fff}
+.thumbs button:focus-visible{outline:2px solid #7f9cff;outline-offset:2px}
+.show .note2{color:#8a91ad;font-size:13px;margin:16px 0 0}
+@media(max-width:860px){.stage{grid-template-columns:1fr}}
+</style>
+<section class="band show" id="telas">
+ <div class="wrap">
+  <h2>O que ela mostra</h2>
+  <p class="sub">As telas abaixo são da própria Voyager: o código de tela do firmware rodou no computador e cada imagem saiu pixel a pixel, em 320 × 240.</p>
+  <div class="stage">
+   <div class="mod"><div class="glass"><img id="telaG" src="telas/idle.png" alt="" width="320" height="240"></div></div>
+   <div class="info" aria-live="polite"><p class="kick" id="telaK">Repouso</p><h3 id="telaT"></h3><p id="telaD"></p></div>
+  </div>
+  <div class="thumbs" id="telaL" role="group" aria-label="Telas da Voyager"></div>
+  <p class="note2">A música e a capa são exemplos. Clima e agenda aparecem com dados de demonstração.</p>
+ </div>
+</section>
+<script>
+{
+const TELAS=[
+ ['idle','Repouso','Hora, clima e o próximo compromisso','A Terra gira com a luz do horário, o clima vem ao vivo e embaixo aparece o próximo compromisso. Os ícones de cima abrem configurações, Wi-Fi e o microfone.'],
+ ['listen','Ouvindo','Só depois do “Voyager”','O sonar reage à sua voz. Esta tela só aparece depois que a palavra é reconhecida dentro da placa.'],
+ ['think','Pensando','Entre a sua fala e a resposta','Aparece quando ela detecta o fim da fala (0,65 s de silêncio) e espera o Gemini.'],
+ ['speak','Falando','A voz da resposta, ao vivo','As ondas seguem o áudio da resposta enquanto ele chega, aos pedaços.'],
+ ['weather','Clima','Previsão hora a hora','Céu animado conforme o tempo agora (estação do aeroporto mais próxima ou Open-Meteo) e as próximas horas, com chance de chuva.'],
+ ['agenda','Agenda','Seus compromissos do Google Agenda','Cartões por categoria (estudo, esporte, reunião, festa), com rolagem pelo dedo até o fim do mês.'],
+ ['music','Música','O celular toca pela Voyager','Bluetooth A2DP: capa do álbum, nome, tempo e controles de toque. A música pausa sozinha quando você chama a Voyager.']
+];
+const G=document.getElementById('telaG'),K=document.getElementById('telaK'),T=document.getElementById('telaT'),D=document.getElementById('telaD'),L=document.getElementById('telaL');
+TELAS.forEach(t=>{const i=new Image();i.src='telas/'+t[0]+'.png'});
+L.innerHTML=TELAS.map((t,i)=>`<button data-i="${i}" aria-pressed="false"><img src="telas/${t[0]}.png" alt="" loading="lazy">${t[1]}</button>`).join('');
+let cur=0,auto=true,tm=null;
+function show(i){cur=i;const t=TELAS[i];G.src='telas/'+t[0]+'.png';G.alt='Tela '+t[1]+' da Voyager';K.textContent=t[1];T.textContent=t[2];D.textContent=t[3];
+ L.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i))}
+L.querySelectorAll('button').forEach(b=>{b.onclick=()=>{auto=false;show(+b.dataset.i)};b.onmouseenter=()=>show(+b.dataset.i)});
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+if(!reduce)tm=setInterval(()=>{if(auto)show((cur+1)%TELAS.length)},4500);
+document.getElementById('telas').addEventListener('mouseenter',()=>auto=false);
+document.getElementById('telas').addEventListener('mouseleave',()=>auto=true);
+show(0);
+}
+</script>
+
 <section class="band why" id="porque">
  <div class="wrap">
   <h2>Por que funciona</h2>
@@ -85,6 +142,7 @@ a{color:var(--gold)}
   <p class="honest"><b>Limites, com honestidade.</b> Depois do “Voyager”, a fala vai para o Gemini, do Google. Na cota gratuita, os termos do Google permitem usar esse conteúdo para melhorar produtos, inclusive com revisão humana; por isso, evite falar dados sensíveis. Durante uma conversa, quando a própria Voyager faz uma pergunta, ela espera a resposta por alguns segundos sem pedir o nome de novo. Clima e capas de álbum são buscados na internet, mas essas chamadas nunca levam áudio.</p>
   <h3 style="margin-top:26px">O que tem nesta página</h3>
   <div class="here">
+   <a href="#telas"><b>Telas</b><small>o que aparece na tela de 2,4", capturado do firmware</small></a>
    <a href="#montagem"><b>Montagem</b><small>o que preparar e cada fio, etapa por etapa, em escala real</small></a>
    <a href="https://github.com/SamuelBKuchert8/voyager-1"><b>Código e documentação</b><small>firmware das duas placas, arquitetura e problemas comuns, no GitHub</small></a>
   </div>
