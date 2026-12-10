@@ -193,9 +193,52 @@ code,.chk code,.log,.mapc svg text{font-family:"Inter",sans-serif!important}.log
 .telas .in2{padding-left:max(clamp(22px,4vw,48px),calc((100% - 1224px)/2))}
 #montagem{display:block}
 @media(max-width:760px){.pn{min-height:0}.hero{min-height:0}}
+
+/* clima: time-lapse */
+.clima .cl{display:grid;grid-template-columns:.9fr 1.1fr;gap:48px;align-items:center}
+.clima .big{max-width:13ch;background:linear-gradient(180deg,#fff 40%,#c4b5fd);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tdv{margin:0;width:100%}
+.tdv .sc img{transition:opacity 1.1s ease}
+.tlc{display:flex;flex-wrap:wrap;gap:8px;margin-top:30px}
+.tlc button{border:0;border-radius:999px;padding:8px 14px;background:rgba(139,92,246,.14);color:#cfc4ef;cursor:pointer;display:flex;gap:8px;align-items:baseline;font:600 13px "Inter",sans-serif;box-shadow:inset 0 0 0 1px rgba(196,181,253,.18)}
+.tlc button b{font:700 14px "Space Grotesk",sans-serif;color:#fff}
+.tlc button span{font-weight:500}
+.tlc button[aria-pressed=true]{background:#ede9fe;color:#4c1d95}.tlc button[aria-pressed=true] b{color:var(--ink)}
+.tlc button:focus-visible{outline:3px solid var(--vio2);outline-offset:2px}
+.tlp{margin-top:18px;padding:10px 18px;font-size:14px;background:none}
+@media(max-width:900px){.clima .cl{grid-template-columns:1fr}.tlc span{display:none}}
+/* chamada: texto + cartão do guia */
+.cta{text-align:left;background:#0a0614 radial-gradient(ellipse 50% 70% at 78% 50%,rgba(124,58,237,.35),transparent 70%)}
+.cta .crow{display:grid;grid-template-columns:1.1fr .9fr;gap:56px;align-items:center}
+.cta .big{margin:0;max-width:12ch}.cta .lead{margin:22px 0 0;color:#b9aee0}.cta .btns{justify-content:flex-start}
+.ccard{position:relative;background:linear-gradient(180deg,rgba(40,24,90,.75),rgba(18,10,46,.85));border:1px solid rgba(196,181,253,.22);border-radius:28px;padding:30px 30px 22px;box-shadow:0 50px 90px -40px rgba(124,58,237,.7);backdrop-filter:blur(10px)}
+.cgear{position:absolute;width:120px;right:-34px;top:-56px;transform:rotate(12deg);filter:drop-shadow(0 20px 30px rgba(91,108,255,.5))}
+.cch{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 14px;font:700 20px "Space Grotesk",sans-serif;color:#fff}
+.cch b{white-space:nowrap;font:600 13px "Inter",sans-serif;color:#b9aee0;margin-right:70px}
+.csteps{list-style:none;margin:0;padding:0;counter-reset:s}
+.csteps li{counter-increment:s;display:flex;align-items:center;gap:14px;padding:13px 0;border-top:1px solid rgba(196,181,253,.12);color:#ede9fe;font-size:16px}
+.csteps li::before{content:counter(s);font:700 14px "Space Grotesk",sans-serif;color:#8f84b8;width:14px}
+.csteps i{width:28px;height:4px;border-radius:4px}
+.csteps em{white-space:nowrap;margin-left:auto;font-style:normal;font-size:13px;color:#8f84b8}
+@media(max-width:860px){.cta .crow{grid-template-columns:1fr}.cgear{width:90px;right:-10px;top:-44px}}
+/* abertura da montagem no mesmo padrão das outras seções */
+#montagem .mhead{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:end;margin-bottom:40px}
+#montagem .mhead .big{margin:0!important}
+#montagem .mhead .lead{margin:0;max-width:46ch}
+.prep2{background:linear-gradient(180deg,#f8f6ff,#efeaff);border-radius:32px;padding:34px;margin:0 0 34px}
+.prep2 h3{font-size:26px;margin:0}.prep2>.mut{margin:6px 0 0;color:var(--mut)}
+.pgrid{list-style:none;margin:24px 0 0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.pgrid li{background:#fff;border-radius:22px;padding:22px 20px;box-shadow:0 20px 40px -30px rgba(76,29,149,.5)}
+.pgrid b{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--ink);color:#fff;font:700 15px "Space Grotesk",sans-serif;margin-bottom:16px}
+.pgrid h4{font:700 17px "Space Grotesk",sans-serif;margin:0 0 6px}
+.pgrid p{margin:0;font-size:14.5px;line-height:1.5;color:var(--mut)}
+.pgrid a{color:var(--vio)}
+.prep2 .note{margin:20px 0 0}
+@media(max-width:900px){#montagem .mhead{grid-template-columns:1fr}.pgrid{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.pgrid{grid-template-columns:1fr}}
 </style>
 <div class="ap">
-<nav class="topnav" aria-label="Seções"><div class="in"><b><i aria-hidden="true"></i>Voyager</b><span><a href="#privacidade">Privacidade</a><a href="#telas">Telas</a><a href="#porque">Como funciona</a><a href="https://github.com/SamuelBKuchert8/voyager-1">GitHub</a><a class="cta" href="#montagem">Montar</a></span></div></nav>
+<nav class="topnav" aria-label="Seções"><div class="in"><b><i aria-hidden="true"></i>Voyager</b><span><a href="#privacidade">Privacidade</a><a href="#telas">Telas</a><a href="#clima">Clima</a><a href="#porque">Como funciona</a><a href="https://github.com/SamuelBKuchert8/voyager-1">GitHub</a><a class="cta" href="#montagem">Montar</a></span></div></nav>
 
 <header class="pn hero">
  <canvas id="cv" aria-hidden="true"></canvas>
@@ -216,10 +259,10 @@ code,.chk code,.log,.mapc svg text{font-family:"Inter",sans-serif!important}.log
   <h2 class="big">Uma tela que mostra quem está ouvindo.</h2>
   <p class="lead">Repouso, ouvindo, falando. A tela de 2,4" muda no instante em que ela ouve o nome.</p>
   <div class="dv" aria-label="A tela da Voyager"><div class="sc" id="hxS">
-   <img class="on" src="telas/idle_noite.png" alt="Tela de repouso à noite: hora, a Voyager em órbita e a Terra">
-   <img src="telas/listen.png" alt="Tela ouvindo, depois de ouvir Voyager">
-   <img src="telas/speak.png" alt="Tela falando, com as ondas da resposta">
-   <img src="telas/idle.png" alt="Tela de repouso de dia">
+   <img class="on" src="telas/idle_noite.webp" alt="Tela de repouso à noite: hora, a Voyager em órbita e a Terra">
+   <img src="telas/listen.webp" alt="Tela ouvindo, depois de ouvir Voyager">
+   <img src="telas/speak.webp" alt="Tela falando, com as ondas da resposta">
+   <img src="telas/idle.webp" alt="Tela de repouso de dia">
   </div></div>
   <div class="dots3" id="hxL" aria-hidden="true"><span class="on">Repouso</span><span>Ouvindo</span><span>Falando</span><span>Dia</span></div>
  </div>
@@ -247,18 +290,33 @@ code,.chk code,.log,.mapc svg text{font-family:"Inter",sans-serif!important}.log
    <div class="gnav"><button type="button" id="gP" aria-label="Tela anterior">‹</button><button type="button" id="gN" aria-label="Próxima tela">›</button></div>
   </div>
   <div class="gal" id="gal">
-   <figure><p class="lb">Repouso</p><p class="tt">Hora, clima e o próximo compromisso.</p><div class="fr"><img src="telas/idle.png" alt="Tela repouso da Voyager" loading="lazy"></div></figure>
-   <figure><p class="lb">Ouvindo</p><p class="tt">Só aparece depois do nome.</p><div class="fr"><img src="telas/listen.png" alt="Tela ouvindo da Voyager" loading="lazy"></div></figure>
-   <figure><p class="lb">Pensando</p><p class="tt">0,65 s de silêncio fecha a sua fala.</p><div class="fr"><img src="telas/think.png" alt="Tela pensando da Voyager" loading="lazy"></div></figure>
-   <figure><p class="lb">Falando</p><p class="tt">As ondas seguem a voz da resposta.</p><div class="fr"><img src="telas/speak.png" alt="Tela falando da Voyager" loading="lazy"></div></figure>
-   <figure><p class="lb">Clima</p><p class="tt">O céu de agora e as próximas horas.</p><div class="fr"><img src="telas/weather.png" alt="Tela clima da Voyager" loading="lazy"></div></figure>
-   <figure><p class="lb">Agenda</p><p class="tt">Seu Google Agenda, por categoria.</p><div class="fr"><img src="telas/agenda.png" alt="Tela agenda da Voyager" loading="lazy"></div></figure>
-   <figure><p class="lb">Música</p><p class="tt">O celular toca pela Voyager.</p><div class="fr"><img src="telas/music.png" alt="Tela música da Voyager" loading="lazy"></div></figure>
+   <figure><p class="lb">Repouso</p><p class="tt">Hora, clima e o próximo compromisso.</p><div class="fr"><img src="telas/idle.webp" alt="Tela repouso da Voyager" loading="lazy"></div></figure>
+   <figure><p class="lb">Ouvindo</p><p class="tt">Só aparece depois do nome.</p><div class="fr"><img src="telas/listen.webp" alt="Tela ouvindo da Voyager" loading="lazy"></div></figure>
+   <figure><p class="lb">Pensando</p><p class="tt">0,65 s de silêncio fecha a sua fala.</p><div class="fr"><img src="telas/think.webp" alt="Tela pensando da Voyager" loading="lazy"></div></figure>
+   <figure><p class="lb">Falando</p><p class="tt">As ondas seguem a voz da resposta.</p><div class="fr"><img src="telas/speak.webp" alt="Tela falando da Voyager" loading="lazy"></div></figure>
+   <figure><p class="lb">Clima</p><p class="tt">O céu de agora e as próximas horas.</p><div class="fr"><img src="telas/weather.webp" alt="Tela clima da Voyager" loading="lazy"></div></figure>
+   <figure><p class="lb">Agenda</p><p class="tt">Seu Google Agenda, por categoria.</p><div class="fr"><img src="telas/agenda.webp" alt="Tela agenda da Voyager" loading="lazy"></div></figure>
+   <figure><p class="lb">Música</p><p class="tt">O celular toca pela Voyager.</p><div class="fr"><img src="telas/music.webp" alt="Tela música da Voyager" loading="lazy"></div></figure>
   </div>
   <p class="logc">Música, capa, clima e agenda com dados de exemplo.</p>
  </div>
 </section>
 
+
+<section class="pn d clima" id="clima">
+ <div class="in2">
+  <div class="cl">
+   <div class="ct">
+    <p class="chip"><i></i>Clima</p>
+    <h2 class="big">Um dia inteiro no céu da tela.</h2>
+    <p class="lead">O fundo do repouso segue a hora e o tempo da sua cidade: o sol nasce, as nuvens passam, a chuva cai e, à noite, a Voyager vira a estrela do céu.</p>
+    <div class="tlc" id="tlc" role="group" aria-label="Horário do dia"><button type="button" data-i="0" aria-pressed="true"><b>05:40</b><span>Madrugada</span></button><button type="button" data-i="1" aria-pressed="false"><b>06:35</b><span>Nascer do sol</span></button><button type="button" data-i="2" aria-pressed="false"><b>09:10</b><span>Manhã</span></button><button type="button" data-i="3" aria-pressed="false"><b>12:30</b><span>Meio-dia</span></button><button type="button" data-i="4" aria-pressed="false"><b>15:20</b><span>Nublado</span></button><button type="button" data-i="5" aria-pressed="false"><b>16:40</b><span>Chuva</span></button><button type="button" data-i="6" aria-pressed="false"><b>18:55</b><span>Pôr do sol</span></button><button type="button" data-i="7" aria-pressed="false"><b>19:45</b><span>Anoitecer</span></button><button type="button" data-i="8" aria-pressed="false"><b>22:40</b><span>Noite</span></button></div>
+    <button type="button" class="btn g tlp" id="tlp" aria-pressed="true">Pausar</button>
+   </div>
+   <div class="dv tdv" aria-label="Time-lapse da tela de repouso"><div class="sc" id="tlS"><img class="on" src="telas/tl0.webp" alt="Tela de repouso às 05:40: madrugada" ><img src="telas/tl1.webp" alt="Tela de repouso às 06:35: nascer do sol" loading="lazy"><img src="telas/tl2.webp" alt="Tela de repouso às 09:10: manhã" loading="lazy"><img src="telas/tl3.webp" alt="Tela de repouso às 12:30: meio-dia" loading="lazy"><img src="telas/tl4.webp" alt="Tela de repouso às 15:20: nublado" loading="lazy"><img src="telas/tl5.webp" alt="Tela de repouso às 16:40: chuva" loading="lazy"><img src="telas/tl6.webp" alt="Tela de repouso às 18:55: pôr do sol" loading="lazy"><img src="telas/tl7.webp" alt="Tela de repouso às 19:45: anoitecer" loading="lazy"><img src="telas/tl8.webp" alt="Tela de repouso às 22:40: noite" loading="lazy"></div></div>
+  </div>
+ </div>
+</section>
 <section class="pn d dentro">
  <div class="in2">
   <div class="row">
@@ -289,12 +347,19 @@ code,.chk code,.log,.mapc svg text{font-family:"Inter",sans-serif!important}.log
 </section>
 
 <section class="pn cta">
- <img class="o1" src="img/nav.png" alt="" aria-hidden="true">
- <i class="o2 vo" aria-hidden="true"></i>
  <div class="in2">
-  <h2 class="big">Monte a sua com jumpers e uma tarde.</h2>
-  <p class="lead" style="color:#b9aee0">Seis etapas, um fio por vez. O guia abaixo marca o que já foi ligado.</p>
-  <div class="btns"><a class="btn w" href="#montagem">Começar a montagem</a><a class="btn g" href="https://github.com/SamuelBKuchert8/voyager-1">Ver o código</a></div>
+  <div class="crow">
+   <div>
+    <h2 class="big">Monte a sua com jumpers e uma tarde.</h2>
+    <p class="lead">Seis etapas, um fio por vez. O guia marca o que já foi ligado e guarda no seu navegador.</p>
+    <div class="btns"><a class="btn w" href="#montagem">Começar a montagem</a><a class="btn g" href="https://github.com/SamuelBKuchert8/voyager-1">Ver o código</a></div>
+   </div>
+   <div class="ccard">
+    <img class="cgear" src="img/gear.png" alt="" aria-hidden="true">
+    <p class="cch">Guia de montagem<b>33 fios</b></p>
+    <ol class="csteps"><li><i style="background:#c98a3a"></i><span>Placas</span><em>4 fios</em></li><li><i style="background:#b0617f"></i><span>Ligação S3 ↔ WROOM</span><em>2 fios</em></li><li><i style="background:#4f70b8"></i><span>Tela 2,4"</span><em>9 fios</em></li><li><i style="background:#3d8d8f"></i><span>Touch</span><em>5 fios</em></li><li><i style="background:#3e9a6e"></i><span>Microfone</span><em>6 fios</em></li><li><i style="background:#7b5fb3"></i><span>Som</span><em>7 fios</em></li></ol>
+   </div>
+  </div>
  </div>
 </section>
 </div>
@@ -313,37 +378,47 @@ size();addEventListener('resize',size);
 let call=-1e9;const T0=performance.now();
 function geo(){const m=W<760;return{ox:m?W*.74:W*.86,oy:m?H-W*.2:H*.52,R:m?W*.36:Math.min(H*.36,W*.24)}}
 function spark(x,y,s,a){cx.save();cx.globalAlpha=a;cx.fillStyle='#8b7fb0';cx.beginPath();cx.moveTo(x,y-s);cx.quadraticCurveTo(x,y,x+s,y);cx.quadraticCurveTo(x,y,x,y+s);cx.quadraticCurveTo(x,y,x-s,y);cx.quadraticCurveTo(x,y,x,y-s);cx.fill();cx.restore()}
-function draw(now){const t=(now-T0)/1000;cx.clearRect(0,0,W,H);
- const{ox,oy,R}=geo(),since=(now-call)/1000,wake=since<2.6?Math.max(0,1-since/2.6):0,breath=.5+.5*Math.sin(t*1.3),pulse=1+.015*breath+.04*wake;
- /* estrelas e cintilações */
- for(const s of stars){const a=.25+.45*(.5+.5*Math.sin(t*s.sp+s.p));const x=s.x*W,y=s.y*H;if(Math.hypot(x-ox,y-oy)<R*1.6)continue;
+/* mesma animação do display.cpp (orb_night): tempo em unidades de 40 ms, cores PALS[0] */
+const C1=[143,124,255],C2=[255,111,174],mixW=(c,f)=>c.map(v=>Math.round(v+(255-v)*f)),rgba=(c,a)=>`rgba(${c[0]},${c[1]},${c[2]},${a})`;
+function disc(x,y,r,c,a){if(a<=0||r<=0)return;cx.fillStyle=rgba(c,a);cx.beginPath();cx.arc(x,y,r,0,7);cx.fill()}
+function draw(now){const T=(now-T0)/40;cx.clearRect(0,0,W,H);
+ const{ox,oy,R}=geo(),k=R/19,since=(now-call)/1000,wake=since<2.6?Math.max(0,1-since/2.6):0;
+ /* estrelas */
+ for(const s of stars){const a=.25+.45*(.5+.5*Math.sin(T*.04*s.sp+s.p));const x=s.x*W,y=s.y*H;if(Math.hypot(x-ox,y-oy)<R*1.6)continue;
   if(s.c)spark(x,y,5+s.r*2,a);else{cx.globalAlpha=a*.8;cx.fillStyle='#a8a0c4';cx.beginPath();cx.arc(x,y,s.r,0,7);cx.fill()}}
  cx.globalAlpha=1;
- const rx=R*1.95,ry=R*.5,tilt=-.1,ang=t*.4;
- const P=a=>[ox+Math.cos(a)*rx*Math.cos(tilt)-Math.sin(a)*ry*Math.sin(tilt),oy+Math.cos(a)*rx*Math.sin(tilt)+Math.sin(a)*ry*Math.cos(tilt)];
- const orbit=front=>{const n=120;for(let i=0;i<n;i++){const a=i/n*6.283;if(front!==(Math.sin(a)>0))continue;const[x,y]=P(a);cx.globalAlpha=front?.55:.22;cx.fillStyle='#7c6fb0';cx.beginPath();cx.arc(x,y,R*.008+1,0,7);cx.fill()}cx.globalAlpha=1};
- const probe=front=>{if(front!==(Math.sin(ang)>0))return;const k=front?1:.55;
-  for(let i=26;i>=1;i--){const[x,y]=P(ang-i*.022);cx.globalAlpha=(1-i/27)*.55*k;cx.fillStyle='#f472b6';cx.beginPath();cx.arc(x,y,R*.075*(1-i/30),0,7);cx.fill()}
-  const[x,y]=P(ang);let g=cx.createRadialGradient(x,y,0,x,y,R*.2);g.addColorStop(0,`rgba(244,114,182,${.55*k})`);g.addColorStop(1,'rgba(244,114,182,0)');cx.globalAlpha=1;cx.fillStyle=g;cx.beginPath();cx.arc(x,y,R*.2,0,7);cx.fill();
-  g=cx.createRadialGradient(x-R*.03,y-R*.03,0,x,y,R*.085);g.addColorStop(0,'#ffd1ea');g.addColorStop(.5,'#ff6fb8');g.addColorStop(1,'#e8458f');cx.globalAlpha=k;cx.fillStyle=g;cx.beginPath();cx.arc(x,y,R*.085,0,7);cx.fill();cx.globalAlpha=1};
- orbit(false);probe(false);
- /* brilho em volta */
- let g=cx.createRadialGradient(ox,oy,R*.8,ox,oy,R*2.1);g.addColorStop(0,`rgba(139,92,246,${.22+.18*wake})`);g.addColorStop(1,'rgba(139,92,246,0)');cx.fillStyle=g;cx.beginPath();cx.arc(ox,oy,R*2.1,0,7);cx.fill();
- /* anel translúcido (o disco lilás da tela) */
- const RH=R*1.45*pulse;g=cx.createRadialGradient(ox,oy,R*.98,ox,oy,RH);g.addColorStop(0,`rgba(124,92,240,${.42+.2*wake})`);g.addColorStop(.75,`rgba(139,110,246,${.3+.15*wake})`);g.addColorStop(1,'rgba(139,110,246,.18)');
- cx.fillStyle=g;cx.beginPath();cx.arc(ox,oy,RH,0,7);cx.fill();
- cx.strokeStyle='rgba(196,181,253,.6)';cx.lineWidth=1.2;cx.beginPath();cx.arc(ox,oy,RH,0,7);cx.stroke();
- /* o orbe */
- const r=R*pulse;g=cx.createRadialGradient(ox-r*.12,oy-r*.14,0,ox,oy,r);
- g.addColorStop(0,'#ffffff');g.addColorStop(.28,'#fbfaff');g.addColorStop(.55,'#e4dcff');g.addColorStop(.8,'#b9a6ff');g.addColorStop(.95,'#8f74f6');g.addColorStop(1,'#7a5cf0');
- cx.fillStyle=g;cx.beginPath();cx.arc(ox,oy,r,0,7);cx.fill();
- cx.save();cx.globalCompositeOperation='lighter';g=cx.createRadialGradient(ox-r*.3,oy-r*.35,0,ox-r*.3,oy-r*.35,r*.45);g.addColorStop(0,'rgba(255,255,255,.35)');g.addColorStop(1,'rgba(255,255,255,0)');cx.fillStyle=g;cx.beginPath();cx.arc(ox,oy,r,0,7);cx.fill();cx.restore();
- /* o chamado: ondas rosa saindo do anel */
- if(since<2.6)for(let k=0;k<3;k++){const q=since/2.6-k*.18;if(q<=0||q>=1)continue;cx.strokeStyle=`rgba(236,72,153,${(1-q)*.5})`;cx.lineWidth=2;cx.beginPath();cx.arc(ox,oy,RH+q*R*1.1,0,7);cx.stroke()}
- orbit(true);probe(true);
+ /* órbita: elipse inclinada -12°, mesma proporção do display (84 x 24) */
+ const rx=R*1.95,ry=rx*24/84,tl=-12*Math.PI/180,ct=Math.cos(tl),st=Math.sin(tl);
+ const pt=a=>{const x0=Math.cos(a)*rx,y0=Math.sin(a)*ry;return[ox+x0*ct-y0*st,oy+x0*st+y0*ct,Math.sin(a)>0]};
+ /* brilho (glow 52 px, alfa .42, queda quadrática) */
+ let g=cx.createRadialGradient(ox,oy,0,ox,oy,52*k);[[0,.42],[.25,.42*.5625],[.5,.42*.25],[.75,.42*.0625],[1,0]].forEach(([o,a])=>g.addColorStop(o,rgba(C1,a+.12*wake*(1-o))));
+ cx.fillStyle=g;cx.beginPath();cx.arc(ox,oy,52*k,0,7);cx.fill();
+ /* 90 pontinhos da órbita, alfa .55 */
+ const ca=mixW(C1,.5);for(let i=0;i<90;i++){const[x,y]=pt(i*2*Math.PI/90);disc(x,y,Math.max(1.5,k*.13),ca,.55)}
+ /* a sonda rosa: 0,035 rad por unidade, rastro de 14 passos de 0,04 rad, desenhado liso */
+ const aP=T*.035,[px,py,front]=pt(aP);
+ const kp=Math.min(k,4.2);
+ const pink=()=>{const N=56;for(let i=N;i>=1;i--){const kk=i*14/N,[qx,qy]=pt(aP-kk*.04*(k/kp>1?Math.min(2.2,k/kp):1));disc(qx,qy,3.6*kp*(1-kk/17),C2,.5*(1-kk/15)*(14/N)*1.6)}
+  disc(px,py,6.5*kp,C2,.25);disc(px,py,4*kp,C2,1);disc(px-kp,py-kp,1.5*kp,mixW(C2,.7),1)};
+ if(!front)pink();
+ /* o orbe: respira 19..21,5 px (sen de t*0,06), halos 1,45r e 1,18r, núcleo branco -> c1 */
+ const r=(19+(.5+.5*Math.sin(T*.06))*2.5)*k*(1+.04*wake);
+ disc(ox,oy,r*1.45,C1,.22+.15*wake);disc(ox,oy,r*1.18,mixW(C1,.12),.35+.1*wake);
+ const k1=mixW(C1,.9),k2=mixW(C1,.5);g=cx.createRadialGradient(ox,oy,0,ox,oy,r);
+ g.addColorStop(0,'#fff');g.addColorStop(.35,rgba(k1,1));g.addColorStop(.7,rgba(k2,1));g.addColorStop(1,rgba(C1,1));cx.fillStyle=g;cx.beginPath();cx.arc(ox,oy,r,0,7);cx.fill();
+ /* o chamado: ondas rosa */
+ if(since<2.6)for(let q0=0;q0<3;q0++){const q=since/2.6-q0*.18;if(q<=0||q>=1)continue;cx.strokeStyle=rgba(C2,(1-q)*.5);cx.lineWidth=2;cx.beginPath();cx.arc(ox,oy,r*1.45+q*R*1.1,0,7);cx.stroke()}
+ if(front)pink();
  if(!red)requestAnimationFrame(draw)}
 requestAnimationFrame(draw);
 if(!red){const ring=()=>{call=performance.now();say.classList.add('on');setTimeout(()=>say.classList.remove('on'),1800)};setTimeout(ring,1800);setInterval(ring,8000)}
+
+{/* time-lapse do clima: troca a cada 2,2 s; os botões escolhem a hora; pausar respeita quem prefere menos movimento */
+const im=[...document.querySelectorAll('#tlS img')],bt=[...document.querySelectorAll('#tlc button')],pb=document.getElementById('tlp');
+let i=0,run=!matchMedia('(prefers-reduced-motion: reduce)').matches,tm;
+const go=n=>{im[i].classList.remove('on');bt[i].setAttribute('aria-pressed','false');i=(n+im.length)%im.length;im[i].classList.add('on');bt[i].setAttribute('aria-pressed','true')};
+const tick=()=>{clearInterval(tm);if(run)tm=setInterval(()=>go(i+1),2200);pb.textContent=run?'Pausar':'Reproduzir';pb.setAttribute('aria-pressed',run)};
+bt.forEach((b,n)=>b.onclick=()=>{go(n);run=false;tick()});pb.onclick=()=>{run=!run;tick()};tick();}
 const imgs=[...document.querySelectorAll('#hxS img')];let k=0;
 const lbs=[...document.querySelectorAll('#hxL span')];if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(()=>{imgs[k].classList.remove('on');lbs[k]&&lbs[k].classList.remove('on');k=(k+1)%imgs.length;imgs[k].classList.add('on');lbs[k]&&lbs[k].classList.add('on')},3200);
 const g=document.getElementById('gal'),w=()=>g.querySelector('figure').offsetWidth+18;
@@ -453,17 +528,21 @@ document.getElementById('gN').onclick=()=>g.scrollBy({left:w(),behavior:'smooth'
 <div class="ap" style="padding-top:0">
 <section class="pn l mt" id="montagem">
  <div class="wrap in2">
-  <p class="chip"><i></i>Guia interativo</p>
-  <h2 class="big">Montagem</h2>
-  <p class="mut" style="max-width:72ch;margin-top:0">Sem protoboard: cada fio vai direto de um pino ao outro, com jumper fêmea-fêmea. Escolha uma etapa nas abas, ou passe o mouse (ou toque) num componente do desenho: a etapa dele abre sozinha e só os fios dele ficam acesos. Clique num pino para ver os detalhes. As marcações ficam salvas neste navegador.</p>
-  <div class="prep" id="preparar">
+  <div class="mhead">
+   <div>
+    <p class="chip"><i></i>Guia interativo</p>
+    <h2 class="big">Montagem</h2>
+   </div>
+   <p class="lead">Sem protoboard: cada fio vai direto de um pino ao outro, com jumper fêmea-fêmea. Escolha uma etapa nas abas ou passe o mouse num componente do desenho: só os fios dele ficam acesos. Clique num pino para ver os detalhes.</p>
+  </div>
+  <div class="prep2" id="preparar">
    <h3>Antes dos fios: prepare o computador</h3>
-   <p class="mut" style="margin:4px 0 0">Instale as ferramentas e crie as chaves gratuitas. Nada disso pede cartão de crédito.</p>
-   <ol>
-    <li>Instale o <b>VS Code</b> e a extensão <b>PlatformIO IDE</b>.</li>
-    <li>Baixe o <a href="https://github.com/SamuelBKuchert8/voyager-1">repositório</a>: são dois projetos, <code>firmware/s3</code> e <code>firmware/wroom</code>.</li>
-    <li>Crie a chave do Gemini em <b>aistudio.google.com</b> e a do Groq em <b>console.groq.com</b>.</li>
-    <li>Copie <code>include/secrets.example.h</code> para <code>include/secrets.h</code> e preencha o Wi-Fi e as chaves. Esse arquivo nunca vai para o GitHub.</li>
+   <p class="mut">Tudo gratuito, nada pede cartão de crédito.</p>
+   <ol class="pgrid">
+    <li><b>1</b><h4>VS Code + PlatformIO</h4><p>Instale o VS Code e a extensão PlatformIO IDE.</p></li>
+    <li><b>2</b><h4>Baixe o código</h4><p>O <a href="https://github.com/SamuelBKuchert8/voyager-1">repositório</a> tem dois projetos: <code>firmware/s3</code> e <code>firmware/wroom</code>.</p></li>
+    <li><b>3</b><h4>Crie as chaves</h4><p>Gemini em aistudio.google.com e Groq em console.groq.com.</p></li>
+    <li><b>4</b><h4>Preencha o secrets.h</h4><p>Copie <code>secrets.example.h</code> para <code>secrets.h</code> com o Wi-Fi e as chaves. Ele nunca vai para o GitHub.</p></li>
    </ol>
    <p class="note">O modelo da wake word “Voyager” já vem pronto em <code>include/voyager_model.h</code>.</p>
   </div>
