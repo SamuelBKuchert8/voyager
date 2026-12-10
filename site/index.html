@@ -375,7 +375,7 @@ function size(){const r=cv.getBoundingClientRect();D=Math.min(2.5,devicePixelRat
  stars=Array.from({length:70},()=>({x:.45+rn()*.55,y:rn(),r:.6+rn()*1.6,p:rn()*6.28,sp:.6+rn()*1.4,c:rn()<.12}))}
 size();addEventListener('resize',size);
 let call=-1e9;const T0=performance.now();
-function geo(){const m=W<760;return{ox:m?W*.74:W*.86,oy:m?H-W*.2:H*.52,R:m?W*.36:Math.min(H*.36,W*.24)}}
+function geo(){const m=W<760;return{ox:m?W*.78:W*.9,oy:m?H-W*.18:H*.5,R:m?W*.42:Math.min(H*.44,W*.3)}}
 function spark(x,y,s,a){cx.save();cx.globalAlpha=a;cx.fillStyle='#8b7fb0';cx.beginPath();cx.moveTo(x,y-s);cx.quadraticCurveTo(x,y,x+s,y);cx.quadraticCurveTo(x,y,x,y+s);cx.quadraticCurveTo(x,y,x-s,y);cx.quadraticCurveTo(x,y,x,y-s);cx.fill();cx.restore()}
 /* mesma animação do display.cpp (orb_night): tempo em unidades de 40 ms, cores PALS[0] */
 const C1=[143,124,255],C2=[255,111,174],mixW=(c,f)=>c.map(v=>Math.round(v+(255-v)*f)),rgba=(c,a)=>`rgba(${c[0]},${c[1]},${c[2]},${a})`;
@@ -387,10 +387,10 @@ function draw(now){const T=(now-T0)/40;cx.clearRect(0,0,W,H);
   if(s.c)spark(x,y,5+s.r*2,a);else{cx.globalAlpha=a*.8;cx.fillStyle='#a8a0c4';cx.beginPath();cx.arc(x,y,s.r,0,7);cx.fill()}}
  cx.globalAlpha=1;
  /* órbita: elipse inclinada -12°, mesma proporção do display (84 x 24) */
- const rx=R*1.95,ry=rx*24/84,tl=-12*Math.PI/180,ct=Math.cos(tl),st=Math.sin(tl);
+ const rx=R*1.6,ry=rx*24/84,tl=-12*Math.PI/180,ct=Math.cos(tl),st=Math.sin(tl);
  const pt=a=>{const x0=Math.cos(a)*rx,y0=Math.sin(a)*ry;return[ox+x0*ct-y0*st,oy+x0*st+y0*ct,Math.sin(a)>0]};
  /* brilho (glow 52 px, alfa .42, queda quadrática) */
- let g=cx.createRadialGradient(ox,oy,0,ox,oy,52*k);[[0,.42],[.25,.42*.5625],[.5,.42*.25],[.75,.42*.0625],[1,0]].forEach(([o,a])=>g.addColorStop(o,rgba(C1,a+.12*wake*(1-o))));
+ let g=cx.createRadialGradient(ox,oy,0,ox,oy,52*k);[[0,.42],[.25,.42*.5625],[.5,.42*.25],[.75,.42*.0625],[1,0]].forEach(([o,a])=>g.addColorStop(o,rgba(C1,a)));
  cx.fillStyle=g;cx.beginPath();cx.arc(ox,oy,52*k,0,7);cx.fill();
  /* 90 pontinhos da órbita, alfa .55 */
  const ca=mixW(C1,.5);for(let i=0;i<90;i++){const[x,y]=pt(i*2*Math.PI/90);disc(x,y,Math.max(1.5,k*.13),ca,.55)}
@@ -401,12 +401,10 @@ function draw(now){const T=(now-T0)/40;cx.clearRect(0,0,W,H);
   disc(px,py,6.5*kp,C2,.25);disc(px,py,4*kp,C2,1);disc(px-kp,py-kp,1.5*kp,mixW(C2,.7),1)};
  if(!front)pink();
  /* o orbe: respira 19..21,5 px (sen de t*0,06), halos 1,45r e 1,18r, núcleo branco -> c1 */
- const r=(19+(.5+.5*Math.sin(T*.06))*2.5)*k*(1+.04*wake);
- disc(ox,oy,r*1.45,C1,.22+.15*wake);disc(ox,oy,r*1.18,mixW(C1,.12),.35+.1*wake);
+ const r=21*k;
+ disc(ox,oy,r*1.45,C1,.22);disc(ox,oy,r*1.18,mixW(C1,.12),.35);
  const k1=mixW(C1,.9),k2=mixW(C1,.5);g=cx.createRadialGradient(ox,oy,0,ox,oy,r);
  g.addColorStop(0,'#fff');g.addColorStop(.35,rgba(k1,1));g.addColorStop(.7,rgba(k2,1));g.addColorStop(1,rgba(C1,1));cx.fillStyle=g;cx.beginPath();cx.arc(ox,oy,r,0,7);cx.fill();
- /* o chamado: ondas rosa */
- if(since<2.6)for(let q0=0;q0<3;q0++){const q=since/2.6-q0*.18;if(q<=0||q>=1)continue;cx.strokeStyle=rgba(C2,(1-q)*.5);cx.lineWidth=2;cx.beginPath();cx.arc(ox,oy,r*1.45+q*R*1.1,0,7);cx.stroke()}
  if(front)pink();
  if(!red)requestAnimationFrame(draw)}
 requestAnimationFrame(draw);
