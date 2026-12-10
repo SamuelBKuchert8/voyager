@@ -35,13 +35,61 @@ a{color:var(--gold)}
 .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
 .tags span{border:1px solid var(--line);border-radius:6px;padding:3px 10px;font:500 12px var(--mono);color:var(--mut);background:#f7f8fa}
 </style>
-<header class="band top">
+<style>
+.hero{background:#0f1220;color:#eef0f6;border-bottom:1px solid #22263a}
+.hero .kick{font:500 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#9aa1c4;margin:0 0 12px}
+.hero h1{font-size:clamp(34px,5.2vw,58px);letter-spacing:-.02em;line-height:1.02;max-width:18ch}
+.hero .lead{font-size:clamp(17px,1.6vw,20px);color:#c9cde0;max-width:62ch;margin:18px 0 0}
+.hero .tags span{background:#171b2d;border-color:#2a3050;color:#b9bfdc}
+.thesis{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:30px}
+.thesis div{background:#151a2c;border:1px solid #262c46;border-radius:14px;padding:16px 18px}
+.thesis b{display:block;font-size:15.5px;color:#fff;margin-bottom:4px}
+.thesis p{margin:0;font-size:14.5px;color:#b9bfd6}
+.why{background:var(--bg2);border-bottom:1px solid var(--line)}
+.why h2{margin-bottom:6px}
+.proof{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-top:16px}
+.proof div{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fafbfc}
+.proof b{display:block;margin-bottom:4px}.proof p{margin:0;font-size:14.5px;color:var(--mut)}
+.honest{margin-top:16px;border-left:3px solid #c0504d;padding:8px 0 8px 14px;color:var(--mut);font-size:14.5px;max-width:90ch}
+.here{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:14px}
+.here a{display:block;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg2)}
+.here a:hover{border-color:var(--ink)}.here small{display:block;color:var(--mut);font-size:13px}
+.prep{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:18px 0 22px}
+.prep ol{margin:8px 0 0;padding-left:20px}.prep li{margin-bottom:6px;font-size:15px}
+</style>
+<header class="band hero">
  <div class="wrap">
-  <h1>Montagem da VOYAGER-1</h1>
-  <p>Guia de ligações da assistente de voz de mesa VOYAGER-1. Cada fio, etapa por etapa, com as placas em escala real.</p>
-  <div class="tags"><span>ESP32-S3 N16R8</span><span>ESP32-WROOM-32</span><span>INMP441</span><span>MAX98357A</span><span>Tela 2,4" ST7789 + touch</span><span>plano gratuito</span></div>
+  <p class="kick">TCC · Engenharia da Computação · FSG · 2026</p>
+  <h1>Uma assistente de voz que não escuta você.</h1>
+  <p class="lead">A VOYAGER-1 é uma assistente de voz de mesa, de código aberto, feita com duas placas ESP32. A tese do trabalho: dá para ter uma assistente útil, com voz natural, música e agenda, sem deixar um microfone da casa ligado à internet. Ela só se conecta quando ouve o próprio nome, e cada passo desse caminho pode ser conferido no código.</p>
+  <div class="thesis">
+   <div><b>Escuta na própria placa</b><p>Uma rede neural de 61 kB reconhece “Voyager” dentro do ESP32-S3. O som é analisado em janelas de 30 ms e descartado: nada é gravado.</p></div>
+   <div><b>Internet só depois do nome</b><p>A conexão com o Gemini só é aberta depois que a palavra é confirmada, e é fechada quando a conversa termina.</p></div>
+   <div><b>Sem intermediário</b><p>Não existe servidor, conta ou nuvem da Voyager. A placa fala direto com cada serviço, por TLS, com as chaves de quem montou.</p></div>
+   <div><b>Seus dados, sua conta</b><p>Agenda, Tarefas e Gmail passam por um script publicado na conta Google de quem usa. Apagar, criar ou enviar sempre pede “confirma?”.</p></div>
+  </div>
+  <div class="tags" style="margin-top:22px"><span>ESP32-S3 N16R8</span><span>ESP32-WROOM-32</span><span>INMP441</span><span>MAX98357A</span><span>Tela 2,4" ST7789 + touch</span><span>só serviços gratuitos</span></div>
  </div>
 </header>
+
+<section class="band why" id="porque">
+ <div class="wrap">
+  <h2>Por que funciona</h2>
+  <p class="mut" style="max-width:76ch;margin-top:0">A privacidade aqui não é uma promessa, é uma consequência da arquitetura. Ela se apoia em fatos que qualquer pessoa pode verificar no protótipo funcionando:</p>
+  <div class="proof">
+   <div><b>Cabe no microcontrolador</b><p>O modelo da wake word (microWakeWord + TensorFlow Lite Micro) tem 61 kB e roda em tempo real no S3, com 8 MB de PSRAM para áudio e tela. Não é preciso mandar som para fora para saber se alguém chamou.</p></div>
+   <div><b>O código mostra a ordem</b><p>No firmware, a conexão com o Gemini (<code>live_pre_start</code>) só é chamada dentro do laço que começa depois da detecção. Antes disso não existe caminho de rede para o áudio.</p></div>
+   <div><b>O log mostra o momento</b><p>Com o Monitor Serial aberto, as linhas <code>[WAKE]</code> aparecem antes de qualquer <code>[Live]</code>. No roteador, a conexão com o Google só surge depois do “Voyager”.</p></div>
+   <div><b>Disparo exigente</b><p>A palavra só vale com confiança de 0,80. Chamadas fracas são recusadas e registradas no log com o valor medido, o que reduz ativações acidentais por TV ou música.</p></div>
+  </div>
+  <p class="honest"><b>Limites, com honestidade.</b> Depois do “Voyager”, a fala vai para o Gemini, do Google. Na cota gratuita, os termos do Google permitem usar esse conteúdo para melhorar produtos, inclusive com revisão humana; por isso, evite falar dados sensíveis. Durante uma conversa, quando a própria Voyager faz uma pergunta, ela espera a resposta por alguns segundos sem pedir o nome de novo. Clima e capas de álbum são buscados na internet, mas essas chamadas nunca levam áudio.</p>
+  <h3 style="margin-top:26px">O que tem nesta página</h3>
+  <div class="here">
+   <a href="#montagem"><b>Montagem</b><small>o que preparar e cada fio, etapa por etapa, em escala real</small></a>
+   <a href="https://github.com/SamuelBKuchert8/voyager-1"><b>Código e documentação</b><small>firmware das duas placas, arquitetura e problemas comuns, no GitHub</small></a>
+  </div>
+ </div>
+</section>
 
 <style>
 .steps{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
@@ -119,7 +167,19 @@ a{color:var(--gold)}
 <section class="band mt" id="montagem">
  <div class="wrap">
   <h2>Montagem</h2>
-  <p class="mut" style="max-width:72ch;margin-top:0">Sem protoboard: cada fio vai direto de um pino ao outro, com jumper fêmea-fêmea. Escolha uma etapa para montar uma peça por vez. Passe o mouse num componente, num pino ou num fio para isolar só as ligações dele; clique num pino para ver os detalhes. As marcações ficam salvas neste navegador.</p>
+  <p class="mut" style="max-width:72ch;margin-top:0">Sem protoboard: cada fio vai direto de um pino ao outro, com jumper fêmea-fêmea. Escolha uma etapa nas abas, ou passe o mouse (ou toque) num componente do desenho: a etapa dele abre sozinha e só os fios dele ficam acesos. Clique num pino para ver os detalhes. As marcações ficam salvas neste navegador.</p>
+  <div class="prep" id="preparar">
+   <p class="eyebrow">Antes dos fios</p>
+   <h3>Preparar o computador</h3>
+   <p class="mut" style="margin:4px 0 0">Instale as ferramentas e crie as chaves gratuitas. Nada disso pede cartão de crédito.</p>
+   <ol>
+    <li>Instale o <b>VS Code</b> e a extensão <b>PlatformIO IDE</b>.</li>
+    <li>Baixe o <a href="https://github.com/SamuelBKuchert8/voyager-1">repositório</a>: são dois projetos, <code>firmware/s3</code> e <code>firmware/wroom</code>.</li>
+    <li>Crie a chave do Gemini em <b>aistudio.google.com</b> e a do Groq em <b>console.groq.com</b>.</li>
+    <li>Copie <code>include/secrets.example.h</code> para <code>include/secrets.h</code> e preencha o Wi-Fi e as chaves. Esse arquivo nunca vai para o GitHub.</li>
+   </ol>
+   <p class="note">O modelo da wake word “Voyager” já vem pronto em <code>include/voyager_model.h</code>.</p>
+  </div>
   <div class="tabs" id="tabs" role="group" aria-label="Etapas"></div>
   <div class="mgrid">
    <div class="mapc">
@@ -387,10 +447,15 @@ function hov(k,wi){if(k===hovK)return;hovK=k;svg.classList.toggle('hov',!!k);
  else if(k)W.forEach(w=>{const a=CK(w[2]),b=CK(w[3]);if(a===k)link.add(b);if(b===k)link.add(a)});
  svg.querySelectorAll('[data-k]').forEach(el=>el.classList.toggle('on',!!k&&(wi!=null?+el.dataset.wi===wi:el.dataset.k.split(' ').includes(k))));
  svg.querySelectorAll('[data-c]').forEach(g=>g.classList.toggle('on',!!k&&link.has(g.dataset.c)))}
-svg.addEventListener('pointerover',e=>{const p=e.target.closest('.pin');
- if(p&&PINUSE[p.dataset.pin]!=null){const wi=PINUSE[p.dataset.pin];hov('w'+wi,wi);return}
- const f=e.target.closest('[data-wi]');if(f){const wi=+f.dataset.wi;hov('w'+wi,wi);return}
- const c=e.target.closest('[data-c]');hov(c?c.dataset.c:'')});
+const CSTEP={bat:1,s3:1,wr:1,tft:3,mic:5,amp:6,spk:6};
+function focusOn(k,wi,step){if(step!=null&&step!==cur){go(step);hovK=''}hov(k,wi)}
+function pick(e){const p=e.target.closest('.pin');
+ if(p&&PINUSE[p.dataset.pin]!=null){const wi=PINUSE[p.dataset.pin];focusOn('w'+wi,wi,W[wi][0]);return}
+ const f=e.target.closest('[data-wi]');if(f){const wi=+f.dataset.wi;focusOn('w'+wi,wi,W[wi][0]);return}
+ const c=e.target.closest('[data-c]');if(c){focusOn(c.dataset.c,null,CSTEP[c.dataset.c]);return}
+ hov('')}
+svg.addEventListener('pointerover',pick);
+svg.addEventListener('click',e=>{if(!e.target.closest('.pin'))pick(e)});
 svg.addEventListener('pointerleave',()=>hov(''));
 document.getElementById('leg').innerHTML=LEG.map(([k,n])=>`<span><i style="background:${C[k]}"></i>${n}</span>`).join('')+`<span><i style="background:#d6b04c;height:10px;width:10px;border-radius:2px"></i>pino livre</span><span><i style="background:#5b6170;height:10px;width:10px;border-radius:2px"></i>evitar</span><span><i style="background:#3a2a2e;height:10px;width:10px;border-radius:2px;outline:2px solid #ff5a5f"></i>proibido</span>`;
 document.addEventListener('keydown',e=>{if(e.target.closest('input,button,[role=button]'))return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});

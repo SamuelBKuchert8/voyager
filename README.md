@@ -1,8 +1,8 @@
 # VOYAGER-1 — assistente virtual de mesa
 
-> *"Sua voz vai mais longe."*
+> **Uma assistente de voz que não escuta você.**
 
-A **Voyager** é uma assistente de voz de mesa, de código aberto, criada como Trabalho de Conclusão de Curso de Engenharia da Computação na FSG (Caxias do Sul, RS). Ela é feita com duas placas ESP32 e roda apenas com serviços gratuitos.
+A **Voyager** é uma assistente de voz de mesa, de código aberto, criada como Trabalho de Conclusão de Curso de Engenharia da Computação na FSG (Caxias do Sul, RS). A tese do trabalho: dá para ter uma assistente útil, com voz natural, música e agenda, **sem deixar um microfone da casa ligado à internet**. Ela só se conecta quando ouve o próprio nome, e cada passo desse caminho pode ser conferido neste repositório. Roda em duas placas ESP32 e usa apenas serviços gratuitos.
 
 - **Wake word local:** reconhece “Voyager” na própria placa (microWakeWord + TensorFlow Lite Micro). Nenhum áudio sai do aparelho antes disso.
 - **Conversa por voz:** usa o Gemini Live com áudio nativo (voz Kore), e a sua fala é enviada enquanto você ainda está falando.
@@ -22,8 +22,8 @@ Assistentes comerciais pedem uma troca difícil: um microfone ligado o tempo tod
 
 | Princípio | Como foi implementado |
 |---|---|
-| **Escuta local** | A palavra “Voyager” é reconhecida dentro do ESP32-S3 por uma rede neural de ~380 kB (microWakeWord + TensorFlow Lite Micro). O áudio é analisado em janelas de 30 ms e descartado em seguida: nada é gravado e nada sai pela rede enquanto a palavra não é detectada. |
-| **Rede só sob demanda** | A sessão com o Gemini Live é aberta depois do bipe, dura só aquela conversa e é fechada em seguida. |
+| **Escuta local** | A palavra “Voyager” é reconhecida dentro do ESP32-S3 por uma rede neural de 61 kB (microWakeWord + TensorFlow Lite Micro). O áudio é analisado em janelas de 30 ms e descartado em seguida: nada é gravado e nada sai pela rede enquanto a palavra não é detectada. |
+| **Rede só sob demanda** | A conexão com o Gemini Live (`live_pre_start`) só é chamada depois da detecção, dura aquela conversa e é fechada em seguida. No Monitor Serial, as linhas `[WAKE]` sempre vêm antes de qualquer `[Live]`. Quando a própria Voyager faz uma pergunta, ela espera a resposta por alguns segundos sem pedir o nome de novo. |
 | **Sem servidor intermediário** | A placa conversa direto com cada serviço por TLS. Não existe um servidor “da Voyager” no meio, nem conta, nem cadastro. |
 | **Seus dados na sua conta** | Agenda, Tarefas e Gmail passam por um Apps Script publicado na conta Google de quem usa, protegido por um TOKEN gerado ali mesmo. Ações que criam, apagam ou enviam algo sempre pedem “confirma?”. |
 | **Segredos fora do código** | Wi-Fi, chaves de API e URL da ponte ficam em `secrets.h` e `agenda_secret.h`, que nunca entram no Git (veja o `.gitignore`). |
