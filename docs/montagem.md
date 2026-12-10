@@ -6,7 +6,7 @@ Sem protoboard: cada fio vai **direto de um pino ao outro** (jumper fêmea-fême
 
 ## Etapa 1 — Energia
 
-O Battery Shield tem mais de um pino de 5 V e de GND: use um par para cada placa e um para o amplificador (etapa 4). Se o seu tiver só um par, emende os fios.
+O Battery Shield tem mais de um pino de 5 V e de GND: use um par para cada placa. O amplificador pega 5 V e GND do WROOM (etapa 4). Se o seu tiver só um par, emende os fios.
 
 > **Cores dos fios:** a coluna "Cor do fio" é a cor dos jumpers do protótipo original, para conferir fio por fio. Você pode usar outras cores; o que vale é o pino.
 
@@ -23,7 +23,7 @@ O Battery Shield tem mais de um pino de 5 V e de GND: use um par para cada placa
 |---|---|---|---|
 | GPIO17 (TX) | GPIO16 (RX2) | laranja | cruzado: TX → RX |
 | GPIO18 (RX) | GPIO17 (TX2) | amarelo | cruzado: RX ← TX |
-| GND | GND | preto | GND comum entre as placas |
+| GND (G do fim do J3) | GND (fileira do GPIO22) | preto | GND comum entre as placas |
 
 ## Etapa 3 — Microfone INMP441 (no S3)
 
@@ -40,8 +40,8 @@ O Battery Shield tem mais de um pino de 5 V e de GND: use um par para cada placa
 
 | MAX98357A | ESP32-WROOM | Cor do fio |
 |---|---|---|
-| VIN | Bateria 5V (3) | vermelho |
-| GND | Bateria GND (3) | preto |
+| VIN | VIN | vermelho |
+| GND | GND | preto |
 | BCLK | GPIO26 | verde |
 | LRC | GPIO25 | azul |
 | DIN | GPIO22 | roxo |
@@ -53,7 +53,7 @@ O Battery Shield tem mais de um pino de 5 V e de GND: use um par para cada placa
 | Tela | ESP32-S3 | Cor do fio |
 |---|---|---|
 | VCC | 3V3 do **ESP32-WROOM** (no 3V3 do S3 a tela não ligou nos testes; o GND é comum) | vermelho |
-| GND | G (lado do GPIO21) | laranja |
+| GND | G do S3 (fim do J1) | laranja |
 | CS | GPIO15 | amarelo |
 | RESET | GPIO4 | verde |
 | DC | GPIO16 | azul |

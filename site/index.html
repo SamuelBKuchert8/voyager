@@ -914,21 +914,22 @@ const W=[
  [5,'mic',['p','mic','WS'],['b','s3','L','10'],'seleção de canal','around'],
  [5,'mic',['p','mic','SCK'],['b','s3','L','11'],'clock do I2S','around'],
  [5,'mic',['p','mic','SD'],['b','s3','L','12'],'áudio do microfone','bus'],
- [6,'pw',['p','amp','VIN'],['p','bat',4],'5 V: mais volume que 3,3 V','t'],
- [6,'gnd',['p','amp','GND'],['p','bat',5],'','t'],
+ [6,'pw',['p','amp','VIN'],['b','wr','R','VIN'],'no VIN do WROOM (5 V: mais volume que 3,3 V)',{up:64}],
+ [6,'gnd',['p','amp','GND'],['b','wr','R','GND'],'no GND do WROOM',{up:74}],
  [6,'snd',['p','amp','LRC'],['b','wr','R','25'],'seleção de canal (LRCLK)',{up:84}],
  [6,'snd',['p','amp','BCLK'],['b','wr','R','26'],'clock do I2S',{up:94}],
  [6,'snd',['p','amp','DIN'],['b','wr','L','22'],'áudio para o amplificador (fica na outra fileira do WROOM)',{din:1}],
  [6,'pw',['p','term','+'],['p','spk','+'],'borne + no + do alto-falante',{spk:310}],
- [6,'gnd',['p','term','−'],['p','spk','−'],'borne − no − do alto-falante',{spk:320}]
+ [6,'gnd',['p','term','−'],['p','spk','−'],'borne − no − do alto-falante',{spk:320}],
+ [2,'gnd',['b','s3','R',21],['b','wr','L','GND'],'GND comum entre as duas placas',{gg:1}]
 ];
 
 /* cores reais dos jumpers da montagem do Samuel, na ordem de W (null = cor não anotada) */
-const JCOL=[null, null, null, null, 'laranja', 'amarelo', 'vermelho', 'laranja', 'amarelo', 'verde', 'azul', 'roxo', 'cinza', 'amarelo', 'laranja', 'branco', 'cinza', 'roxo', 'azul', 'verde', 'vermelho', 'preto', 'branco', 'verde', 'marrom', 'roxo', 'vermelho', 'preto', 'azul', 'verde', 'roxo', null, null];
+const JCOL=[null, null, null, null, 'laranja', 'amarelo', 'vermelho', 'laranja', 'amarelo', 'verde', 'azul', 'roxo', 'cinza', 'amarelo', 'laranja', 'branco', 'cinza', 'roxo', 'azul', 'verde', 'vermelho', 'preto', 'branco', 'verde', 'marrom', 'roxo', 'vermelho', 'preto', 'azul', 'verde', 'roxo', null, null, 'preto'];
 const JHEX={vermelho:'#e5484d',preto:'#1f1d2b',laranja:'#f28c28',amarelo:'#f5c542',verde:'#30a46c',azul:'#3e82f7',roxo:'#8e4ec6',cinza:'#8b8d98',branco:'#f4f4f6',marrom:'#8d5a3b'};
 const wcol=(w,i)=>JCOL[i]?JHEX[JCOL[i]]:C[w[1]];
 const jdot=i=>{const c=JCOL[i];return c?`<span class="jdot" style="background:${JHEX[c]}" title="fio ${c}"></span><span class="jname">${c}</span>`:''};
-const USE={1:['bat','s3','wr'],2:['s3','wr'],3:['tft','s3'],4:['tft','s3'],5:['mic','s3'],6:['amp','spk','wr','bat']};
+const USE={1:['bat','s3','wr'],2:['s3','wr'],3:['tft','s3'],4:['tft','s3'],5:['mic','s3'],6:['amp','spk','wr']};
 const STEPS=[
  {n:'Preparar o computador',t:'Preparar o computador',d:'Instale as ferramentas e crie as chaves gratuitas. Nada disso pede cartão de crédito.',how:['Instale o <b>VS Code</b> e a extensão <b>PlatformIO IDE</b>.','Baixe o repositório: são dois projetos, <code>firmware/s3</code> e <code>firmware/wroom</code>.','Crie a chave do Gemini em <b>aistudio.google.com</b> e a do Groq em <b>console.groq.com</b>.','Copie <code>include/secrets.example.h</code> para <code>include/secrets.h</code> e preencha o Wi-Fi e as chaves. Esse arquivo nunca vai para o GitHub.'],note:'O modelo da wake word “Voyager” já vem pronto em include/voyager_model.h.'},
  {n:'Só as placas',t:'As duas placas e a energia',d:'O Battery Shield tem mais de um pino de 5 V e de GND: um par para cada placa e um para o amplificador (etapa 6). Se o seu tiver só um par, emende os fios.',note:'Com o Wi-Fi forte o S3 puxa picos de corrente. Fonte ou cabo fraco causa reinício por queda de tensão (brownout).'},
@@ -979,6 +980,7 @@ function wpath(w,i){const a=pt(w[2]),b=pt(w[3]),f=w[5];
  if(f==='ui'){const x0=TFT.x+76,x=TFT.x+84;return rounded([[x0,a[1]],[x,a[1]],[x,b[1]],[x0,b[1]]])}
  if(f.rs3){const L=LANE[i],st=f.rs3==='left'?[[a[0],a[1]],[chX(w),a[1]],[chX(w),L]]:[[a[0],a[1]],[a[0],L]];return rounded([...st,[f.x,L],[f.x,f.top],[b[0],f.top],[b[0],b[1]]])}
  if(f.lr)return rounded([[a[0],a[1]],[a[0],837],[742,837],[742,750],[b[0],750],[b[0],b[1]]]);
+ if(f.gg)return rounded([[a[0],a[1]],[a[0],676],[b[0],676],[b[0],b[1]]]);
  if(f.din)return rounded([[a[0],a[1]],[a[0],102],[898,102],[898,372],[846,372],[846,604],[b[0],604],[b[0],b[1]]]);
  if(f==='s')return `M${a[0]} ${a[1]}L${b[0]} ${b[1]}`;
  if(f.over!=null){const gx=a[0]+P/2,jy=a[1]-14;return rounded([[a[0],a[1]],[a[0],jy],[gx,jy],[gx,f.over],[b[0],f.over],[b[0],b[1]]])}
