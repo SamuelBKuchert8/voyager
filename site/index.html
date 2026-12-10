@@ -239,6 +239,36 @@ code,.chk code,.log,.mapc svg text{font-family:"Inter",sans-serif!important}.log
 .gal{cursor:grab;user-select:none;-webkit-user-select:none}
 .gal.drag{cursor:grabbing;scroll-snap-type:none;scroll-behavior:auto}
 .gal figure{transition:transform .25s}.gal:not(.drag) figure:hover{transform:translateY(-4px)}
+
+/* galeria grande, centrada, vizinhas desfocadas (como a da Apple) */
+.telas .in2{max-width:none;padding-left:0;padding-right:0}
+.telas .hd,.telas .gcap{max-width:1224px;margin-left:auto;margin-right:auto;padding:0 clamp(22px,4vw,48px)}
+.telas .gcap{text-align:center}
+.gal{--cw:min(1040px,84vw);grid-auto-columns:var(--cw);gap:22px;padding:48px calc((100% - var(--cw))/2) 8px;scroll-snap-type:x mandatory;cursor:grab;user-select:none;-webkit-user-select:none}
+.gal.drag{cursor:grabbing;scroll-snap-type:none}
+.gal figure{scroll-snap-align:center;display:grid;grid-template-columns:1fr auto;grid-template-rows:auto 1fr;align-items:start;gap:0 24px;padding:40px 44px 0;border-radius:32px;background:linear-gradient(180deg,#fff,#f4f0ff);box-shadow:0 30px 60px -40px rgba(76,29,149,.5);overflow:hidden;
+ filter:blur(3px);opacity:.5;transform:scale(.95);transition:filter .5s,opacity .5s,transform .5s}
+.gal figure.on{filter:none;opacity:1;transform:none}
+.gal:not(.drag) figure:hover{transform:scale(.95)}.gal:not(.drag) figure.on:hover{transform:none}
+.gal .lb{grid-column:2;grid-row:1;margin:6px 0 0;font-size:13px;padding:6px 14px}
+.gal .tt{grid-column:1;grid-row:1;font-size:clamp(26px,3vw,44px);line-height:1.08;min-height:0;margin:0}
+.gal .fr{grid-column:1/-1;grid-row:2;align-self:end;justify-self:center;width:min(620px,100%);margin:32px 0 0;border-radius:28px 28px 0 0;padding:14px 14px 0;background:var(--deep);box-shadow:0 0 0 1px rgba(139,92,246,.3) inset,0 -20px 60px -30px rgba(76,29,149,.6)}
+.gal .fr img{border-radius:10px 10px 0 0}
+.gbar{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:30px}
+.gar,.gplay{width:48px;height:48px;border-radius:50%;border:0;background:#fff;color:var(--ink);font-size:20px;cursor:pointer;box-shadow:0 8px 20px -10px rgba(76,29,149,.45)}
+.gplay{font-size:13px;letter-spacing:-2px}
+.gar:hover,.gplay:hover{background:var(--ink);color:#fff}
+.gdots{display:flex;gap:10px;align-items:center;background:#fff;border-radius:999px;padding:0 20px;height:48px;box-shadow:0 8px 20px -10px rgba(76,29,149,.45)}
+.gdots button{width:8px;height:8px;border-radius:99px;border:0;padding:0;background:#c9c0e6;cursor:pointer;transition:width .35s,background .35s}
+.gdots button[aria-current=true]{width:34px;background:var(--ink)}
+.gar:focus-visible,.gplay:focus-visible,.gdots button:focus-visible{outline:3px solid var(--vio2);outline-offset:3px}
+@media(max-width:760px){.gal figure{grid-template-columns:1fr;padding:26px 22px 0;min-height:0}.gal .lb{grid-column:1;grid-row:1;justify-self:start;margin:0 0 10px}.gal .tt{grid-row:2;font-size:24px}.gal .fr{grid-row:3;margin-top:22px}}
+
+/* seções contínuas: sem vãos nem cantos entre elas; o menu flutua por cima */
+.ap{padding:0!important}
+.pn{border-radius:0;margin:0;max-width:none}
+.topnav{margin:12px 12px -70px}
+.hero{min-height:100vh;min-height:100svh}
 </style>
 <div class="ap">
 <nav class="topnav" aria-label="Seções"><div class="in"><b><i aria-hidden="true"></i>Voyager</b><span><a href="#privacidade">Privacidade</a><a href="#telas">Telas</a><a href="#clima">Clima</a><a href="#porque">Como funciona</a><a href="https://github.com/SamuelBKuchert8/voyager">GitHub</a><a class="cta" href="#montagem">Montar</a></span></div></nav>
@@ -290,7 +320,6 @@ code,.chk code,.log,.mapc svg text{font-family:"Inter",sans-serif!important}.log
  <div class="in2">
   <div class="hd">
    <div><p class="chip"><i></i>Telas reais</p><h2 class="big">Capturadas do próprio firmware.</h2></div>
-   <div class="gnav"><button type="button" id="gP" aria-label="Tela anterior">‹</button><button type="button" id="gN" aria-label="Próxima tela">›</button></div>
   </div>
   <div class="gal" id="gal">
    <figure><p class="lb">Repouso</p><p class="tt">Hora, clima e o próximo compromisso.</p><div class="fr"><img src="telas/idle.webp" alt="Tela repouso da Voyager" loading="lazy"></div></figure>
@@ -301,7 +330,8 @@ code,.chk code,.log,.mapc svg text{font-family:"Inter",sans-serif!important}.log
    <figure><p class="lb">Agenda</p><p class="tt">Seu Google Agenda, por categoria.</p><div class="fr"><img src="telas/agenda.webp" alt="Tela agenda da Voyager" loading="lazy"></div></figure>
    <figure><p class="lb">Música</p><p class="tt">O celular toca pela Voyager.</p><div class="fr"><img src="telas/music.webp" alt="Tela música da Voyager" loading="lazy"></div></figure>
   </div>
-  <p class="logc">Clique e arraste para o lado. Música, capa, clima e agenda com dados de exemplo.</p>
+  <div class="gbar"><button type="button" class="gar" id="gP" aria-label="Tela anterior">‹</button><div class="gdots" id="gD" role="tablist" aria-label="Telas"></div><button type="button" class="gar" id="gN" aria-label="Próxima tela">›</button><button type="button" class="gplay" id="gPl" aria-label="Pausar">❚❚</button></div>
+  <p class="logc gcap">Clique e arraste para o lado. Música, capa, clima e agenda com dados de exemplo.</p>
  </div>
 </section>
 
@@ -421,19 +451,32 @@ const go=n=>{im[i].classList.remove('on');bt[i].setAttribute('aria-pressed','fal
 const tick=()=>{clearInterval(tm);if(run)tm=setInterval(()=>go(i+1),2200);pb.textContent=run?'Pausar':'Reproduzir';pb.setAttribute('aria-pressed',run)};
 bt.forEach((b,n)=>b.onclick=()=>{go(n);run=false;tick()});pb.onclick=()=>{run=!run;tick()};tick();}
 
-{/* galeria de telas: clicar e arrastar com o mouse, com embalo ao soltar */
-const g=document.getElementById('gal');let down=false,x0=0,s0=0,vx=0,lx=0,lt=0,moved=false,raf;
-g.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;down=true;moved=false;x0=lx=e.clientX;s0=g.scrollLeft;lt=performance.now();vx=0;cancelAnimationFrame(raf);g.classList.add('drag');g.setPointerCapture(e.pointerId)});
-g.addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-x0;if(Math.abs(dx)>4)moved=true;g.scrollLeft=s0-dx;const t=performance.now();vx=(e.clientX-lx)/Math.max(1,t-lt);lx=e.clientX;lt=t});
-const up=()=>{if(!down)return;down=false;let v=-vx*16;const glide=()=>{g.scrollLeft+=v;v*=.93;if(Math.abs(v)>.5)raf=requestAnimationFrame(glide);else g.classList.remove('drag')};glide()};
+
+{/* galeria no estilo Apple: a tela do centro em destaque, as vizinhas desfocadas; arrastar, setas, bolinhas e play */
+const g=document.getElementById('gal'),fs=[...g.querySelectorAll('figure')],D=document.getElementById('gD'),pl=document.getElementById('gPl');
+let cur=0,run=true,tm,down=false,x0=0,s0=0,moved=false;
+fs.forEach((f,n)=>{const d=document.createElement('button');d.type='button';d.setAttribute('aria-label',f.querySelector('.lb').textContent);d.onclick=()=>{to(n);stop()};D.appendChild(d)});
+const ds=[...D.children];
+const center=n=>fs[n].offsetLeft-(g.clientWidth-fs[n].offsetWidth)/2;
+const to=(n,inst)=>{cur=(n+fs.length)%fs.length;g.scrollTo({left:center(cur),behavior:inst?'auto':'smooth'})};
+const mark=()=>{const mid=g.scrollLeft+g.clientWidth/2;let b=0,bd=1e9;fs.forEach((f,n)=>{const d=Math.abs(f.offsetLeft+f.offsetWidth/2-mid);if(d<bd){bd=d;b=n}});
+ fs.forEach((f,n)=>f.classList.toggle('on',n===b));ds.forEach((d,n)=>d.setAttribute('aria-current',n===b));if(!down)cur=b};
+g.addEventListener('scroll',()=>requestAnimationFrame(mark),{passive:true});
+const play=()=>{clearInterval(tm);if(run)tm=setInterval(()=>to(cur+1),4500);pl.textContent=run?'❚❚':'▶';pl.setAttribute('aria-label',run?'Pausar':'Reproduzir')};
+const stop=()=>{run=false;play()};
+pl.onclick=()=>{run=!run;play()};
+document.getElementById('gP').onclick=()=>{to(cur-1);stop()};document.getElementById('gN').onclick=()=>{to(cur+1);stop()};
+g.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;down=true;moved=false;x0=e.clientX;s0=g.scrollLeft;g.classList.add('drag');g.setPointerCapture(e.pointerId);stop()});
+g.addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-x0;if(Math.abs(dx)>4)moved=true;g.scrollLeft=s0-dx});
+const up=e=>{if(!down)return;down=false;g.classList.remove('drag');const dx=e.clientX-x0;mark();let n=cur;if(Math.abs(dx)>60&&fs[n].classList.contains('on')){} to(n)};
 g.addEventListener('pointerup',up);g.addEventListener('pointercancel',up);
 g.addEventListener('click',e=>{if(moved){e.preventDefault();e.stopPropagation()}},true);
-g.querySelectorAll('img').forEach(i=>i.draggable=false);}
+g.querySelectorAll('img').forEach(i=>i.draggable=false);
+g.addEventListener('touchstart',stop,{passive:true});
+addEventListener('resize',()=>to(cur,true));
+to(0,true);mark();play();}
 const imgs=[...document.querySelectorAll('#hxS img')];let k=0;
 const lbs=[...document.querySelectorAll('#hxL span')];setInterval(()=>{imgs[k].classList.remove('on');lbs[k]&&lbs[k].classList.remove('on');k=(k+1)%imgs.length;imgs[k].classList.add('on');lbs[k]&&lbs[k].classList.add('on')},3200);
-const g=document.getElementById('gal'),w=()=>g.querySelector('figure').offsetWidth+18;
-document.getElementById('gP').onclick=()=>g.scrollBy({left:-w(),behavior:'smooth'});
-document.getElementById('gN').onclick=()=>g.scrollBy({left:w(),behavior:'smooth'});
 }
 </script>
 
