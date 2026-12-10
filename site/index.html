@@ -910,7 +910,7 @@ const W=[
  [4,'tch',['p','tft','T_IRQ'],['b','s3','L','6'],'o firmware liga o pull-up (sem ele: toque fantasma)','left'],
  [5,'v3',['p','mic','VDD'],['b','s3','L',1],'3,3 V, nunca 5 V','bus'],
  [5,'gnd',['p','mic','GND'],['b','s3','R',20],'G do fim do J3',{rs3:'bus',x:1248,top:652}],
- [5,'gnd',['p','mic','L/R'],['p','mic','GND'],'ponte no microfone: L/R no GND = canal esquerdo','s'],
+ [5,'gnd',['p','mic','L/R'],['b','s3','R',0],'outro G do J3 (o do começo, perto do TX): L/R no GND = canal esquerdo',{lr:1}],
  [5,'mic',['p','mic','WS'],['b','s3','L','10'],'seleção de canal','around'],
  [5,'mic',['p','mic','SCK'],['b','s3','L','11'],'clock do I2S','around'],
  [5,'mic',['p','mic','SD'],['b','s3','L','12'],'áudio do microfone','bus'],
@@ -978,6 +978,7 @@ function wpath(w,i){const a=pt(w[2]),b=pt(w[3]),f=w[5];
  if(f==='left'){const x=chX(w);return rounded([[a[0],a[1]],[x,a[1]],[x,LANE[i]],[b[0],LANE[i]],[b[0],b[1]]])}
  if(f==='ui'){const x0=TFT.x+76,x=TFT.x+84;return rounded([[x0,a[1]],[x,a[1]],[x,b[1]],[x0,b[1]]])}
  if(f.rs3){const L=LANE[i],st=f.rs3==='left'?[[a[0],a[1]],[chX(w),a[1]],[chX(w),L]]:[[a[0],a[1]],[a[0],L]];return rounded([...st,[f.x,L],[f.x,f.top],[b[0],f.top],[b[0],b[1]]])}
+ if(f.lr)return rounded([[a[0],a[1]],[a[0],837],[742,837],[742,750],[b[0],750],[b[0],b[1]]]);
  if(f.din)return rounded([[a[0],a[1]],[a[0],102],[898,102],[898,372],[846,372],[846,604],[b[0],604],[b[0],b[1]]]);
  if(f==='s')return `M${a[0]} ${a[1]}L${b[0]} ${b[1]}`;
  if(f.over!=null){const gx=a[0]+P/2,jy=a[1]-14;return rounded([[a[0],a[1]],[a[0],jy],[gx,jy],[gx,f.over],[b[0],f.over],[b[0],b[1]]])}
