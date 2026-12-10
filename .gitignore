@@ -1,0 +1,9 @@
+# PlatformIO
+.pio/
+.vscode/
+# Segredos: NUNCA versionar
+**/include/secrets.h
+**/include/agenda_secret.h
+# Logs do monitor e backups locais
+**/logs/
+**/versoes/

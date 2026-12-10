@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Montagem da Voyager</title>
+<meta name="claude:search" content="Guia interativo de montagem da VOYAGER-1, uma assistente de voz de mesa de código aberto feita com ESP32-S3, ESP32-WROOM, microfone INMP441, amplificador MAX98357A e tela touch de 2,4 polegadas. A pessoa escolhe a etapa, vê no mapa quais fios ligar e marca cada ligação feita. Visual escuro de espaço com detalhes dourados, como um manual de montagem.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
+<style>
+/* VOICE: manual de montagem de um projeto de TCC, claro e confiante, para quem vai soldar.
+   IDEA: a página é a bancada; o Disco de Ouro das sondas Voyager dá o dourado.
+   PICTURE: mapa de ligações das placas, os fios da etapa acendem e o resto apaga.
+   COLOUR and TYPE: espaço profundo, dourado do disco, rosa da nebulosa; Space Grotesk + Inter (as fontes da tela).
+   LAYOUT: topo com nome e etapas, mapa grande com o cartão de fios ao lado, depois peças, fluxo e problemas. */
+:root{color-scheme:light;--bg:#eef0f3;--bg2:#ffffff;--ink:#16181d;--mut:#5d6370;--line:#e1e4ea;--gold:#16181d;--pink:#7b5fb3;--board:#ffffff;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
+:root[data-theme]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Inter,system-ui,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
+h2{font-size:clamp(26px,3.4vw,36px);margin-bottom:12px}h3{font-size:19px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.mut{color:var(--mut)}code{font-family:ui-monospace,Menlo,monospace;font-size:.92em;overflow-wrap:anywhere}
+pre,.scroll{overflow-x:auto}html{scroll-padding-top:72px}
+a{color:var(--gold)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--bg2);border-bottom:1px solid var(--line)}
+.top h1{font-size:clamp(30px,4vw,44px);letter-spacing:-.01em}
+.top p{color:var(--mut);max-width:70ch;font-size:16px;margin:10px 0 0}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.tags span{border:1px solid var(--line);border-radius:6px;padding:3px 10px;font:500 12px var(--mono);color:var(--mut);background:#f7f8fa}
+</style>
+<header class="band top">
+ <div class="wrap">
+  <h1>Montagem da VOYAGER-1</h1>
+  <p>Assistente de voz de mesa, de código aberto, feita como TCC de Engenharia da Computação. Ela ouve “Voyager” sem internet, conversa pelo Gemini Live, toca música por Bluetooth e mostra clima, agenda e capa do álbum numa tela touch. Abaixo está cada fio, etapa por etapa.</p>
+  <div class="tags"><span>ESP32-S3 N16R8</span><span>ESP32-WROOM-32</span><span>INMP441</span><span>MAX98357A</span><span>Tela 2,4" ST7789 + touch</span><span>plano gratuito</span></div>
+ </div>
+</header>
+
+<style>
+.steps{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
+.steps button{flex:none;scroll-snap-align:start;min-height:44px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);border-radius:12px;padding:8px 14px;font:500 14px Inter,sans-serif;cursor:pointer;text-align:left}
+.steps button b{display:block;font:700 12px Inter,sans-serif;color:var(--mut)}
+.steps button[aria-pressed=true]{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
+.steps button:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
+.bench{display:grid;grid-template-columns:1fr;gap:16px;margin-top:18px}
+.wires{grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}
+.map{background:var(--board);border:1px solid var(--line);border-radius:16px;padding:8px}
+.map svg{width:100%;height:auto;display:block}
+.card{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:18px 20px}
+.card h3{margin-bottom:4px}
+.bar{height:6px;border-radius:9px;background:var(--line);margin:10px 0 14px;overflow:hidden}.bar i{display:block;height:100%;background:var(--gold);width:0;transition:width .3s}
+.wires{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.wires label{display:flex;gap:10px;align-items:flex-start;cursor:pointer;padding:6px 4px;border-radius:8px}
+.wires label:hover{background:color-mix(in srgb,var(--gold) 8%,transparent)}
+.wires input{width:18px;height:18px;margin-top:2px;accent-color:var(--gold);flex:none}
+.wires .sw{width:12px;height:12px;border-radius:3px;flex:none;margin-top:6px}
+.wires small{display:block;color:var(--mut);font-size:13px}
+.howto{margin:0;padding-left:20px}.howto li{margin-bottom:6px}
+.note{margin-top:12px;font-size:14px;border-left:3px solid var(--pink);padding:4px 0 4px 10px;color:var(--mut)}
+.nav{display:flex;gap:8px;margin-top:14px}.nav button{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font:500 14px Inter;cursor:pointer}
+@media(max-width:900px){.bench{grid-template-columns:1fr}}
+@media(max-width:760px){.map{overflow-x:auto}.map svg{min-width:900px}}
+</style>
+<style>
+.mt{background:var(--bg)}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scroll-snap-type:x mandatory}
+.tabs button{flex:none;scroll-snap-align:start;min-height:48px;display:flex;gap:8px;align-items:center;border:1px solid var(--line);background:var(--bg2);color:var(--ink);border-radius:10px;padding:6px 12px;font:600 13px Inter;cursor:pointer;text-align:left}
+.tabs button b{font:500 13px var(--mono);color:var(--mut)}.tabs button small{display:block;font:400 10.5px var(--mono);color:var(--mut)}
+.tabs button[aria-pressed=true]{background:#16181d;color:#fff;border-color:#16181d}.tabs button[aria-pressed=true] b,.tabs button[aria-pressed=true] small{color:#c9cbe0}
+.mgrid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;margin-top:16px;align-items:start}
+.mapc{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:10px 10px 14px}
+.mapc svg{width:100%;height:auto;display:block}
+.mapc svg .pin{cursor:pointer}
+.mapc svg [data-c],.mapc svg [data-k]{transition:opacity .15s}
+.mapc svg.hov .dimg{opacity:1}
+.mapc svg.hov [data-k]{opacity:.06}
+.mapc svg.hov [data-k].on,.mapc svg.hov [data-k].on g{opacity:1}
+.mapc svg.hov path.on{stroke-width:3.4}
+.mapc svg.hov [data-c]{opacity:.18!important}
+.mapc svg.hov [data-c].on{opacity:1!important}.mapc svg .pin:hover rect{stroke:var(--gold);stroke-width:2}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font:12px var(--mono);color:var(--mut);padding:8px 8px 0}
+.leg span{display:inline-flex;align-items:center;gap:6px}.leg i{width:16px;height:3px;border-radius:2px;display:inline-block}
+.side{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:18px;position:sticky;top:12px}
+.eyebrow{font:500 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:0 0 4px}
+.side h3{font-size:22px;margin-bottom:6px}
+.side p{margin:6px 0;font-size:14.5px}
+.slist{list-style:none;margin:8px 0 0;padding:0}
+.slist button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;min-height:40px;padding:6px 8px;border:0;border-radius:8px;background:transparent;color:var(--ink);font:500 14px Inter;cursor:pointer}
+.slist button:hover{background:#f2f3f6}
+.slist b{width:18px;color:var(--mut);font:500 12px var(--mono)}.slist em{margin-left:auto;font:12px var(--mono);color:var(--mut)}
+.slist em.ok{color:#16a34a}
+.side ul.dots{margin:6px 0 0;padding-left:18px;font-size:14px}.side ul.dots li{margin-bottom:4px}
+.back{border:0;background:none;color:var(--gold);font:600 13px Inter;cursor:pointer;padding:0;min-height:32px}
+.badge{display:inline-block;font:600 12px Inter;border-radius:99px;padding:2px 10px;margin-right:6px}
+.howto{margin:8px 0 0;padding-left:20px;font-size:14px}.howto li{margin-bottom:6px}
+.note{margin-top:10px;font-size:14px;border-left:3px solid var(--pink);padding:4px 0 4px 10px;color:var(--mut)}
+.nav{display:flex;gap:8px;margin-top:12px}.nav button{flex:1;min-height:42px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font:500 14px Inter;cursor:pointer}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;margin-top:16px}
+.wc{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.wc header{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.wc header button{border:0;background:none;color:var(--ink);font:700 15px Inter;cursor:pointer;padding:0;text-align:left}
+.wc header small{color:var(--mut);font-size:12px;white-space:nowrap}
+.wc>p{margin:6px 0 8px;font-size:13.5px;color:var(--mut)}
+.chk{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.chk label{display:flex;gap:8px;align-items:flex-start;cursor:pointer;padding:4px 2px;font-size:13.5px}
+.chk input{width:18px;height:18px;margin-top:1px;accent-color:var(--gold);flex:none}
+.chk .bar{width:3px;align-self:stretch;border-radius:2px;flex:none}
+.chk code{font:12px var(--mono)}.chk small{display:block;color:var(--mut);font-size:12px}
+@media(max-width:1000px){.mgrid{grid-template-columns:1fr}.side{position:static}}
+@media(max-width:700px){.mapc{overflow-x:auto}.mapc svg{min-width:860px}}
+</style>
+<section class="band mt" id="montagem">
+ <div class="wrap">
+  <h2>Montagem</h2>
+  <p class="mut" style="max-width:72ch;margin-top:0">Sem protoboard: cada fio vai direto de um pino ao outro, com jumper fêmea-fêmea. Escolha uma etapa para montar uma peça por vez. Passe o mouse num componente, num pino ou num fio para isolar só as ligações dele; clique num pino para ver os detalhes. As marcações ficam salvas neste navegador.</p>
+  <div class="tabs" id="tabs" role="group" aria-label="Etapas"></div>
+  <div class="mgrid">
+   <div class="mapc">
+    <svg id="map" viewBox="0 0 1250 1190" font-family="JetBrains Mono, ui-monospace, Menlo, monospace" role="img" aria-label="Diagrama de ligações da Voyager"></svg>
+    <div class="leg" id="leg"></div>
+    <p class="mut" style="font-size:13px;margin:8px 8px 0">Tudo em escala real (6 px por mm), com as placas vistas de cima, deitadas, antena à esquerda e USB à direita. Os fios correm retos por baixo, em faixas paralelas. Energia e as ligações que teriam de cruzar a placa aparecem como etiquetas com o nome da outra ponta (por exemplo, “5V · bateria”); todas estão na lista abaixo. Siga sempre o nome impresso em cada módulo, não a posição no desenho.</p>
+   </div>
+   <aside class="side" id="side" aria-live="polite"></aside>
+  </div>
+  <div class="cards" id="cards"></div>
+ </div>
+</section>
+
+<style>
+.cmds{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+.cmd{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.cmd header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.cmd h3{font-size:16px}.cmd p{margin:6px 0;font-size:14px;color:var(--mut)}
+.cmd pre{background:#f6f7f9;color:#1f2430;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0 0;font:13px/1.5 ui-monospace,Menlo,monospace}
+.cmd button{min-height:36px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;padding:0 12px;font:500 13px Inter;cursor:pointer}
+</style>
+<section class="band" id="gravar">
+ <div class="wrap">
+  <h2>Gravar o firmware</h2>
+  <p class="mut" style="margin-top:0;max-width:72ch">No VS Code com PlatformIO é só abrir a pasta de cada placa e clicar em Upload. Pelo terminal, os comandos são estes.</p>
+  <div class="cmds" id="cmds"></div>
+ </div>
+</section>
+<style>
+.parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.part{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.part h3{font-size:16px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.tag{font:600 11px Inter;border-radius:99px;padding:2px 8px;white-space:nowrap;background:color-mix(in srgb,var(--gold) 18%,transparent);color:var(--gold)}
+.tag.op{background:color-mix(in srgb,var(--pink) 16%,transparent);color:var(--pink)}
+.part p{margin:6px 0 0;font-size:14px;color:var(--mut)}
+</style>
+<section class="band" id="pecas" style="background:var(--bg2)">
+ <div class="wrap">
+  <h2>Peças</h2>
+  <p class="mut" style="margin-top:0">Tudo foi comprado em lojas comuns de eletrônica e marketplaces. As marcadas como opcionais deixam a Voyager mais completa, mas ela funciona sem.</p>
+  <div class="parts" id="parts"></div>
+ </div>
+</section>
+
+<style>
+.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;align-items:stretch;margin-top:8px}
+.node{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:14px;position:relative}
+.node b{font-family:Inter;display:block;font-size:16px;margin-bottom:4px}
+.node p{margin:0;font-size:14px;color:var(--mut)}
+.node:not(:last-child)::after{content:"→";position:absolute;right:-12px;top:40%;color:var(--gold);font-weight:700}
+@media(max-width:860px){.flow{grid-template-columns:1fr}.node:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-20px}}
+</style>
+<section class="band" id="fluxo">
+ <div class="wrap">
+  <h2>Como a Voyager conversa</h2>
+  <p class="mut" style="max-width:70ch;margin-top:0">Nenhum som sai da placa antes de ela ouvir “Voyager”. Depois do bipe, a sua voz vai direto ao Gemini Live enquanto você ainda fala, e a resposta volta em voz, tocando aos poucos.</p>
+  <div class="flow">
+   <div class="node"><b>1. Escuta local</b><p>INMP441 → ESP32-S3. O modelo microWakeWord roda na própria placa e reconhece “Voyager”.</p></div>
+   <div class="node"><b>2. Bipe e gravação</b><p>O S3 detecta o fim da fala (0,65 s de silêncio) e já vai mandando o áudio.</p></div>
+   <div class="node"><b>3. Gemini Live</b><p>Entende a voz e responde em voz (Kore). Hora, data, clima e agenda vão no contexto.</p></div>
+   <div class="node"><b>4. Ferramentas</b><p>Pesquisa Google, música do celular, Google Agenda, Tarefas e Gmail pela ponte Apps Script.</p></div>
+   <div class="node"><b>5. Fala</b><p>O áudio passa por UART (921600) ao WROOM, que toca no MAX98357A. A música pausa e volta sozinha.</p></div>
+  </div>
+ </div>
+</section>
+
+<style>
+.faq{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
+details{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+summary{cursor:pointer;font-weight:600;min-height:28px}
+details p{margin:8px 0 0;color:var(--mut);font-size:15px}
+footer{border-top:1px solid var(--line)}
+</style>
+<section class="band" id="problemas" style="background:var(--bg2)">
+ <div class="wrap">
+  <h2>Problemas que já aconteceram (e a solução)</h2>
+  <div class="faq" id="faq"></div>
+ </div>
+</section>
+
+<section class="band" id="dados" style="background:var(--bg)">
+ <div class="wrap">
+  <h2>Dados técnicos</h2>
+  <p class="mut" style="margin-top:0;max-width:72ch">Os números que guiam a montagem e o firmware. Qualquer mudança neles precisa ser refeita no código e nesta página.</p>
+  <table style="width:100%;border-collapse:collapse;font-size:14.5px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;overflow:hidden">
+   <tr style="background:#f6f7f9"><th style="text-align:left;padding:10px 14px">Item</th><th style="text-align:left;padding:10px 14px">Valor</th></tr>
+   <tr><td style="padding:8px 14px;border-top:1px solid var(--line)">Flash e PSRAM do S3</td><td style="padding:8px 14px;border-top:1px solid var(--line)">16 MB de flash · 8 MB de PSRAM octal (GPIO 35 a 37 não usados)</td></tr>
+   <tr><td style="padding:8px 14px;border-top:1px solid var(--line)">UART S3 ↔ WROOM</td><td style="padding:8px 14px;border-top:1px solid var(--line)">921600 baud · TX do S3 no RX2 (GPIO 16) · RX do S3 no TX2 (GPIO 17)</td></tr>
+   <tr><td style="padding:8px 14px;border-top:1px solid var(--line)">Áudio de saída (I2S)</td><td style="padding:8px 14px;border-top:1px solid var(--line)">BCLK 26 · LRC 25 · DIN 22 (WROOM → MAX98357A)</td></tr>
+   <tr><td style="padding:8px 14px;border-top:1px solid var(--line)">Áudio de entrada (I2S)</td><td style="padding:8px 14px;border-top:1px solid var(--line)">SCK 11 · WS 10 · SD 12 (INMP441, canal esquerdo)</td></tr>
+   <tr><td style="padding:8px 14px;border-top:1px solid var(--line)">SPI da tela</td><td style="padding:8px 14px;border-top:1px solid var(--line)">40 MHz · CS 15 · RESET 4 · DC 16 · MOSI 13 · SCK 14 · MISO 21</td></tr>
+   <tr><td style="padding:8px 14px;border-top:1px solid var(--line)">Touch XPT2046</td><td style="padding:8px 14px;border-top:1px solid var(--line)">SPI próprio · CLK 7 · CS 5 · DIN 8 · DO 9 · IRQ 6 (pull-up ligado no firmware)</td></tr>
+   <tr><td style="padding:8px 14px;border-top:1px solid var(--line)">Wake word</td><td style="padding:8px 14px;border-top:1px solid var(--line)">microWakeWord, limiar de corte 0,45 e confirmação em 0,80</td></tr>
+   <tr><td style="padding:8px 14px;border-top:1px solid var(--line)">Fim de fala</td><td style="padding:8px 14px;border-top:1px solid var(--line)">0,65 s de silêncio</td></tr>
+   <tr><td style="padding:8px 14px;border-top:1px solid var(--line)">Alimentação</td><td style="padding:8px 14px;border-top:1px solid var(--line)">Battery Shield V8 (2× 18650, 5 V / 3 A) · GND comum entre todas as placas</td></tr>
+   <tr><td style="padding:8px 14px;border-top:1px solid var(--line)">Bluetooth</td><td style="padding:8px 14px;border-top:1px solid var(--line)">A2DP e AVRCP no WROOM, nome “Voyager”</td></tr>
+  </table>
+ </div>
+</section>
+
+<footer class="band">
+ <div class="wrap mut" style="font-size:14px">VOYAGER-1 · projeto de TCC de Engenharia da Computação (FSG, Caxias do Sul) · autor: Samuel Bado Kuchert · código aberto. Código, firmware e documentação completa no repositório do GitHub (pasta <code>docs/</code>).</div>
+</footer>
+
+<script>
+{
+/* ================= dados ================= */
+const C={pw:'#c98a3a',gnd:'#3f4451',v3:'#c0504d',tft:'#4f70b8',tch:'#3d8d8f',mic:'#3e9a6e',snd:'#7b5fb3',lnk:'#b0617f'};
+const FILL={mic:['#eef7f1','#8cc3a5'],tft:['#eef3fb','#8ea6d6'],amp:['#f3eefb','#9c86cc'],bat:['#fbf7e8','#c9ad55']};
+const LEG=[['tft','Tela'],['tch','Touch'],['mic','Microfone'],['snd','Amplificador'],['lnk','Ligação S3 ↔ WROOM'],['v3','3V3'],['gnd','GND'],['pw','5V']];
+// escala real: 6 px por mm (passo dos pinos 2,54 mm = 15,24 px). Placas deitadas, antena à esquerda.
+const MM=6,P=2.54*MM;
+const S3L=['3V3','3V3','RST','4','5','6','7','15','16','17','18','8','3','46','9','10','11','12','13','14','5V','G'];
+const S3R=['G','TX','RX','1','2','42','41','40','39','38','37','36','35','0','45','48','47','21','20','19','G','G'];
+const WRL=['23','22','TX0','RX0','21','19','18','5','TX2','RX2','4','2','15','GND','3V3'];
+const WRR=['EN','VP','VN','34','35','32','33','25','26','27','14','12','13','GND','VIN'];
+const BRD={ // DevKitC-1: 69 × 25,4 mm · DevKit 30 pinos: 51,5 × 28,3 mm
+ s3:{nome:'ESP32-S3',x0:760,y0:760,w:69*MM,h:25.4*MM,px:836,yR:768,yL:904,L:S3L,R:S3R,hL:'J1',hR:'J3'},
+ wr:{nome:'WROOM',x0:860,y0:420,w:51.5*MM,h:28.3*MM,px:926,yR:430,yL:582,L:WRL,R:WRR,hL:'',hR:''}};
+const AVOID={s3:{'35':'memória octal (PSRAM) da N16R8: não use','36':'memória octal (PSRAM) da N16R8: não use','37':'memória octal (PSRAM) da N16R8: não use',
+ 'TX':'porta serial do monitor (UART0)','RX':'porta serial do monitor (UART0)','19':'USB nativo (D−)','20':'USB nativo (D+)',
+ '0':'pino de boot (botão BOOT): evite','3':'pino de boot: evite','45':'pino de boot: evite','46':'pino de boot: evite','RST':'reset da placa'},
+ wr:{'VP':'só entrada','VN':'só entrada','34':'só entrada','35':'só entrada','TX0':'porta serial do monitor','RX0':'porta serial do monitor',
+ '2':'pino de boot: evite','12':'pino de boot: evite','15':'pino de boot: evite','5':'pino de boot: evite','EN':'reset da placa'}};
+const BAD={s3:['35','36','37']};
+const TFTP=['VCC','GND','CS','RESET','DC','SDI(MOSI)','SCK','LED','SDO(MISO)','T_CLK','T_CS','T_DIN','T_DO','T_IRQ'];
+const MICP=['SCK','WS','L/R','SD','VDD','GND'];
+const AMPP=['LRC','BCLK','DIN','GAIN','SD','GND','VIN'];
+const BATP=['5V','GND','5V','GND','5V','GND'];
+const CN={tft:'Tela 2,4"',mic:'INMP441',amp:'MAX98357A',term:'MAX98357A',spk:'Alto-falante',bat:'Bateria'};
+function bpin(b,s,k){const B=BRD[b],a=B[s],i=typeof k==='number'?k:a.indexOf(k);if(i<0)throw b+s+k;return[B.px+i*P,s==='L'?B.yL:B.yR,0,s==='L'?1:-1,i]}
+const MIC={cx:694,cy:858,r:7*MM};const TFT={x:120,y:466,w:86*MM,h:50*MM};
+function cpin(c,l){
+ if(c==='tft'){const i=TFTP.indexOf(l);return[TFT.x+10,TFT.y+42+i*P,-1,0]}
+ if(c==='mic'){const i=MICP.indexOf(l),top=i<3;return[MIC.cx+((i%3)-1)*P,MIC.cy+(top?-16:16),0,top?-1:1]}
+ if(c==='amp'){const i=AMPP.indexOf(l);return[928+i*P,118,0,-1]}
+ if(c==='term')return[l==='+'?950:986,226,0,1];
+ if(c==='spk')return[l==='+'?792:752,292,0,1];
+ if(c==='bat')return[480+l*P,332,0,1];
+ throw c+l}
+const pt=e=>e[0]==='b'?bpin(e[1],e[2],e[3]):cpin(e[1],e[2]);
+const gp=l=>/^\d+$/.test(l)?'GPIO'+l:l==='TX2'?'GPIO17 (TX2)':l==='RX2'?'GPIO16 (RX2)':l;
+const lab=e=>e[0]==='b'?`${BRD[e[1]].nome} ${gp(typeof e[3]==='number'?BRD[e[1]][e[2]][e[3]]:e[3])}`:e[1]==='bat'?`Bateria ${BATP[e[2]]}`:`${CN[e[1]]} ${e[2]}`;
+/* ligações: [etapa, cor, de, para, observação, forma]
+   forma: 'bus' fio reto por baixo (faixa automática) | 't' etiqueta nas duas pontas | 'u' ponte curta | 's' reto | {up:y} por cima | 'din' rota do DIN */
+const W=[
+ [1,'pw',['p','bat',0],['b','s3','L','5V'],'5 V da bateria no pino 5V do S3','t'],
+ [1,'gnd',['p','bat',1],['b','s3','R',21],'GND da bateria no G do fim do J3','t'],
+ [1,'pw',['p','bat',2],['b','wr','R','VIN'],'5 V da bateria no VIN do WROOM','t'],
+ [1,'gnd',['p','bat',3],['b','wr','R','GND'],'GND comum entre as placas','t'],
+ [2,'lnk',['b','s3','L','17'],['b','wr','L','RX2'],'TX do S3 no RX2 do WROOM (cruzado)',{over:704}],
+ [2,'lnk',['b','s3','L','18'],['b','wr','L','TX2'],'RX do S3 no TX2 do WROOM (cruzado)',{over:716}],
+ [3,'v3',['p','tft','VCC'],['b','wr','L','3V3'],'3,3 V vindo do 3V3 do WROOM (no 3V3 do S3 não funcionou nos testes)','left'],
+ [3,'gnd',['p','tft','GND'],['b','s3','L',21],'G do fim do J1','left'],
+ [3,'tft',['p','tft','CS'],['b','s3','L','15'],'seleção do chip','left'],
+ [3,'tft',['p','tft','RESET'],['b','s3','L','4'],'reset da tela','left'],
+ [3,'tft',['p','tft','DC'],['b','s3','L','16'],'dado ou comando','left'],
+ [3,'tft',['p','tft','SDI(MOSI)'],['b','s3','L','13'],'dados para a tela','left'],
+ [3,'tft',['p','tft','SCK'],['b','s3','L','14'],'clock do SPI (40 MHz)','left'],
+ [3,'v3',['p','tft','LED'],['p','tft','VCC'],'ponte na própria tela: luz de fundo sempre ligada','ui'],
+ [3,'tft',['p','tft','SDO(MISO)'],['b','s3','R','21'],'o GPIO21 fica no J3, na fileira de cima','tin'],
+ [4,'tch',['p','tft','T_CLK'],['b','s3','L','7'],'o touch tem barramento SPI próprio','left'],
+ [4,'tch',['p','tft','T_CS'],['b','s3','L','5'],'','left'],
+ [4,'tch',['p','tft','T_DIN'],['b','s3','L','8'],'','left'],
+ [4,'tch',['p','tft','T_DO'],['b','s3','L','9'],'','left'],
+ [4,'tch',['p','tft','T_IRQ'],['b','s3','L','6'],'o firmware liga o pull-up (sem ele: toque fantasma)','left'],
+ [5,'v3',['p','mic','VDD'],['b','s3','L',1],'3,3 V, nunca 5 V','bus'],
+ [5,'gnd',['p','mic','GND'],['b','s3','R',20],'G do fim do J3','t'],
+ [5,'gnd',['p','mic','L/R'],['p','mic','GND'],'ponte no microfone: L/R no GND = canal esquerdo','s'],
+ [5,'mic',['p','mic','WS'],['b','s3','L','10'],'seleção de canal','around'],
+ [5,'mic',['p','mic','SCK'],['b','s3','L','11'],'clock do I2S','around'],
+ [5,'mic',['p','mic','SD'],['b','s3','L','12'],'áudio do microfone','bus'],
+ [6,'pw',['p','amp','VIN'],['p','bat',4],'5 V: mais volume que 3,3 V','t'],
+ [6,'gnd',['p','amp','GND'],['p','bat',5],'','t'],
+ [6,'snd',['p','amp','LRC'],['b','wr','R','25'],'seleção de canal (LRCLK)',{up:84}],
+ [6,'snd',['p','amp','BCLK'],['b','wr','R','26'],'clock do I2S',{up:94}],
+ [6,'snd',['p','amp','DIN'],['b','wr','L','22'],'áudio para o amplificador (fica na outra fileira do WROOM)','t'],
+ [6,'pw',['p','term','+'],['p','spk','+'],'borne + no + do alto-falante',{spk:310}],
+ [6,'gnd',['p','term','−'],['p','spk','−'],'borne − no − do alto-falante',{spk:320}]
+];
+const USE={1:['bat','s3','wr'],2:['s3','wr'],3:['tft','s3'],4:['tft','s3'],5:['mic','s3'],6:['amp','spk','wr','bat']};
+const STEPS=[
+ {n:'Preparar o computador',t:'Preparar o computador',d:'Instale as ferramentas e crie as chaves gratuitas. Nada disso pede cartão de crédito.',how:['Instale o <b>VS Code</b> e a extensão <b>PlatformIO IDE</b>.','Baixe o repositório: são dois projetos, <code>firmware/s3</code> e <code>firmware/wroom</code>.','Crie a chave do Gemini em <b>aistudio.google.com</b> e a do Groq em <b>console.groq.com</b>.','Copie <code>include/secrets.example.h</code> para <code>include/secrets.h</code> e preencha o Wi-Fi e as chaves. Esse arquivo nunca vai para o GitHub.'],note:'O modelo da wake word “Voyager” já vem pronto em include/voyager_model.h.'},
+ {n:'Só as placas',t:'As duas placas e a energia',d:'O Battery Shield tem mais de um pino de 5 V e de GND: um par para cada placa e um para o amplificador (etapa 6). Se o seu tiver só um par, emende os fios.',note:'Com o Wi-Fi forte o S3 puxa picos de corrente. Fonte ou cabo fraco causa reinício por queda de tensão (brownout).'},
+ {n:'Ligação S3 ↔ WROOM',t:'Ligação entre as placas',d:'A UART a 921600 baud leva a voz do S3 ao WROOM e traz os dados da música de volta. Os fios são cruzados: TX no RX.',note:'Se a voz não tocar, troque esses dois fios de lugar: é o erro mais comum.'},
+ {n:'Tela 2,4"',t:'Tela 2,4" ST7789',d:'A tela usa o SPI2 do S3 a 40 MHz. Use fios curtos: com fios longos, 80 MHz deixava riscos na imagem.',note:'Esta ST7789 já vem com as cores certas (TFT_INVERT 0) e fica deitada com rotação 3.'},
+ {n:'Touch',t:'Touch resistivo XPT2046',d:'Os pinos T_ ficam na mesma barra da tela, mas usam outro barramento SPI. Assim tela e toque não disputam os mesmos fios.',note:'A calibração fica em display.cpp (TOUCH_RAW_*). Se o toque sair espelhado, troque esses valores.'},
+ {n:'Microfone INMP441',t:'Microfone INMP441',d:'O microfone fica no S3, que escuta a palavra “Voyager” o tempo todo, sem internet.',note:'Deixe o microfone longe do alto-falante, com o furo virado para fora da caixa.'},
+ {n:'Som',t:'Amplificador e alto-falante',d:'O WROOM recebe o áudio e toca no MAX98357A. GAIN e SD ficam soltos (ganho de 9 dB).',note:'Alto-falante de 4 a 8 Ω, até 3 W.'},
+ {n:'Gravar o firmware',t:'Gravar o firmware',d:'Grave cada placa pelo seu próprio projeto. Os comandos estão na seção “Gravar o firmware”, abaixo.',how:['Grave primeiro o <code>firmware/wroom</code> e depois o <code>firmware/s3</code>.','Feche o Monitor antes do Upload: ele prende a porta COM.','No Monitor deve aparecer <code>Pronto … Diga "voyager"</code>.','No celular, pareie o Bluetooth <b>Voyager</b> para tocar música.'],note:'Se o S3 não entrar em gravação: segure BOOT, aperte RST, solte BOOT e grave de novo.'},
+ {n:'Google (opcional)',t:'Ponte Google Agenda, Tarefas e Gmail',d:'Um Google Apps Script na sua própria conta faz a ponte: gratuito, sempre ligado e sem servidor.',how:['Em <b>script.google.com</b>, crie um projeto e cole <code>ponte_agenda/voyager_ponte.gs</code>.','Em Propriedades do script, crie <code>TOKEN</code> com uma senha longa.','Ative os serviços Google Calendar API e Tasks API.','Implante como App da Web e ponha a URL com <code>?token=…</code> em <code>include/agenda_secret.h</code>.'],note:'Criar, editar, apagar e enviar e-mail sempre pedem “confirma?” antes.'}
+];
+const CMDS=[
+ ['Baixar o projeto','Clone o repositório.','git clone https://github.com/SamuelBKuchert8/voyager-1.git\ncd voyager-1'],
+ ['Criar o arquivo de chaves','Depois abra o secrets.h e preencha Wi-Fi, Gemini e Groq.','copy firmware\\s3\\include\\secrets.example.h firmware\\s3\\include\\secrets.h'],
+ ['Gravar o WROOM','Conecte só o WROOM no USB.','cd firmware/wroom\npio run -t upload'],
+ ['Gravar o S3','Conecte o S3 pela porta USB/UART e feche o monitor antes.','cd firmware/s3\npio run -t upload'],
+ ['Abrir o monitor','A primeira linha mostra a versão; depois “Diga voyager”.','pio device monitor -b 115200']
+];
+/* ================= desenho ================= */
+const svg=document.getElementById('map');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const T=(x,y,t,o='')=>`<text x="${x}" y="${y}" ${o}>${esc(t)}</text>`;
+let cur=-1,selPin=null;
+let done={};try{done=JSON.parse(localStorage.getItem('voyager-fios2')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('voyager-fios2',JSON.stringify(done))}catch(e){}};
+// qual ligação usa cada pino de placa
+const PINUSE={};W.forEach((w,i)=>[w[2],w[3]].forEach(e=>{if(e[0]==='b'){const p=bpin(e[1],e[2],e[3]);PINUSE[`${e[1]}:${e[2]}:${p[4]}`]=i}}));
+function rounded(pts){let d=`M${pts[0][0]} ${pts[0][1]}`;for(let i=1;i<pts.length-1;i++){const[p,q,r]=[pts[i-1],pts[i],pts[i+1]];
+ const r1=Math.min(6,Math.hypot(q[0]-p[0],q[1]-p[1])/2),r2=Math.min(6,Math.hypot(r[0]-q[0],r[1]-q[1])/2);
+ const a=[q[0]-Math.sign(q[0]-p[0])*r1,q[1]-Math.sign(q[1]-p[1])*r1],b=[q[0]+Math.sign(r[0]-q[0])*r2,q[1]+Math.sign(r[1]-q[1])*r2];
+ d+=`L${a[0]} ${a[1]}Q${q[0]} ${q[1]} ${b[0]} ${b[1]}`}const z=pts[pts.length-1];return d+`L${z[0]} ${z[1]}`}
+/* faixas dos fios de baixo: escolhe a ordem que deixa menos cruzamentos */
+const LANE0=968,LSTEP=9;
+const aroundX=w=>MIC.cx+MIC.r+12+(w[2][2]==='SCK'?8:0);
+const chX=w=>TFT.x-16-(13-TFTP.indexOf(w[2][2]))*7;
+const BUS=W.map((w,i)=>[w,i]).filter(([w])=>w[5]==='bus'||w[5]==='around'||w[5]==='left').map(([w,i])=>{const a=pt(w[2]),b=pt(w[3]),ax=w[5]==='around'?aroundX(w):w[5]==='left'?chX(w):a[0];return{i,l:Math.min(ax,b[0]),r:Math.max(ax,b[0])}});
+function crossings(ord){let n=0;for(let p=0;p<ord.length;p++)for(let q=p+1;q<ord.length;q++){const A=BUS[ord[p]],B=BUS[ord[q]];for(const x of[B.l,B.r])if(x>A.l&&x<A.r)n++}return n}
+const LANE={};{let ord=BUS.map((_,k)=>k).sort((a,b)=>(BUS[a].r-BUS[a].l)-(BUS[b].r-BUS[b].l)),best=crossings(ord),seed=7;
+ const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+ for(let it=0;it<5000;it++){const a=Math.floor(rnd()*ord.length),b=Math.floor(rnd()*ord.length);if(a===b)continue;[ord[a],ord[b]]=[ord[b],ord[a]];const c=crossings(ord);if(c<=best)best=c;else[ord[a],ord[b]]=[ord[b],ord[a]]}
+ ord.forEach((k,depth)=>LANE[BUS[k].i]=LANE0+depth*LSTEP)}
+function wpath(w,i){const a=pt(w[2]),b=pt(w[3]),f=w[5];
+ if(f==='bus')return rounded([[a[0],a[1]],[a[0],LANE[i]],[b[0],LANE[i]],[b[0],b[1]]]);
+ if(f==='around'){const x=aroundX(w),y=a[1]-10-(w[2][2]==='SCK'?6:0);return rounded([[a[0],a[1]],[a[0],y],[x,y],[x,LANE[i]],[b[0],LANE[i]],[b[0],b[1]]])}
+ if(f==='left'){const x=chX(w);return rounded([[a[0],a[1]],[x,a[1]],[x,LANE[i]],[b[0],LANE[i]],[b[0],b[1]]])}
+ if(f==='ui'){const x0=TFT.x+80,x=TFT.x+96;return rounded([[x0,a[1]],[x,a[1]],[x,b[1]],[x0,b[1]]])}
+ if(f==='s')return `M${a[0]} ${a[1]}L${b[0]} ${b[1]}`;
+ if(f.over!=null){const gx=a[0]+P/2,jy=a[1]-14;return rounded([[a[0],a[1]],[a[0],jy],[gx,jy],[gx,f.over],[b[0],f.over],[b[0],b[1]]])}
+ if(f.spk!=null)return rounded([[a[0],a[1]],[a[0],f.spk],[b[0],f.spk],[b[0],b[1]]]);
+ if(f.up!=null)return rounded([[a[0],a[1]],[a[0],f.up],[b[0],f.up],[b[0],b[1]]]);
+ return `M${a[0]} ${a[1]}L${b[0]} ${b[1]}`}
+function tagAt(e,txt,col,lit){const p=pt(e),w=txt.length*6.2+16;
+ if(p[2]){const x=p[2]<0?p[0]-12-w:p[0]+12;return `<g opacity="${lit?1:.25}"><line x1="${p[0]}" y1="${p[1]}" x2="${p[2]<0?x+w:x}" y2="${p[1]}" stroke="${col}" stroke-width="2"/><rect x="${x}" y="${p[1]-8.5}" width="${w}" height="17" rx="8.5" fill="#fff" stroke="${col}" stroke-width="1.4"/>`+T(x+w/2,p[1]+3.5,txt,`text-anchor="middle" font-size="10" font-weight="500" fill="#1f2430"`)+`</g>`}
+ const y0=p[1]+p[3]*10,yc=y0+p[3]*w/2;
+ return `<g opacity="${lit?1:.25}"><line x1="${p[0]}" y1="${p[1]}" x2="${p[0]}" y2="${y0}" stroke="${col}" stroke-width="2"/><rect x="${p[0]-8.5}" y="${Math.min(y0,y0+p[3]*w)}" width="17" height="${w}" rx="8.5" fill="#fff" stroke="${col}" stroke-width="1.4"/>`+T(p[0],yc+3.5,txt,`text-anchor="middle" font-size="10" font-weight="500" fill="#1f2430" transform="rotate(-90 ${p[0]} ${yc})"`)+`</g>`}
+const hdr=(x,y,col,o=1)=>`<rect x="${x-5.5}" y="${y-5.5}" width="11" height="11" rx="2" fill="${col}" opacity="${o}"/>`;
+function board(b){const B=BRD[b],s3=b==='s3',x0=B.x0,y0=B.y0,w=B.w,h=B.h,cy=y0+h/2;
+ // módulo ESP32: 18 × 25,5 mm, antena (6 mm) na ponta esquerda, deitado
+ const mw=25.5*MM,mh=18*MM,mx=x0+(s3?4:6),my=cy-mh/2;
+ let o=`<g data-c="${b}"><rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="7" fill="#1d2333" stroke="#3b4a75" stroke-width="2"/>`;
+ o+=`<rect x="${mx}" y="${my}" width="${mw}" height="${mh}" rx="2" fill="#20263a" stroke="#56607e"/>`;
+ o+=`<path d="M${mx+8} ${my+12}h20v10h-14v10h14v10h-14v10h14v10h-14v10h14v10h-14v10h14" fill="none" stroke="#c9a54a" stroke-width="2"/>`;
+ o+=`<rect x="${mx+6*MM}" y="${my+4}" width="${mw-6*MM-4}" height="${mh-8}" rx="2" fill="#c7cad0" stroke="#8a8f97"/>`;
+ const tx=mx+6*MM+(mw-6*MM)/2;
+ o+=T(tx,cy-10,s3?'ESP32-S3':'ESP32',`text-anchor="middle" font-size="11" font-weight="700" fill="#2f3238"`)+T(tx,cy+4,s3?'WROOM-1':'WROOM-32',`text-anchor="middle" font-size="9" fill="#4b4f57"`)+(s3?T(tx,cy+17,'N16R8',`text-anchor="middle" font-size="9" fill="#4b4f57"`):'');
+ o+=T(mx+mw+(s3?82:14),cy-4,s3?'ESP32-S3-DevKitC-1':'ESP32 DevKit V1',`font-size="${s3?11.5:13}" font-weight="700" fill="#e9ecf3"`)+T(mx+mw+(s3?86:14),cy+11,s3?'16 MB flash · 8 MB PSRAM':'30 pinos · Bluetooth',`font-size="9.5" fill="#9aa1b5"`);
+ if(B.hL)o+=T(x0+B.px-x0-24,B.yL+4,B.hL,`font-size="9" fill="#9aa1b5"`)+T(B.px-24,B.yR+4,B.hR,`font-size="9" fill="#9aa1b5"`);
+ // conectores e botões na ponta direita
+ const ux=x0+w;
+ if(s3){for(const[n,y]of[['USB',cy-26],['UART',cy+26]])o+=`<rect x="${ux-8}" y="${y-9}" width="${7.5*MM/2+8}" height="18" rx="5" fill="#b3b7bf" stroke="#6b6f76"/>`+T(ux+26,y+4,n,`font-size="9.5" font-weight="700" fill="#4f70b8"`);
+  o+=`<rect x="${ux-44}" y="${cy-42}" width="14" height="10" rx="2" fill="#e2e4e8"/><rect x="${ux-44}" y="${cy+32}" width="14" height="10" rx="2" fill="#e2e4e8"/>`+T(ux-37,cy-46,'RST',`text-anchor="middle" font-size="7.5" fill="#9aa1b5"`)+T(ux-37,cy+52,'BOOT',`text-anchor="middle" font-size="7.5" fill="#9aa1b5"`)+`<circle cx="${ux-52}" cy="${cy}" r="3" fill="#7dd3fc"/>`}
+ else{o+=`<rect x="${ux-6}" y="${cy-12}" width="22" height="24" rx="4" fill="#b3b7bf" stroke="#6b6f76"/>`+T(ux+22,cy+4,'USB',`font-size="9.5" font-weight="700" fill="#4f70b8"`);
+  o+=`<rect x="${ux-40}" y="${cy-40}" width="12" height="10" rx="2" fill="#e2e4e8"/><rect x="${ux-40}" y="${cy+30}" width="12" height="10" rx="2" fill="#e2e4e8"/>`+T(ux-34,cy-44,'EN',`text-anchor="middle" font-size="7.5" fill="#9aa1b5"`)+T(ux-34,cy+50,'BOOT',`text-anchor="middle" font-size="7.5" fill="#9aa1b5"`)}
+ for(const side of['L','R'])B[side].forEach((l,i)=>{const p=bpin(b,side,i),key=`${b}:${side}:${i}`,u=PINUSE[key],bad=(BAD[b]||[]).includes(l),av=AVOID[b]&&AVOID[b][l];
+  const col=u!=null?C[W[u][1]]:bad?'#3a2a2e':av?'#5b6170':'#d6b04c',on=u!=null&&(cur<0||W[u][0]===cur),sel=selPin===key,ly=side==='L'?p[1]-12:p[1]+17;
+  o+=`<g class="pin" data-pin="${key}" tabindex="0" role="button" aria-label="${esc(B.nome+' '+gp(l))}"><rect x="${p[0]-7.5}" y="${Math.min(p[1],ly)-10}" width="15" height="${Math.abs(ly-p[1])+18}" fill="transparent"/><rect x="${p[0]-5.5}" y="${p[1]-5.5}" width="11" height="11" rx="2" fill="${col}" opacity="${u!=null&&!on?.35:1}" stroke="${sel?'#fff':'none'}" stroke-width="2.5"/>`;
+  if(bad)o+=`<path d="M${p[0]-3.5} ${p[1]-3.5}l7 7m0-7l-7 7" stroke="#ff5a5f" stroke-width="2"/>`;
+  o+=T(p[0],ly,l,`text-anchor="middle" font-size="${l.length>2?7.5:8.5}" font-weight="500" fill="#e9ecf3"`)+`</g>`});
+ return o+'</g>'}
+function note(x,y,a,b,col){return T(x,y,a,`font-size="10.5" font-weight="700" fill="${col}"`)+T(x,y+13,b,`font-size="9.5" fill="var(--mut)"`)}
+function vlab(x,y,l,an='start'){return T(x,y,l,`text-anchor="${an}" font-size="9" font-weight="500" fill="#1f2430" transform="rotate(-90 ${x} ${y})"`)}
+const ttl=(x,y,a,b)=>T(x,y,a,`font-size="13" font-weight="700" fill="#1f2430"`)+T(x,y+15,b,`font-size="9.5" fill="var(--mut)"`);
+function comps(){let h='';
+ // bateria: Battery Shield V8, 100 × 50 mm, duas 18650 (65 × 18 mm)
+ const bx=30,by=40,bw=100*MM,bh=50*MM;
+ h+=`<g data-c="bat"><rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="6" fill="#1f5fa8" stroke="#123f72" stroke-width="1.5"/>`;
+ for(const k of[0,1]){const cy=by+52+k*20*MM;h+=`<rect x="${bx+22}" y="${cy}" width="${65*MM}" height="${18*MM}" rx="${9*MM}" fill="#2aa36b" stroke="#16704a"/><rect x="${bx+22}" y="${cy}" width="${12*MM}" height="${18*MM}" rx="0" fill="#178553" opacity=".6"/><rect x="${bx+22+65*MM}" y="${cy+18*MM/2-14}" width="10" height="28" rx="3" fill="#c9c9c9"/>`+T(bx+22+65*MM/2,cy+18*MM/2+5,'18650 · 3,7 V',`text-anchor="middle" font-size="13" font-weight="700" fill="#effff6"`)}
+ h+=`<rect x="${bx-6}" y="${by+20}" width="16" height="30" rx="3" fill="#b3b7bf" stroke="#6b6f76"/><rect x="${bx-6}" y="${by+bh-70}" width="22" height="44" rx="3" fill="#b3b7bf" stroke="#6b6f76"/>`+T(bx+22,by+40,'micro-USB (carga)',`font-size="9" fill="#d8e7fb"`)+T(bx+22,by+bh-48,'USB-A',`font-size="9" fill="#d8e7fb"`);
+ h+=T(bx+22,by+bh-14,'Battery Shield V8 · 100 × 50 mm',`font-size="11" font-weight="700" fill="#e7f0fb"`);
+ for(let i=0;i<6;i++){const x=480-7*P+i*P;h+=hdr(x,by+bh-8,'#8a94a6')+vlab(x+3,by+bh-18,i%2?'GND':'3V','start').replace('fill="#1f2430"','fill="#d8e7fb"')}
+ BATP.forEach((l,i)=>{const p=cpin('bat',i);h+=hdr(p[0],p[1],l==='5V'?C.pw:C.gnd)+vlab(p[0]+3,p[1]-10,l).replace('fill="#1f2430"','fill="#ffffff"')});
+ h+=T(560,by-8,'5 V: 3 pares',`text-anchor="middle" font-size="9.5" fill="var(--mut)"`)+'</g>';
+ // amplificador MAX98357A: 17,8 × 18 mm, pinos em cima, borne embaixo
+ const ax=916,ay=110;h+=`<g data-c="amp"><rect x="${ax}" y="${ay}" width="${17.8*MM}" height="${18*MM}" rx="4" fill="#7b4fbf" stroke="#4e2e83" stroke-width="1.5"/><rect x="${ax+38}" y="${ay+40}" width="22" height="22" rx="2" fill="#141414"/>`;
+ h+=`<rect x="${ax+22}" y="${ay+18*MM-14}" width="64" height="18" rx="3" fill="#1d7f4c" stroke="#0f5232"/><circle cx="950" cy="${ay+18*MM-5}" r="5" fill="#ddd"/><circle cx="986" cy="${ay+18*MM-5}" r="5" fill="#ddd"/>`;
+ AMPP.forEach((l,i)=>{const p=cpin('amp',l),loose=l==='GAIN'||l==='SD';h+=hdr(p[0],p[1],loose?'#b8bdc8':'#e8c46a')+vlab(p[0]+3,p[1]+10,l,'end').replace('fill="#1f2430"','fill="#fff"')});
+ h+=ttl(ax,ay+18*MM+22,'MAX98357A','amplificador I2S · 17,8 × 18 mm')+`</g>`;
+ // alto-falante 40 mm
+ h+=`<g data-c="spk"><rect x="664" y="72" width="216" height="216" rx="6" fill="#3a3d46" stroke="#1c1e24" stroke-width="2"/>`+[[676,84],[868,84],[676,276],[868,276]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4" fill="#eef0f3"/>`).join('')+`<circle cx="772" cy="180" r="${15*MM}" fill="#2a2a2e"/><circle cx="772" cy="180" r="${9*MM}" fill="#3a3a41"/><circle cx="772" cy="180" r="${7*MM}" fill="#202024"/><circle cx="772" cy="180" r="${3*MM}" fill="#55555c"/>`;
+ h+=`<rect x="744" y="282" width="16" height="12" rx="2" fill="#c9c9c9"/><rect x="784" y="282" width="16" height="12" rx="2" fill="#c9c9c9"/>`+T(752,276,'−',`text-anchor="middle" font-size="12" font-weight="700" fill="#fff"`)+T(792,276,'+',`text-anchor="middle" font-size="12" font-weight="700" fill="#fff"`)+T(664,58,'alto-falante 4 Ω · base quadrada (medida a confirmar)',`font-size="10" fill="var(--mut)"`)+`</g>`;
+ // tela 2,8" TPM408: placa 86 × 50 mm deitada, conector de 14 pinos à esquerda
+ const tx=TFT.x,ty=TFT.y,tw=TFT.w,th=TFT.h,gx=tx+17*MM,gw=69*MM;
+ h+=`<g data-c="tft"><rect x="${tx}" y="${ty}" width="${tw}" height="${th}" rx="5" fill="#b3202c" stroke="#7d121b" stroke-width="1.5"/>`;
+ h+=`<rect x="${gx}" y="${ty+4}" width="${gw-4}" height="${th-8}" rx="3" fill="#eef0f3" stroke="#c9ccd3"/>`;
+ const ax0=gx+(gw-57.6*MM)/2,ay0=ty+(th-43.2*MM)/2;
+ h+=`<rect x="${ax0}" y="${ay0}" width="${57.6*MM}" height="${43.2*MM}" fill="#0f1530"/><path d="M${ax0} ${ay0+43.2*MM}a${57.6*MM/2} 60 0 0 1 ${57.6*MM} 0z" fill="#1e4f9a"/>`;
+ h+=T(ax0+18,ay0+46,'18:05',`font-size="34" font-weight="700" fill="#fff"`)+T(ax0+20,ay0+64,'quarta, 9 de dezembro',`font-size="10" fill="#c7cbe6"`)+T(ax0+57.6*MM-12,ay0+43.2*MM-12,'21° · Nublado',`text-anchor="end" font-size="10" fill="#fff"`);
+ h+=T(tx+12,ty+th-10,'2.4" SPI',`font-size="8" font-weight="700" fill="#ffe1e4"`);h+=`<rect x="${tx+tw-74}" y="${ty+6}" width="62" height="16" rx="2" fill="#c9ccd3" stroke="#6b6f76"/>`+T(tx+tw-43,ty+18,'slot SD',`text-anchor="middle" font-size="8" fill="#1f2430"`);
+ TFTP.forEach((l,i)=>{const p=cpin('tft',l),mi=l==='SDO(MISO)';h+=hdr(p[0],p[1],'#e8c46a')+T(p[0]+12,p[1]+3.5,mi?'MISO → S3 21':l,`font-size="${mi?8.5:9}" font-weight="${mi?700:600}" fill="${mi?'#ffe08a':'#fff'}"`)});
+ h+=ttl(tx,ty-24,'Tela 2,4" ST7789','240 × 320 · conector à esquerda (medidas a confirmar)')+`</g>`;
+ // microfone INMP441: placa redonda Ø 14 mm
+ h+=`<g data-c="mic"><circle cx="${MIC.cx}" cy="${MIC.cy}" r="${MIC.r}" fill="#1f4fb8" stroke="#123579" stroke-width="1.5"/><rect x="${MIC.cx-34}" y="${MIC.cy-6}" width="12" height="12" rx="2" fill="#c3c7cf"/><circle cx="${MIC.cx-28}" cy="${MIC.cy}" r="2" fill="#555"/>`;
+ MICP.forEach((l,i)=>{const p=cpin('mic',l),top=p[3]<0;h+=hdr(p[0],p[1],'#e8c46a')+(top?T(p[0],MIC.cy-MIC.r-6,l,`text-anchor="middle" font-size="9" font-weight="600" fill="#1f2430"`):T(p[0]+3,p[1]-8,l,`font-size="8" font-weight="700" fill="#fff" transform="rotate(-90 ${p[0]+3} ${p[1]-8})"`))});
+ h+=ttl(MIC.cx-60,MIC.cy-MIC.r-44,'INMP441','microfone · Ø 14 mm')+`</g>`;
+ return h}
+function draw(){const use=USE[cur];
+ let h=comps()+board('s3')+board('wr');
+ let dim='',lit='',tags='';
+ W.forEach((w,i)=>{const on=cur<0||w[0]===cur;const ks=CK(w[2])+' '+CK(w[3]);
+  if(w[5]==='tin'){const p=pt(w[2]);tags+=`<g data-k="${ks}" data-wi="${i}">`+tagAt(w[3],'Tela SDO(MISO)',C[w[1]],on)+`</g>`;return}
+  if(w[5]==='t'){const nm=e=>e[0]==='p'&&e[1]==='bat'?`${BATP[e[2]]} · bateria`:lab(e).replace('ESP32-S3','S3');
+   tags+=`<g data-k="${ks}" data-wi="${i}">`+tagAt(w[2],nm(w[3]),C[w[1]],on)+tagAt(w[3],nm(w[2]),C[w[1]],on)+`</g>`;return}
+  const d=wpath(w,i),s=`<path data-k="${ks}" data-wi="${i}" d="${d}" fill="none" stroke="${C[w[1]]}" stroke-width="${on&&cur>=0?3:2.2}" stroke-linecap="round" stroke-linejoin="round"><title>${esc(lab(w[2])+' → '+lab(w[3]))}</title></path>`;
+  if(on)lit+=s;else dim+=s});
+ h+=`<g class="dimg" opacity=".12">${dim}</g>${lit}${tags}`;
+ svg.innerHTML=h;
+ svg.querySelectorAll('[data-c]').forEach(g=>{g.style.opacity=!use||use.includes(g.dataset.c)?1:.32});
+ svg.querySelectorAll('.pin').forEach(g=>{const f=()=>{selPin=g.dataset.pin;draw();side()};g.onclick=f;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}}});
+}
+/* ================= barra lateral, cartões e comandos ================= */
+const wiresOf=s=>W.map((w,i)=>[w,i]).filter(([w])=>w[0]===s);
+const cnt=s=>{const l=wiresOf(s);return[l.filter(([,i])=>done[i]).length,l.length]};
+function side(){const el=document.getElementById('side');let h='';
+ if(selPin){const[b,sd,i]=selPin.split(':'),B=BRD[b],l=B[sd][+i],u=PINUSE[selPin],av=AVOID[b]&&AVOID[b][l],bad=(BAD[b]||[]).includes(l);
+  h+=`<button class="back" id="bk">← Voltar</button><p class="eyebrow">${esc(B.nome)} · ${sd==='L'?'fileira de baixo':'fileira de cima'}${B.hL?' ('+(sd==='L'?B.hL:B.hR)+')':''} · ${+i+1}º pino a partir da antena (esquerda) · impresso “${esc(l)}”</p><h3>${esc(gp(l))}</h3>`;
+  if(u!=null){const w=W[u];h+=`<span class="badge" style="background:color-mix(in srgb,${C[w[1]]} 18%,transparent);color:var(--ink)">em uso</span><p>Ligado a <b>${esc(lab(w[2][1]===b&&w[2][0]==='b'?w[3]:w[2]))}</b>, etapa ${w[0]}: ${esc(STEPS[w[0]].n)}.</p>${w[4]?`<p class="mut">${esc(w[4])}</p>`:''}`}
+  else if(bad)h+=`<span class="badge" style="background:#ef444422;color:#ef4444">não use</span><p>${esc(av)}.</p>`;
+  else if(av)h+=`<span class="badge" style="background:#f59e0b22;color:#b45309">evite</span><p>${esc(av)}.</p>`;
+  else h+=`<span class="badge" style="background:var(--line)">livre</span><p>Pino livre para expansões futuras.</p>`;
+ }else if(cur<0){const tot=W.length,ok=W.filter((w,i)=>done[i]).length;
+  h+=`<p class="eyebrow">Visão geral</p><h3>Tudo ligado</h3><p>${tot} ligações no total. Escolha uma etapa para montar uma peça por vez, ou clique num pino.</p><p class="eyebrow" style="margin-top:12px">Etapas · ${ok}/${tot}</p><ul class="slist">`;
+  STEPS.forEach((s,i)=>{const[a,b]=cnt(i);h+=`<li><button data-s="${i}"><b>${i}</b>${esc(s.n)}${b?`<em class="${a===b?'ok':''}">${a}/${b}</em>`:''}</button></li>`});
+  h+=`</ul><p class="eyebrow" style="margin-top:14px">Antes de mexer nos fios</p><ul class="dots"><li>Desligue a bateria e o cabo USB.</li><li>Siga o nome impresso em cada módulo, não a posição no desenho.</li><li>Confira cada fio com o multímetro no modo de continuidade.</li><li>O GND tem que ser comum às duas placas.</li></ul>`;
+ }else{const s=STEPS[cur],[a,b]=cnt(cur);
+  h+=`<button class="back" id="bk">← Visão geral</button><p class="eyebrow">Etapa ${cur} de ${STEPS.length-1}${b?` · ${a}/${b} ligações`:''}</p><h3>${s.t}</h3><p>${s.d}</p>`;
+  if(s.how)h+=`<ol class="howto">${s.how.map(x=>`<li>${x}</li>`).join('')}</ol>`;
+  if(b)h+=`<p class="mut" style="font-size:13px">A lista desta etapa está no cartão abaixo do desenho.</p>`;
+  if(s.note)h+=`<p class="note">${s.note}</p>`;
+  h+=`<div class="nav"><button id="pv" ${cur===0?'disabled':''}>← Anterior</button><button id="nx" ${cur===STEPS.length-1?'disabled':''}>Próxima →</button></div>`}
+ el.innerHTML=h;
+ el.querySelectorAll('[data-s]').forEach(x=>x.onclick=()=>go(+x.dataset.s));
+ const bk=el.querySelector('#bk');if(bk)bk.onclick=()=>{if(selPin){selPin=null;draw();side()}else go(-1)};
+ const pv=el.querySelector('#pv');if(pv)pv.onclick=()=>go(cur-1);const nx=el.querySelector('#nx');if(nx)nx.onclick=()=>go(cur+1);
+}
+function cards(){const el=document.getElementById('cards');
+ el.innerHTML=STEPS.map((s,si)=>{const l=wiresOf(si);if(!l.length)return'';const[a,b]=cnt(si);
+  return `<article class="wc" style="${cur===si?'outline:2px solid #16181d':''}"><header><button data-s="${si}">${esc(s.n)}</button><small>etapa ${si} · ${a}/${b}</small></header><p>${esc(s.d.split('. ')[0])}.</p><ul class="chk">${l.map(([w,i])=>`<li><label><input type="checkbox" data-i="${i}" ${done[i]?'checked':''}><span class="bar" style="background:${C[w[1]]}"></span><span><code>${esc(lab(w[2]))} → ${esc(lab(w[3]))}</code>${w[4]?`<small>${esc(w[4])}</small>`:''}</span></label></li>`).join('')}</ul></article>`}).join('');
+ el.querySelectorAll('input').forEach(c=>c.onchange=()=>{done[c.dataset.i]=c.checked;save();cards();side();tabs()});
+ el.querySelectorAll('[data-s]').forEach(x=>x.onclick=()=>{go(+x.dataset.s);document.getElementById('montagem').scrollIntoView({behavior:'smooth'})});
+}
+function tabs(){const el=document.getElementById('tabs');
+ el.innerHTML=STEPS.map((s,i)=>{const[a,b]=cnt(i);return `<button data-t="${i}" aria-pressed="${cur===i}"><b>${i}</b><span>${esc(s.n.split(' ')[0]==='Só'?'Placas':s.n.replace(' (opcional)','').replace(' INMP441','').replace(' o firmware','').replace('Ligação S3 ↔ WROOM','Ligação'))}<small>${b?a+'/'+b:'sem fios'}</small></span></button>`}).join('')+`<button data-t="-1" aria-pressed="${cur<0}"><b>0–8</b><span>Tudo<small>${W.filter((w,i)=>done[i]).length}/${W.length}</small></span></button>`;
+ el.querySelectorAll('button').forEach(b=>b.onclick=()=>go(+b.dataset.t))}
+function go(i){cur=Math.max(-1,Math.min(STEPS.length-1,i));selPin=null;draw();side();cards();tabs()}
+/* passar o mouse: isola os fios do componente, do pino ou do fio */
+function CK(e){return e[0]==='b'?e[1]:e[1]==='term'?'amp':e[1]}
+let hovK='';
+function hov(k,wi){if(k===hovK)return;hovK=k;svg.classList.toggle('hov',!!k);
+ const link=new Set([k]);
+ if(wi!=null){link.add(CK(W[wi][2]));link.add(CK(W[wi][3]))}
+ else if(k)W.forEach(w=>{const a=CK(w[2]),b=CK(w[3]);if(a===k)link.add(b);if(b===k)link.add(a)});
+ svg.querySelectorAll('[data-k]').forEach(el=>el.classList.toggle('on',!!k&&(wi!=null?+el.dataset.wi===wi:el.dataset.k.split(' ').includes(k))));
+ svg.querySelectorAll('[data-c]').forEach(g=>g.classList.toggle('on',!!k&&link.has(g.dataset.c)))}
+svg.addEventListener('pointerover',e=>{const p=e.target.closest('.pin');
+ if(p&&PINUSE[p.dataset.pin]!=null){const wi=PINUSE[p.dataset.pin];hov('w'+wi,wi);return}
+ const f=e.target.closest('[data-wi]');if(f){const wi=+f.dataset.wi;hov('w'+wi,wi);return}
+ const c=e.target.closest('[data-c]');hov(c?c.dataset.c:'')});
+svg.addEventListener('pointerleave',()=>hov(''));
+document.getElementById('leg').innerHTML=LEG.map(([k,n])=>`<span><i style="background:${C[k]}"></i>${n}</span>`).join('')+`<span><i style="background:#d6b04c;height:10px;width:10px;border-radius:2px"></i>pino livre</span><span><i style="background:#5b6170;height:10px;width:10px;border-radius:2px"></i>evitar</span><span><i style="background:#3a2a2e;height:10px;width:10px;border-radius:2px;outline:2px solid #ff5a5f"></i>proibido</span>`;
+document.getElementById('cmds').innerHTML=CMDS.map((c,i)=>`<div class="cmd"><header><h3>${i+1}. ${esc(c[0])}</h3><button data-c="${i}">Copiar</button></header><p>${esc(c[1])}</p><pre>${esc(c[2])}</pre></div>`).join('');
+document.querySelectorAll('#cmds button').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(CMDS[+b.dataset.c][2]);b.textContent='Copiado'}catch(e){b.textContent='Selecione e copie'}setTimeout(()=>b.textContent='Copiar',1800)});
+document.addEventListener('keydown',e=>{if(e.target.closest('input,button,[role=button]'))return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+/* ================= peças e problemas ================= */
+const PARTS=[
+ ['ESP32-S3 DevKitC N16R8','essencial','16 MB de flash e 8 MB de PSRAM: a tela, o modelo da wake word e o áudio da resposta ficam na PSRAM.'],
+ ['ESP32-WROOM-32 (DevKit)','essencial','Cuida do som e do Bluetooth A2DP/AVRCP (aparece como caixa de som “Voyager”).'],
+ ['Microfone INMP441','essencial','Microfone digital I2S, 3,3 V.'],
+ ['Amplificador MAX98357A','essencial','Amplificador I2S classe D, até 3 W.'],
+ ['Alto-falante 4–8 Ω, 3 W','essencial','Quanto maior o falante, mais grave a voz.'],
+ ['Tela 2,4" 240×320 ST7789 com slot SD e touch','essencial','Módulo SPI com touch resistivo XPT2046.'],
+ ['Battery Shield V8 (2× 18650)','opcional','Saída 5 V / 3 A. Para testes, o USB do computador basta.'],
+ ['Jumpers fêmea-fêmea','essencial','Ligação direta pino a pino, sem protoboard. Fios curtos na tela; na versão final, solde ou use conectores.'],
+ ['Caixa de madeira','opcional','Frente inclinada para ver a tela sentado e em pé; modelada no Fusion.']
+];
+const FAQ=[
+ ['A placa reinicia sozinha','O monitor mostra “QUEDA DE TENSÃO”: fonte ou cabo fraco. A potência do Wi-Fi já está limitada a 17 dBm por isso.'],
+ ['O Upload diz SUCCESS mas nada muda','O Monitor abriu depois do boot ou estava prendendo a porta. Feche o Monitor, grave e abra de novo; confira a versão na primeira linha.'],
+ ['Toque fantasma na tela','T_IRQ solto lê como “sempre apertado”. O firmware liga o pull-up interno; confira se o fio do T_IRQ está no GPIO6.'],
+ ['Cores em negativo','Troque TFT_INVERT em display.cpp (0 para a TPM408, 1 em outras ST7789).'],
+ ['A wake word dispara com TV ou jogo','O disparo precisa de pico de 0,80. Ajuste WAKE_CONFIRM_MIN em main.cpp; o log mostra RECUSADA com o pico medido.'],
+ ['PSRAM não encontrada','No platformio.ini: board_build.arduino.memory_type = qio_opi e -D BOARD_HAS_PSRAM.'],
+ ['Voz não toca no alto-falante','UART invertida ou sem GND comum entre as placas. Teste o bipe: o S3 manda BEEP ao ligar.'],
+ ['Clima diferente do real','O “agora” vem da estação do aeroporto mais próxima (METAR); sem ela, da previsão Open-Meteo. O log mostra a fonte usada.']
+];
+
+document.getElementById('parts').innerHTML=PARTS.map(p=>`<div class="part"><h3>${p[0]}<span class="tag ${p[1]==='opcional'?'op':''}">${p[1]}</span></h3><p>${p[2]}</p></div>`).join('');
+document.getElementById('faq').innerHTML=FAQ.map(f=>`<details><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join('');
+go(-1);
+}
+
+</script>
+</body>
+</html>
