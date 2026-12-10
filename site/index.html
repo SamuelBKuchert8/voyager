@@ -409,6 +409,33 @@ code,.chk code,.log,.mapc svg text{font-family:"Inter",sans-serif!important}.log
 
 /* ícones de Por que funciona: todos na mesma caixa quadrada */
 .pts .ob img{width:clamp(88px,12vh,128px)!important;height:clamp(88px,12vh,128px)!important;max-width:none!important;max-height:none!important;object-fit:contain}
+
+/* montagem: cabeçalho com ícone, desenho em tela cheia, checklist no painel */
+#montagem .mhead{grid-template-columns:1fr auto!important;align-items:center!important}
+#montagem .mhead .lead{margin-top:18px}
+.mico{width:clamp(150px,14vw,230px);filter:drop-shadow(0 30px 40px rgba(76,29,149,.3))}
+.prep2{position:relative}
+.pico{position:absolute;right:28px;top:-34px;width:clamp(80px,8vw,120px);filter:drop-shadow(0 18px 24px rgba(76,29,149,.3))}
+.mbox{display:flex;flex-direction:column;gap:14px;margin-top:28px}
+.mcap{font-size:13px;margin:12px 4px 0;max-width:110ch}
+.side .schk{margin:6px 0 0;padding:0;list-style:none}
+.side .schk li{border-top:1px solid rgba(196,181,253,.14)}
+.side .schk label{display:flex;gap:10px;align-items:flex-start;padding:9px 2px;cursor:pointer}
+.side .schk input{margin-top:3px;accent-color:#a78bfa;width:17px;height:17px;flex:none}
+.side .schk .bar{width:4px;align-self:stretch;border-radius:3px;flex:none}
+.side .schk code{font-size:13.5px;color:#fff;background:none;padding:0}
+.side .schk small{display:block;color:#b9aee0;font-size:12.5px;margin-top:2px}
+.side .schk input:checked~span code{text-decoration:line-through;opacity:.55}
+@media(min-width:1000px) and (min-height:600px){
+ .mbox{height:calc(100svh - 104px);scroll-snap-align:start;scroll-margin-top:92px}
+ .mbox .tabs{flex:none;margin:0}
+ .mbox .mgrid{flex:1;min-height:0;display:grid!important;grid-template-columns:minmax(0,1fr) clamp(320px,24vw,400px)!important;grid-template-rows:minmax(0,1fr);gap:16px;margin:0;align-items:stretch}
+ .mbox .mapc{min-height:0;display:flex;flex-direction:column;padding:10px}
+ .mbox .mapc svg{flex:1;min-height:0;width:100%;height:100%}
+ .mbox .leg{flex:none;margin-top:6px}
+ .mbox .side{min-height:0;max-height:100%;overflow:auto;margin:0;position:static!important}
+ #montagem>.wrap{max-width:1680px!important}
+}
 </style>
 <div class="ap">
 <nav class="topnav" aria-label="Seções"><div class="in"><b><i aria-hidden="true"></i>Voyager</b><span><a href="#privacidade">Privacidade</a><a href="#telas">Telas</a><a href="#clima">Clima</a><a href="#porque">Como funciona</a><a href="https://github.com/SamuelBKuchert8/voyager">GitHub</a><a class="cta" href="#montagem">Montar</a></span></div></nav>
@@ -727,10 +754,10 @@ const lbs=[...document.querySelectorAll('#hxL span')];setInterval(()=>{imgs[k].c
  <div class="wrap in2">
   <div class="mhead">
    <div>
-    <p class="chip"><i></i>Guia interativo</p>
     <h2 class="big">Montagem</h2>
+    <p class="lead">Sem protoboard: cada fio vai direto de um pino ao outro, com jumper fêmea-fêmea. Escolha uma etapa nas abas ou passe o mouse num componente do desenho: só os fios dele ficam acesos. Clique num pino para ver os detalhes.</p>
    </div>
-   <p class="lead">Sem protoboard: cada fio vai direto de um pino ao outro, com jumper fêmea-fêmea. Escolha uma etapa nas abas ou passe o mouse num componente do desenho: só os fios dele ficam acesos. Clique num pino para ver os detalhes.</p>
+   <img class="mico" src="img/boards.png?v=1810" alt="" aria-hidden="true">
   </div>
   <div class="prep2" id="preparar">
    <h3>Antes dos fios: prepare o computador</h3>
@@ -743,16 +770,19 @@ const lbs=[...document.querySelectorAll('#hxL span')];setInterval(()=>{imgs[k].c
    </ol>
    <p class="note">O modelo da wake word “Voyager” já vem pronto em <code>include/voyager_model.h</code>.</p>
   </div>
+  <div class="mbox">
   <div class="tabs" id="tabs" role="group" aria-label="Etapas"></div>
   <div class="mgrid">
    <div class="mapc">
     <svg id="map" viewBox="0 0 1250 1190" font-family="Inter, sans-serif" role="img" aria-label="Diagrama de ligações da Voyager"></svg>
     <div class="leg" id="leg"></div>
-    <p class="mut" style="font-size:13px;margin:8px 8px 0">Tudo em escala real (6 px por mm), com as placas vistas de cima, deitadas, antena à esquerda e USB à direita. Os fios correm retos por baixo, em faixas paralelas. Energia e as ligações que teriam de cruzar a placa aparecem como etiquetas com o nome da outra ponta (por exemplo, “5V · bateria”); todas estão na lista abaixo. Siga sempre o nome impresso em cada módulo, não a posição no desenho.</p>
+ 
    </div>
    <aside class="side" id="side" aria-live="polite"></aside>
   </div>
-  <div class="cards" id="cards"></div>
+  </div>
+   <p class="mut mcap">Tudo em escala real (6 px por mm), com as placas vistas de cima, deitadas, antena à esquerda e USB à direita. Os fios correm retos por baixo, em faixas paralelas. Energia e as ligações que teriam de cruzar a placa aparecem como etiquetas com o nome da outra ponta (por exemplo, “5V · bateria”); todas estão na lista abaixo. Siga sempre o nome impresso em cada módulo, não a posição no desenho.</p>
+  <div class="cards" id="cards" hidden></div>
  </div>
 </section>
 
@@ -994,10 +1024,11 @@ function side(){const el=document.getElementById('side');let h='';
  }else{const s=STEPS[cur],[a,b]=cnt(cur);
   h+=`<button class="back" id="bk">← Visão geral</button><p class="eyebrow">Etapa ${cur} de 6${b?` · ${a}/${b} ligações`:''}</p><h3>${s.t}</h3><p>${s.d}</p>`;
   if(s.how)h+=`<ol class="howto">${s.how.map(x=>`<li>${x}</li>`).join('')}</ol>`;
-  if(b)h+=`<p class="mut" style="font-size:13px">A lista desta etapa está no cartão abaixo do desenho.</p>`;
+  if(b){h+=`<p class="eyebrow" style="margin-top:14px">Fios desta etapa</p><ul class="chk schk">${wiresOf(cur).map(([w,i])=>`<li><label><input type="checkbox" data-i="${i}" ${done[i]?'checked':''}><span class="bar" style="background:${C[w[1]]}"></span><span><code>${esc(lab(w[2]))} → ${esc(lab(w[3]))}</code>${w[4]?`<small>${esc(w[4])}</small>`:''}</span></label></li>`).join('')}</ul>`}
   if(s.note)h+=`<p class="note">${s.note}</p>`;
   h+=`<div class="nav"><button id="pv" ${cur===1?'disabled':''}>← Anterior</button><button id="nx" ${cur===6?'disabled':''}>Próxima →</button></div>`}
  el.innerHTML=h;
+ el.querySelectorAll('input[data-i]').forEach(c=>c.onchange=()=>{done[c.dataset.i]=c.checked;save();side();tabs()});
  el.querySelectorAll('[data-s]').forEach(x=>x.onclick=()=>go(+x.dataset.s));
  const bk=el.querySelector('#bk');if(bk)bk.onclick=()=>{if(selPin){selPin=null;draw();side()}else go(-1)};
  const pv=el.querySelector('#pv');if(pv)pv.onclick=()=>go(cur-1);const nx=el.querySelector('#nx');if(nx)nx.onclick=()=>go(cur+1);
