@@ -870,8 +870,7 @@ function comps(){let h='';
  h+=`<rect x="${gx}" y="${gy}" width="${gw}" height="${gh}" rx="2" fill="#c9ccd2" stroke="#9aa0a8"/>`;           // película do touch
  h+=`<rect x="${gx+5}" y="${gy+5}" width="${gw-10}" height="${gh-10}" rx="1" fill="#2a2f38"/>`;                  // vidro
  const aw=48.96*MM,ah=36.72*MM,ax0=gx+(gw-aw)/2,ay0=gy+(gh-ah)/2;
- h+=`<rect x="${ax0}" y="${ay0}" width="${aw}" height="${ah}" fill="#0f1530"/><path d="M${ax0} ${ay0+ah}a${aw/2} 58 0 0 1 ${aw} 0z" fill="#1e4f9a"/>`;
- h+=T(ax0+16,ay0+44,'18:05',`font-size="32" font-weight="700" fill="#fff"`)+T(ax0+18,ay0+61,'quarta, 9 de dezembro',`font-size="10" fill="#c7cbe6"`)+T(ax0+aw-10,ay0+ah-10,'21° · Nublado',`text-anchor="end" font-size="10" fill="#fff"`);
+ h+=`<rect x="${ax0}" y="${ay0}" width="${aw}" height="${ah}" fill="#0f1530"/><image href="telas/idle.webp" x="${ax0}" y="${ay0}" width="${aw}" height="${ah}" preserveAspectRatio="xMidYMid slice"/>`;
  for(let k=0;k<4;k++)h+=hdr(tx+tw-19,ty+th/2+(k-1.5)*P,'#e8c46a');                                                  // 4 pinos do cartão SD
  h+=T(tx+tw-19,ty+th/2-2.4*P,'SD',`text-anchor="middle" font-size="8" font-weight="700" fill="#ffe1e4"`);
  TFTP.forEach((l,i)=>{const p=cpin('tft',l),mi=l==='SDO(MISO)';h+=hdr(p[0],p[1],'#e8c46a')+T(p[0]+12,p[1]+3.5,mi?'MISO→S3 21':l,`font-size="${mi?8:8.5}" font-weight="${mi?700:600}" fill="${mi?'#ffe08a':'#fff'}"`)});
