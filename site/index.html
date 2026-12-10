@@ -388,6 +388,24 @@ code,.chk code,.log,.mapc svg text{font-family:"Inter",sans-serif!important}.log
 .priv .glow{background:radial-gradient(circle at 50% 45%,rgba(196,181,253,.55) 0,rgba(139,92,246,.42) 18%,rgba(76,29,149,.3) 42%,transparent 70%)!important}
 .priv .lead{color:#e4defa!important;text-shadow:0 1px 14px rgba(12,6,32,.95),0 0 2px rgba(12,6,32,.8);max-width:52ch!important}
 @media(min-width:1000px) and (min-height:600px){.priv .glow{top:max(20px,2vh)!important;width:min(520px,52vh)!important}}
+
+/* chamada da montagem: etapas ligadas por fios jumper */
+.cta{background:#0a0614 radial-gradient(ellipse 60% 55% at 50% 72%,rgba(124,58,237,.28),transparent 70%)!important;text-align:center}
+.cta2{text-align:center}
+.cta2 .big{margin:0 auto!important;max-width:20ch!important}
+.cta2 .lead{margin:18px auto 0!important;color:#cfc6ee!important}
+.cta2 .btns{justify-content:center;margin-top:clamp(28px,5vh,48px)}
+.jmp{list-style:none;margin:clamp(36px,7vh,72px) auto 0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));max-width:1180px;position:relative}
+.jmp li{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding-top:44px}
+.jmp li::before{content:"";position:absolute;top:17px;left:50%;width:100%;height:6px;border-radius:6px;background:linear-gradient(90deg,var(--c),var(--n,var(--c)));box-shadow:0 0 14px color-mix(in srgb,var(--c) 55%,transparent)}
+.jmp li:last-child::before{display:none}
+.jmp li:nth-child(1){--n:#d0678f}.jmp li:nth-child(2){--n:#5b84d6}.jmp li:nth-child(3){--n:#3aa7a9}.jmp li:nth-child(4){--n:#43b07c}.jmp li:nth-child(5){--n:#9177d6}
+.jmp i{position:absolute;top:0;left:50%;transform:translateX(-50%);width:40px;height:40px;border-radius:10px;background:#16102e;border:2px solid var(--c);box-shadow:0 0 0 6px rgba(10,6,20,.9),0 0 22px color-mix(in srgb,var(--c) 60%,transparent);z-index:1}
+.jmp i::after{content:"";position:absolute;inset:12px;border-radius:3px;background:var(--c)}
+.jmp b{font:700 clamp(15px,1.15vw,19px) "Space Grotesk",sans-serif;color:#fff;margin-top:6px}
+.jmp span{font-size:14px;color:#9d93c4}
+@media(max-width:900px){.jmp{grid-template-columns:1fr 1fr 1fr;row-gap:28px}.jmp li:nth-child(3)::before{display:none}}
+@media(max-width:520px){.jmp{grid-template-columns:1fr 1fr}.jmp li:nth-child(3)::before{display:block}.jmp li:nth-child(2n)::before{display:none}}
 </style>
 <div class="ap">
 <nav class="topnav" aria-label="Seções"><div class="in"><b><i aria-hidden="true"></i>Voyager</b><span><a href="#privacidade">Privacidade</a><a href="#telas">Telas</a><a href="#clima">Clima</a><a href="#porque">Como funciona</a><a href="https://github.com/SamuelBKuchert8/voyager">GitHub</a><a class="cta" href="#montagem">Montar</a></span></div></nav>
@@ -510,19 +528,11 @@ code,.chk code,.log,.mapc svg text{font-family:"Inter",sans-serif!important}.log
 </section>
 
 <section class="pn cta">
- <div class="in2">
-  <div class="crow">
-   <div>
-    <h2 class="big">Monte a sua com jumpers e uma tarde.</h2>
-    <p class="lead">Seis etapas, um fio por vez. O guia marca o que já foi ligado e guarda no seu navegador.</p>
-    <div class="btns"><a class="btn w" href="#montagem">Começar a montagem</a><a class="btn g" href="https://github.com/SamuelBKuchert8/voyager">Ver o código</a></div>
-   </div>
-   <div class="ccard">
-    <img class="cgear" src="img/gear.png?v=1730" alt="" aria-hidden="true">
-    <p class="cch">Guia de montagem<b>33 fios</b></p>
-    <ol class="csteps"><li><i style="background:#c98a3a"></i><span>Placas</span><em>4 fios</em></li><li><i style="background:#b0617f"></i><span>Ligação S3 ↔ WROOM</span><em>2 fios</em></li><li><i style="background:#4f70b8"></i><span>Tela 2,4"</span><em>9 fios</em></li><li><i style="background:#3d8d8f"></i><span>Touch</span><em>5 fios</em></li><li><i style="background:#3e9a6e"></i><span>Microfone</span><em>6 fios</em></li><li><i style="background:#7b5fb3"></i><span>Som</span><em>7 fios</em></li></ol>
-   </div>
-  </div>
+ <div class="in2 cta2">
+  <h2 class="big">Monte a sua com jumpers e uma tarde.</h2>
+  <p class="lead">Seis etapas, um fio por vez. O guia marca o que já foi ligado e guarda no seu navegador.</p>
+  <ol class="jmp" aria-label="Etapas da montagem"><li style="--c:#e0a33f"><i aria-hidden="true"></i><b>Placas</b><span>4 fios</span></li><li style="--c:#d0678f"><i aria-hidden="true"></i><b>S3 ↔ WROOM</b><span>2 fios</span></li><li style="--c:#5b84d6"><i aria-hidden="true"></i><b>Tela 2,4"</b><span>9 fios</span></li><li style="--c:#3aa7a9"><i aria-hidden="true"></i><b>Touch</b><span>5 fios</span></li><li style="--c:#43b07c"><i aria-hidden="true"></i><b>Microfone</b><span>6 fios</span></li><li style="--c:#9177d6"><i aria-hidden="true"></i><b>Som</b><span>7 fios</span></li></ol>
+  <div class="btns"><a class="btn w" href="#montagem">Começar a montagem</a><a class="btn g" href="https://github.com/SamuelBKuchert8/voyager">Ver o código</a></div>
  </div>
 </section>
 </div>
