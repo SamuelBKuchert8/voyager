@@ -677,7 +677,7 @@ to(0,true);mark();play();}
 
 
 addEventListener('DOMContentLoaded',()=>{/* zoom e arraste no desenho da montagem */
-const sv=document.getElementById('map'),W0=1250,H0=1190;let vb={x:0,y:0,w:W0,h:H0},drag=null,moved=false;
+const sv=document.getElementById('map'),W0=1290,H0=1190;let vb={x:0,y:0,w:W0,h:H0},drag=null,moved=false;
 const set=()=>{vb.w=Math.min(W0,Math.max(W0/6,vb.w));vb.h=vb.w*H0/W0;vb.x=Math.min(W0-vb.w,Math.max(0,vb.x));vb.y=Math.min(H0-vb.h,Math.max(0,vb.y));
  sv.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);sv.classList.toggle('zoomed',vb.w<W0-1)};
 const toSvg=(cx,cy)=>{const r=sv.getBoundingClientRect(),s=Math.min(r.width/vb.w,r.height/vb.h),ox=(r.width-vb.w*s)/2,oy=(r.height-vb.h*s)/2;return[vb.x+(cx-r.left-ox)/s,vb.y+(cy-r.top-oy)/s]};
@@ -825,7 +825,7 @@ const lbs=[...document.querySelectorAll('#hxL span')];setInterval(()=>{imgs[k].c
   <div class="mgrid">
    <div class="mapc">
     <div class="zbar" role="group" aria-label="Zoom do desenho"><button type="button" id="zIn" aria-label="Aproximar">+</button><button type="button" id="zOut" aria-label="Afastar">−</button><button type="button" id="zFit" aria-label="Ajustar à tela">Ajustar</button><span>Ctrl + roda ou dois cliques para aproximar · arraste para mover</span></div>
-    <svg id="map" viewBox="0 0 1250 1190" font-family="Inter, sans-serif" role="img" aria-label="Diagrama de ligações da Voyager"></svg>
+    <svg id="map" viewBox="0 0 1290 1190" font-family="Inter, sans-serif" role="img" aria-label="Diagrama de ligações da Voyager"></svg>
     <div class="leg" id="leg"></div>
  
    </div>
@@ -902,14 +902,14 @@ const W=[
  [3,'tft',['p','tft','SDI(MOSI)'],['b','s3','L','13'],'dados para a tela','left'],
  [3,'tft',['p','tft','SCK'],['b','s3','L','14'],'clock do SPI (40 MHz)','left'],
  [3,'v3',['p','tft','LED'],['p','tft','VCC'],'ponte na própria tela: luz de fundo sempre ligada','ui'],
- [3,'tft',['p','tft','SDO(MISO)'],['b','s3','R','21'],'o GPIO21 fica no J3, na fileira de cima','tin'],
+ [3,'tft',['p','tft','SDO(MISO)'],['b','s3','R','21'],'o GPIO21 fica no J3, na fileira de cima',{rs3:'left',x:1262,top:640}],
  [4,'tch',['p','tft','T_CLK'],['b','s3','L','7'],'o touch tem barramento SPI próprio','left'],
  [4,'tch',['p','tft','T_CS'],['b','s3','L','5'],'','left'],
  [4,'tch',['p','tft','T_DIN'],['b','s3','L','8'],'','left'],
  [4,'tch',['p','tft','T_DO'],['b','s3','L','9'],'','left'],
  [4,'tch',['p','tft','T_IRQ'],['b','s3','L','6'],'o firmware liga o pull-up (sem ele: toque fantasma)','left'],
  [5,'v3',['p','mic','VDD'],['b','s3','L',1],'3,3 V, nunca 5 V','bus'],
- [5,'gnd',['p','mic','GND'],['b','s3','R',20],'G do fim do J3','t'],
+ [5,'gnd',['p','mic','GND'],['b','s3','R',20],'G do fim do J3',{rs3:'bus',x:1248,top:652}],
  [5,'gnd',['p','mic','L/R'],['p','mic','GND'],'ponte no microfone: L/R no GND = canal esquerdo','s'],
  [5,'mic',['p','mic','WS'],['b','s3','L','10'],'seleção de canal','around'],
  [5,'mic',['p','mic','SCK'],['b','s3','L','11'],'clock do I2S','around'],
@@ -918,7 +918,7 @@ const W=[
  [6,'gnd',['p','amp','GND'],['p','bat',5],'','t'],
  [6,'snd',['p','amp','LRC'],['b','wr','R','25'],'seleção de canal (LRCLK)',{up:84}],
  [6,'snd',['p','amp','BCLK'],['b','wr','R','26'],'clock do I2S',{up:94}],
- [6,'snd',['p','amp','DIN'],['b','wr','L','22'],'áudio para o amplificador (fica na outra fileira do WROOM)','t'],
+ [6,'snd',['p','amp','DIN'],['b','wr','L','22'],'áudio para o amplificador (fica na outra fileira do WROOM)',{din:1}],
  [6,'pw',['p','term','+'],['p','spk','+'],'borne + no + do alto-falante',{spk:310}],
  [6,'gnd',['p','term','−'],['p','spk','−'],'borne − no − do alto-falante',{spk:320}]
 ];
@@ -964,8 +964,8 @@ function rounded(pts){let d=`M${pts[0][0]} ${pts[0][1]}`;for(let i=1;i<pts.lengt
 const LANE0=968,LSTEP=9;
 const aroundX=w=>MIC.cx+MIC.r+12+(w[2][2]==='SCK'?8:0);
 const chX=w=>TFT.x-16-(13-TFTP.indexOf(w[2][2]))*7;
-const SIDEX=1240,SIDEY=612,aroundS3=w=>w[5]==='left'&&w[3][0]==='b'&&w[3][1]==='wr';
-const BUS=W.map((w,i)=>[w,i]).filter(([w])=>w[5]==='bus'||w[5]==='around'||w[5]==='left').map(([w,i])=>{const a=pt(w[2]),b=pt(w[3]),ax=w[5]==='around'?aroundX(w):w[5]==='left'?chX(w):a[0];const bx=aroundS3(w)?SIDEX:b[0];return{i,l:Math.min(ax,bx),r:Math.max(ax,bx)}});
+const SIDEX=1276,SIDEY=612,aroundS3=w=>w[5]==='left'&&w[3][0]==='b'&&w[3][1]==='wr';
+const BUS=W.map((w,i)=>[w,i]).filter(([w])=>w[5]==='bus'||w[5]==='around'||w[5]==='left'||w[5].rs3).map(([w,i])=>{const a=pt(w[2]),b=pt(w[3]),ax=w[5]==='around'?aroundX(w):(w[5]==='left'||w[5].rs3==='left')?chX(w):a[0];const bx=aroundS3(w)?SIDEX:w[5].rs3?w[5].x:b[0];return{i,l:Math.min(ax,bx),r:Math.max(ax,bx)}});
 function crossings(ord){let n=0;for(let p=0;p<ord.length;p++)for(let q=p+1;q<ord.length;q++){const A=BUS[ord[p]],B=BUS[ord[q]];for(const x of[B.l,B.r])if(x>A.l&&x<A.r)n++}return n}
 const LANE={};{let ord=BUS.map((_,k)=>k).sort((a,b)=>(BUS[a].r-BUS[a].l)-(BUS[b].r-BUS[b].l)),best=crossings(ord),seed=7;
  const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
@@ -977,6 +977,8 @@ function wpath(w,i){const a=pt(w[2]),b=pt(w[3]),f=w[5];
  if(f==='left'&&aroundS3(w)){const x=chX(w);return rounded([[a[0],a[1]],[x,a[1]],[x,LANE[i]],[SIDEX,LANE[i]],[SIDEX,SIDEY],[b[0],SIDEY],[b[0],b[1]]])}
  if(f==='left'){const x=chX(w);return rounded([[a[0],a[1]],[x,a[1]],[x,LANE[i]],[b[0],LANE[i]],[b[0],b[1]]])}
  if(f==='ui'){const x0=TFT.x+76,x=TFT.x+84;return rounded([[x0,a[1]],[x,a[1]],[x,b[1]],[x0,b[1]]])}
+ if(f.rs3){const L=LANE[i],st=f.rs3==='left'?[[a[0],a[1]],[chX(w),a[1]],[chX(w),L]]:[[a[0],a[1]],[a[0],L]];return rounded([...st,[f.x,L],[f.x,f.top],[b[0],f.top],[b[0],b[1]]])}
+ if(f.din)return rounded([[a[0],a[1]],[a[0],102],[898,102],[898,372],[846,372],[846,604],[b[0],604],[b[0],b[1]]]);
  if(f==='s')return `M${a[0]} ${a[1]}L${b[0]} ${b[1]}`;
  if(f.over!=null){const gx=a[0]+P/2,jy=a[1]-14;return rounded([[a[0],a[1]],[a[0],jy],[gx,jy],[gx,f.over],[b[0],f.over],[b[0],b[1]]])}
  if(f.spk!=null)return rounded([[a[0],a[1]],[a[0],f.spk],[b[0],f.spk],[b[0],b[1]]]);
@@ -1041,7 +1043,7 @@ function comps(){let h='';
  h+=`<rect x="${ax0}" y="${ay0}" width="${aw}" height="${ah}" fill="#0f1530"/><image href="telas/idle.webp?v=1746" x="${ax0}" y="${ay0}" width="${aw}" height="${ah}" preserveAspectRatio="xMidYMid slice"/>`;
  for(let k=0;k<4;k++)h+=hdr(tx+tw-19,ty+th/2+(k-1.5)*P,'#e8c46a');                                                  // 4 pinos do cartão SD
  h+=T(tx+tw-19,ty+th/2-2.4*P,'SD',`text-anchor="middle" font-size="8" font-weight="700" fill="#ffe1e4"`);
- TFTP.forEach((l,i)=>{const p=cpin('tft',l),mi=l==='SDO(MISO)';h+=hdr(p[0],p[1],'#e8c46a')+T(p[0]+12,p[1]+3.5,mi?'MISO→S3 21':l,`font-size="${mi?8:8.5}" font-weight="${mi?700:600}" fill="${mi?'#ffe08a':'#fff'}"`)});
+ TFTP.forEach((l,i)=>{const p=cpin('tft',l),mi=l==='SDO(MISO)';h+=hdr(p[0],p[1],'#e8c46a')+T(p[0]+12,p[1]+3.5,l,`font-size="${mi?8:8.5}" font-weight="${mi?700:600}" fill="${mi?'#ffe08a':'#fff'}"`)});
  h+=ttl(tx,ty-24,'Tela 2,4" ST7789 + touch','240 × 320 · 72 × 43 mm · 14 pinos à esquerda, SD à direita')+`</g>`;
  // microfone INMP441: placa redonda Ø 14 mm
  h+=`<g data-c="mic"><circle cx="${MIC.cx}" cy="${MIC.cy}" r="${MIC.r}" fill="#1f4fb8" stroke="#123579" stroke-width="1.5"/><rect x="${MIC.cx-34}" y="${MIC.cy-6}" width="12" height="12" rx="2" fill="#c3c7cf"/><circle cx="${MIC.cx-28}" cy="${MIC.cy}" r="2" fill="#555"/>`;
