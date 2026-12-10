@@ -1,4 +1,4 @@
-# VOYAGER-1 — assistente virtual de mesa
+# VOYAGER — assistente virtual de mesa
 
 > **Uma assistente de voz que não escuta você.**
 
