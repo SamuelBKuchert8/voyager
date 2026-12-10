@@ -183,6 +183,16 @@ h1,h2,h3,.big,.h2s,.btn,.chip,.gal .tt,.tbl b,.topnav b,.say2,#montagem .tabs bu
 .gal .lb,.tbl small,.dots3 span,.log .bar3 b,.eyebrow,#montagem .tabs button b,#montagem .tabs button small,.slist b,.slist em,.leg,.wc header small{font-family:"Inter",sans-serif!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important}
 .hero h1{line-height:.9}
 code,.chk code,.log,.mapc svg text{font-family:"Inter",sans-serif!important}.log .w,.log .q{font-weight:600}.big{line-height:1}
+
+/* cada seção do tamanho da tela: largura toda e pelo menos uma tela de altura */
+.pn,.topnav{max-width:none}
+.pn{min-height:calc(100vh - 24px);min-height:calc(100svh - 24px);display:flex;flex-direction:column;justify-content:center}
+.pn>.in2,.pn>.wrap{width:100%}
+.hero{min-height:calc(100vh - 94px);min-height:calc(100svh - 94px)}
+.in2{max-width:1320px}
+.telas .in2{padding-left:max(clamp(22px,4vw,48px),calc((100% - 1224px)/2))}
+#montagem{display:block}
+@media(max-width:760px){.pn{min-height:0}.hero{min-height:0}}
 </style>
 <div class="ap">
 <nav class="topnav" aria-label="Seções"><div class="in"><b><i aria-hidden="true"></i>Voyager</b><span><a href="#privacidade">Privacidade</a><a href="#telas">Telas</a><a href="#porque">Como funciona</a><a href="https://github.com/SamuelBKuchert8/voyager-1">GitHub</a><a class="cta" href="#montagem">Montar</a></span></div></nav>
@@ -200,7 +210,7 @@ code,.chk code,.log,.mapc svg text{font-family:"Inter",sans-serif!important}.log
 </header>
 
 <section class="pn d mesa">
- <img class="st" src="img/mic.png" alt="" aria-hidden="true">
+ <img class="st" src="img/desktop.png" alt="" aria-hidden="true">
  <div class="in2">
   <p class="chip"><i></i>Na sua mesa</p>
   <h2 class="big">Uma tela que mostra quem está ouvindo.</h2>
@@ -269,17 +279,17 @@ code,.chk code,.log,.mapc svg text{font-family:"Inter",sans-serif!important}.log
   <p class="chip"><i></i>Por que funciona</p>
   <h2 class="big">A IA sugere. A placa autoriza.</h2>
   <div class="pts">
-   <div><div class="ob"><img src="img/chip.png" alt="" aria-hidden="true"></div><h3>Cabe no microcontrolador.</h3><p>O modelo da wake word tem 61 kB e roda em tempo real. Não é preciso mandar som para fora para saber se alguém chamou.</p></div>
-   <div><div class="ob"><img src="img/cloudlock.png" alt="" aria-hidden="true"></div><h3>O código mostra a ordem.</h3><p>A conexão com o Gemini (<code>live_pre_start</code>) só é chamada depois da detecção. Antes disso, não existe caminho de rede para o áudio.</p></div>
-   <div><div class="ob"><img src="img/bubble.png" alt="" aria-hidden="true"></div><h3>O “sim” é da placa.</h3><p>Enviar e-mail, apagar ou criar só acontece com a mesma ação da prévia e um “sim” curto, dito depois dela. Um e-mail malicioso não fala pelo seu microfone.</p></div>
-   <div><div class="ob"><img src="img/key.png" alt="" aria-hidden="true"></div><h3>Seus dados, sua conta.</h3><p>Sem servidor intermediário. Agenda, Tarefas e Gmail passam por um script na conta Google de quem montou.</p></div>
+   <div><div class="ob"><img src="img/gear.png" alt="" aria-hidden="true"></div><h3>Cabe no microcontrolador.</h3><p>O modelo da wake word tem 61 kB e roda em tempo real. Não é preciso mandar som para fora para saber se alguém chamou.</p></div>
+   <div><div class="ob"><img src="img/switch.png" alt="" aria-hidden="true"></div><h3>O código mostra a ordem.</h3><p>A conexão com o Gemini (<code>live_pre_start</code>) só é chamada depois da detecção. Antes disso, não existe caminho de rede para o áudio.</p></div>
+   <div><div class="ob"><img src="img/message.png" alt="" aria-hidden="true"></div><h3>O “sim” é da placa.</h3><p>Enviar e-mail, apagar ou criar só acontece com a mesma ação da prévia e um “sim” curto, dito depois dela. Um e-mail malicioso não fala pelo seu microfone.</p></div>
+   <div><div class="ob"><img src="img/bookmark.png" alt="" aria-hidden="true"></div><h3>Seus dados, sua conta.</h3><p>Sem servidor intermediário. Agenda, Tarefas e Gmail passam por um script na conta Google de quem montou.</p></div>
   </div>
   <p class="honest2"><b>Limites.</b> Depois do “Voyager”, a fala vai para o Gemini, do Google. Na cota gratuita, os termos permitem usar o conteúdo para melhorar produtos, inclusive com revisão humana. Quando a própria Voyager faz uma pergunta, ela espera a resposta por alguns segundos sem pedir o nome de novo. Clima e capas são buscados na internet, sem áudio.</p>
  </div>
 </section>
 
 <section class="pn cta">
- <img class="o1" src="img/wire.png" alt="" aria-hidden="true">
+ <img class="o1" src="img/nav.png" alt="" aria-hidden="true">
  <i class="o2 vo" aria-hidden="true"></i>
  <div class="in2">
   <h2 class="big">Monte a sua com jumpers e uma tarde.</h2>
@@ -476,7 +486,7 @@ document.getElementById('gN').onclick=()=>g.scrollBy({left:w(),behavior:'smooth'
    <div><h2 class="big">Código aberto. R$ 0 por mês.</h2><p class="lead">Firmware, documentação, arquitetura e privacidade estão no repositório.</p><div class="btns"><a class="btn k" href="https://github.com/SamuelBKuchert8/voyager-1">Abrir no GitHub</a></div></div>
    <img class="st2" src="img/code.png" alt="" aria-hidden="true">
   </div>
-  <p class="cred">VOYAGER-1, projeto de TCC de Engenharia da Computação (FSG, Caxias do Sul), por Samuel Bado Kuchert.</p>
+  <p class="cred">VOYAGER-1, projeto de TCC de Engenharia da Computação (FSG, Caxias do Sul), por Samuel Bado Kuchert. Ícones 3D: Cedro, da comunidade Figma, baseados no Bootstrap Icons.</p>
  </div>
 </footer>
 </div>
