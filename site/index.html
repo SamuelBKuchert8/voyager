@@ -3,21 +3,21 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Montagem da Voyager</title>
+<title>VOYAGER-1</title>
 <meta name="claude:search" content="Guia interativo de montagem da VOYAGER-1, uma assistente de voz de mesa de código aberto feita com ESP32-S3, ESP32-WROOM, microfone INMP441, amplificador MAX98357A e tela touch de 2,4 polegadas. A pessoa escolhe a etapa, vê no mapa quais fios ligar e marca cada ligação feita. Visual escuro de espaço com detalhes dourados, como um manual de montagem.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap">
 <style>
 /* VOICE: manual de montagem de um projeto de TCC, claro e confiante, para quem vai soldar.
    IDEA: a página é a bancada; o Disco de Ouro das sondas Voyager dá o dourado.
    PICTURE: mapa de ligações das placas, os fios da etapa acendem e o resto apaga.
    COLOUR and TYPE: espaço profundo, dourado do disco, rosa da nebulosa; Space Grotesk + Inter (as fontes da tela).
    LAYOUT: topo com nome e etapas, mapa grande com o cartão de fios ao lado, depois peças, fluxo e problemas. */
-:root{color-scheme:light;--bg:#eef0f3;--bg2:#ffffff;--ink:#16181d;--mut:#5d6370;--line:#e1e4ea;--gold:#16181d;--pink:#7b5fb3;--board:#ffffff;--mono:"JetBrains Mono",ui-monospace,Menlo,monospace}
+:root{color-scheme:light;--bg:#f5f5f7;--bg2:#ffffff;--ink:#1d1d1f;--mut:#6e6e73;--line:#e3e3e8;--gold:#1d1d1f;--pink:#7b5fb3;--board:#ffffff;--mono:"Geist Mono",ui-monospace,Menlo,monospace}
 :root[data-theme]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Inter,system-ui,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
+@font-face{font-family:"Geist";src:url(fonts/geist.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Geist Mono";src:url(fonts/geist-mono.woff2) format("woff2");font-weight:100 900;font-display:swap}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Geist",ui-sans-serif,system-ui,sans-serif;font-feature-settings:"ss01";-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3{font-family:inherit;line-height:1.08;text-wrap:balance;margin:0}
 h2{font-size:clamp(26px,3.4vw,36px);margin-bottom:12px}h3{font-size:19px}
 .band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
 .mut{color:var(--mut)}code{font-family:ui-monospace,Menlo,monospace;font-size:.92em;overflow-wrap:anywhere}
@@ -36,123 +36,145 @@ a{color:var(--gold)}
 .tags span{border:1px solid var(--line);border-radius:6px;padding:3px 10px;font:500 12px var(--mono);color:var(--mut);background:#f7f8fa}
 </style>
 <style>
-.hero{background:#0f1220;color:#eef0f6;border-bottom:1px solid #22263a}
-.hero .kick{font:500 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#9aa1c4;margin:0 0 12px}
-.hero h1{font-size:clamp(34px,5.2vw,58px);letter-spacing:-.02em;line-height:1.02;max-width:18ch}
-.hero .lead{font-size:clamp(17px,1.6vw,20px);color:#c9cde0;max-width:62ch;margin:18px 0 0}
-.hero .tags span{background:#171b2d;border-color:#2a3050;color:#b9bfdc}
-.thesis{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin-top:30px}
-.thesis div{background:#151a2c;border:1px solid #262c46;border-radius:14px;padding:16px 18px}
-.thesis b{display:block;font-size:15.5px;color:#fff;margin-bottom:4px}
-.thesis p{margin:0;font-size:14.5px;color:#b9bfd6}
-.why{background:var(--bg2);border-bottom:1px solid var(--line)}
-.why h2{margin-bottom:6px}
-.proof{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin-top:16px}
-.proof div{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:#fafbfc}
-.proof b{display:block;margin-bottom:4px}.proof p{margin:0;font-size:14.5px;color:var(--mut)}
-.honest{margin-top:16px;border-left:3px solid #c0504d;padding:8px 0 8px 14px;color:var(--mut);font-size:14.5px;max-width:90ch}
-.here{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:14px}
-.here a{display:block;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg2)}
-.here a:hover{border-color:var(--ink)}.here small{display:block;color:var(--mut);font-size:13px}
-.prep{background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:18px 0 22px}
-.prep ol{margin:8px 0 0;padding-left:20px}.prep li{margin-bottom:6px;font-size:15px}
+/* pegada "tech": muito espaço, título grande, o aparelho como protagonista, uma ideia por tela */
+.ap{--a-ink:#1d1d1f;--a-mut:#6e6e73;--a-gray:#f5f5f7;--a-blue:#0071e3;--a-dark:#000;--a-dark2:#161617}
+.topnav{position:sticky;top:0;z-index:20;background:rgba(251,251,253,.8);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid rgba(0,0,0,.08)}
+.topnav .in{max-width:1000px;margin:0 auto;padding:0 22px;height:48px;display:flex;align-items:center;justify-content:space-between;font-size:13px}
+.topnav b{font-weight:600;letter-spacing:-.01em;font-size:15px}.topnav a{color:#1d1d1f;text-decoration:none;margin-left:22px;opacity:.85}.topnav a:hover{opacity:1}
+.topnav b{white-space:nowrap}
+@media(max-width:600px){.topnav .in span a:first-child,.topnav .in span a:last-child{display:none}.topnav a{margin-left:16px}}
+.hx{background:#000;color:#f5f5f7;text-align:center;padding:76px 22px 0;overflow:hidden}
+.hx .nm{font-size:clamp(20px,2.2vw,28px);font-weight:600;margin:0 0 6px;color:#f5f5f7}
+.hx h1{font-size:clamp(44px,7vw,96px);line-height:1.02;font-weight:650;letter-spacing:-.045em;margin:0 auto;max-width:12ch;color:#f5f5f7}
+.hx .sub{font-size:clamp(19px,2vw,24px);color:#a1a1a6;max-width:34ch;margin:18px auto 0;line-height:1.35}
+.lk{display:flex;gap:28px;justify-content:center;margin-top:26px;font-size:19px}
+.lk a{color:#2997ff;text-decoration:none}.lk a:hover{text-decoration:underline}
+.lk a.pill{background:#0071e3;color:#fff;border-radius:999px;padding:10px 22px;font-size:17px}.lk a.pill:hover{background:#0077ed;text-decoration:none}
+.dv{position:relative;margin:58px auto 0;width:min(560px,86vw);background:linear-gradient(160deg,#2b2b2e,#0b0b0c 40%);border-radius:30px;padding:16px;box-shadow:0 0 0 1px #3a3a3d inset,0 50px 120px -30px rgba(41,151,255,.35),0 30px 60px rgba(0,0,0,.6)}
+.dv::after{content:"";position:absolute;inset:16px;border-radius:8px;background:linear-gradient(115deg,rgba(255,255,255,.10),rgba(255,255,255,0) 35%);pointer-events:none}
+.dv .sc{position:relative;border-radius:8px;overflow:hidden;background:#000;aspect-ratio:4/3}
+.dv .sc img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .9s ease}
+.dv .sc img.on{opacity:1}
+.dv .cap{position:absolute;left:0;right:0;bottom:-40px;color:#86868b;font-size:14px}
+.hx .floor{height:120px}
+.blk{padding:clamp(80px,10vw,130px) 22px;text-align:center}
+.blk.w{background:#fff}.blk.g{background:#f5f5f7}.blk.k{background:#000;color:#f5f5f7}
+.blk h2.duo{font-size:clamp(28px,3.2vw,40px);max-width:1000px;text-align:left;margin:0 auto;letter-spacing:-.025em}
+.blk h2.duo span{color:#86868b}
+.blk .ey{font-size:clamp(19px,1.8vw,21px);font-weight:600;color:#6e6e73;margin:0 0 8px}
+.blk.k .ey{color:#86868b}
+.blk h2{font-size:clamp(40px,6vw,80px);line-height:1.04;font-weight:650;letter-spacing:-.04em;margin:0 auto;max-width:14ch}
+.blk .bd{font-size:clamp(19px,1.8vw,21px);line-height:1.45;color:#6e6e73;max-width:36ch;margin:22px auto 0}
+.blk.k .bd{color:#a1a1a6}
+.log{max-width:760px;margin:56px auto 0;text-align:left;background:#1d1d1f;color:#d2d2d7;border-radius:22px;padding:26px 28px;font:14px/1.85 "Geist Mono",ui-monospace,Menlo,Consolas,monospace;overflow-x:auto;white-space:pre}
+.log .t{color:#6e6e73}.log .w{color:#30d158}.log .q{color:#fff}.log .x{color:#86868b;font-style:italic}
+.logc{font-size:14px;color:#86868b;margin:14px 0 0}
+.gal{display:grid;grid-auto-flow:column;grid-auto-columns:min(440px,82vw);gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;padding:56px max(22px,calc((100vw - 1000px)/2)) 10px;margin:0 -22px;scrollbar-width:none}
+.gal::-webkit-scrollbar{display:none}
+.gal figure{margin:0;scroll-snap-align:center;text-align:left;background:#fff;border-radius:28px;padding:30px 30px 34px;display:flex;flex-direction:column;box-shadow:0 2px 12px rgba(0,0,0,.04)}
+.gal figure:hover{box-shadow:0 8px 28px rgba(0,0,0,.08)}
+.gal .lb{font-size:12px;font-weight:600;color:#6e6e73;letter-spacing:.02em;margin:0 0 8px}
+.gal .tt{font-size:clamp(22px,2vw,26px);line-height:1.15;font-weight:620;letter-spacing:-.02em;color:#1d1d1f;margin:0 0 26px;min-height:2.3em}
+.gal .fr{background:#0b0b0c;border-radius:22px;padding:11px;box-shadow:0 0 0 1px #2c2c2e inset,0 24px 50px -20px rgba(0,0,0,.35)}
+.gal .fr img{display:block;width:100%;height:auto;aspect-ratio:4/3;border-radius:6px}
+.gal .fr{margin-top:auto}
+.gnav{display:flex;gap:12px;justify-content:center;margin-top:22px}
+.gnav button{width:44px;height:44px;border-radius:50%;border:0;background:#e8e8ed;color:#1d1d1f;font-size:20px;cursor:pointer}
+.gnav button:hover{background:#dcdce1}
+.nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;max-width:1000px;margin:64px auto 0}
+.nums b{display:block;font-size:clamp(34px,4.2vw,54px);font-weight:700;letter-spacing:-.03em;line-height:1;background:linear-gradient(180deg,#fff,#8e8e93);-webkit-background-clip:text;background-clip:text;color:transparent}
+.nums span{display:block;margin-top:12px;color:#a1a1a6;font-size:17px;line-height:1.4}
+.pts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:56px 64px;max-width:900px;margin:64px auto 0;text-align:left}
+.pts h3{font-size:24px;letter-spacing:-.015em;margin:0 0 8px}.pts p{margin:0;color:#6e6e73;font-size:17px;line-height:1.5}
+.pts code{font-size:.9em}
+.prep{background:#fff;border:1px solid #e3e3e8;border-radius:20px;padding:22px 26px;margin:28px auto 26px;max-width:900px}
+.prep ol{margin:10px 0 0;padding-left:20px}.prep li{margin-bottom:6px}.prep h3{font-size:22px;margin:0 0 4px}
+.honest2{max-width:760px;margin:64px auto 0;text-align:left;color:#6e6e73;font-size:15px;line-height:1.55;border-top:1px solid #d2d2d7;padding-top:22px}
+@media(max-width:760px){.nums{grid-template-columns:1fr 1fr}.pts{grid-template-columns:1fr}.lk{flex-direction:column;align-items:center;gap:14px}}
+@media(prefers-reduced-motion:reduce){.dv .sc img{transition:none}}
 </style>
-<header class="band hero">
- <div class="wrap">
-  <p class="kick">TCC · Engenharia da Computação · FSG · 2026</p>
-  <h1>Uma assistente de voz que não escuta você.</h1>
-  <p class="lead">A VOYAGER-1 é uma assistente de voz de mesa, de código aberto, feita com duas placas ESP32. A tese do trabalho: dá para ter uma assistente útil, com voz natural, música e agenda, sem deixar um microfone da casa ligado à internet. Ela só se conecta quando ouve o próprio nome, e cada passo desse caminho pode ser conferido no código.</p>
-  <div class="thesis">
-   <div><b>Escuta na própria placa</b><p>Uma rede neural de 61 kB reconhece “Voyager” dentro do ESP32-S3. O som é analisado em janelas de 30 ms e descartado: nada é gravado.</p></div>
-   <div><b>Internet só depois do nome</b><p>A conexão com o Gemini só é aberta depois que a palavra é confirmada, e é fechada quando a conversa termina.</p></div>
-   <div><b>Sem intermediário</b><p>Não existe servidor, conta ou nuvem da Voyager. A placa fala direto com cada serviço, por TLS, com as chaves de quem montou.</p></div>
-   <div><b>Seus dados, sua conta</b><p>Agenda, Tarefas e Gmail passam por um script publicado na conta Google de quem usa. Apagar, criar ou enviar sempre pede “confirma?”.</p></div>
-  </div>
-  <div class="tags" style="margin-top:22px"><span>ESP32-S3 N16R8</span><span>ESP32-WROOM-32</span><span>INMP441</span><span>MAX98357A</span><span>Tela 2,4" ST7789 + touch</span><span>só serviços gratuitos</span></div>
- </div>
+<div class="ap">
+<nav class="topnav" aria-label="Seções"><div class="in"><b>VOYAGER-1</b><span><a href="#privacidade">Privacidade</a><a href="#telas">Telas</a><a href="#montagem">Montagem</a><a href="https://github.com/SamuelBKuchert8/voyager-1">GitHub</a></span></div></nav>
+
+<header class="hx">
+ <p class="nm">VOYAGER-1</p>
+ <h1>Uma assistente de voz que não escuta você.</h1>
+ <p class="sub">Reconhece o próprio nome dentro da placa. Só depois disso se conecta.</p>
+ <div class="lk"><a class="pill" href="#montagem">Montar a minha</a><a href="#telas">Ver as telas ›</a></div>
+ <div class="dv" aria-label="A tela da Voyager"><div class="sc" id="hxS">
+  <img class="on" src="telas/idle.png" alt="Tela de repouso: hora, clima e próximo compromisso">
+  <img src="telas/listen.png" alt="Tela ouvindo, depois de ouvir Voyager">
+  <img src="telas/speak.png" alt="Tela falando, com as ondas da resposta">
+ </div></div>
+ <div class="floor"></div>
 </header>
 
-<style>
-.show{background:#0f1220;color:#eef0f6;border-bottom:1px solid #22263a;padding-top:0}
-.show h2{color:#fff}.show .sub{color:#b9bfd6;max-width:62ch;margin:0}
-.stage{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center;margin-top:26px}
-.mod{background:#d42a2a;border:1.5px solid #8f1414;border-radius:12px;padding:10px 12px 10px 34px;position:relative;box-shadow:0 30px 80px -30px rgba(90,110,255,.45)}
-.mod::before{content:"";position:absolute;left:10px;top:12%;bottom:12%;width:8px;background:repeating-linear-gradient(#e8c46a 0 8px,transparent 8px 15px);border-radius:2px}
-.glass{background:#2a2f38;border:4px solid #c9ccd2;border-radius:4px;padding:6px}
-.glass img{display:block;width:100%;height:auto;aspect-ratio:4/3;border-radius:1px}
-.info .kick{font:500 12px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:#9aa1c4;margin:0}
-.info h3{font-size:clamp(24px,2.6vw,32px);color:#fff;margin:6px 0 10px}
-.info p{color:#c9cde0;font-size:16px;margin:0;max-width:44ch}
-.thumbs{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:12px;margin-top:28px}
-.thumbs button{background:#151a2c;border:1px solid #262c46;border-radius:12px;padding:8px;cursor:pointer;color:#c9cde0;text-align:left;font:500 13px Inter,sans-serif}
-.thumbs button img{display:block;width:100%;height:auto;aspect-ratio:4/3;border-radius:6px;margin-bottom:6px}
-.thumbs button[aria-pressed=true]{border-color:#7f9cff;box-shadow:0 0 0 1px #7f9cff;color:#fff}
-.thumbs button:focus-visible{outline:2px solid #7f9cff;outline-offset:2px}
-.show .note2{color:#8a91ad;font-size:13px;margin:16px 0 0}
-@media(max-width:860px){.stage{grid-template-columns:1fr}}
-</style>
-<section class="band show" id="telas">
- <div class="wrap">
-  <h2>O que ela mostra</h2>
-  <p class="sub">As telas abaixo são da própria Voyager: o código de tela do firmware rodou no computador e cada imagem saiu pixel a pixel, em 320 × 240.</p>
-  <div class="stage">
-   <div class="mod"><div class="glass"><img id="telaG" src="telas/idle.png" alt="" width="320" height="240"></div></div>
-   <div class="info" aria-live="polite"><p class="kick" id="telaK">Repouso</p><h3 id="telaT"></h3><p id="telaD"></p></div>
-  </div>
-  <div class="thumbs" id="telaL" role="group" aria-label="Telas da Voyager"></div>
-  <p class="note2">A música e a capa são exemplos. Clima e agenda aparecem com dados de demonstração.</p>
+<section class="blk w" id="privacidade">
+ <p class="ey">Privacidade</p>
+ <h2>0 bytes de áudio antes do nome.</h2>
+ <p class="bd">Uma rede neural de 61 kB escuta “Voyager” dentro do ESP32-S3. O som é analisado e descartado. A internet só entra na conversa depois da palavra.</p>
+ <div class="log" role="img" aria-label="Trecho do monitor serial da Voyager"><span class="x">… conversa na sala, TV ligada: nenhuma linha, nenhuma conexão</span>
+<span class="t">01:59:39</span> <span class="w">[WAKE] "Voyager" detectada localmente (prob=0.57)</span>
+<span class="t">01:59:48</span> [S3] Comando: <span class="q">"Gostaria que você criasse uma tarefa pagar Antrópica Cloud."</span>
+<span class="t">01:59:48</span> Voyager: Criar tarefa "pagar Anthropic Cloud", confirma?
+<span class="t">02:00:02</span> [AGENDA] acao=tarefa_criar em 3359 ms (HTTP 200): Tarefa criada
+<span class="t">02:00:06</span> [S3] Comando: <span class="q">"Sim, para amanhã."</span></div>
+ <p class="logc">Trecho do monitor serial da placa em 10/12/2026. A primeira linha é sempre <code>[WAKE]</code>.</p>
+</section>
+
+<section class="blk g" id="telas">
+ <h2 class="duo">Tela de 2,4". <span>Capturada do próprio firmware, pixel por pixel.</span></h2>
+ <div class="gal" id="gal">
+  <figure><p class="lb">Repouso</p><p class="tt">Hora, clima e o próximo compromisso.</p><div class="fr"><img src="telas/idle.png" alt="Tela repouso da Voyager" loading="lazy"></div></figure>
+  <figure><p class="lb">Ouvindo</p><p class="tt">Só aparece depois do nome.</p><div class="fr"><img src="telas/listen.png" alt="Tela ouvindo da Voyager" loading="lazy"></div></figure>
+  <figure><p class="lb">Pensando</p><p class="tt">0,65 s de silêncio fecha a sua fala.</p><div class="fr"><img src="telas/think.png" alt="Tela pensando da Voyager" loading="lazy"></div></figure>
+  <figure><p class="lb">Falando</p><p class="tt">As ondas seguem a voz da resposta.</p><div class="fr"><img src="telas/speak.png" alt="Tela falando da Voyager" loading="lazy"></div></figure>
+  <figure><p class="lb">Clima</p><p class="tt">O céu de agora e as próximas horas.</p><div class="fr"><img src="telas/weather.png" alt="Tela clima da Voyager" loading="lazy"></div></figure>
+  <figure><p class="lb">Agenda</p><p class="tt">Seu Google Agenda, por categoria.</p><div class="fr"><img src="telas/agenda.png" alt="Tela agenda da Voyager" loading="lazy"></div></figure>
+  <figure><p class="lb">Música</p><p class="tt">O celular toca pela Voyager.</p><div class="fr"><img src="telas/music.png" alt="Tela música da Voyager" loading="lazy"></div></figure>
+ </div>
+ <div class="gnav"><button type="button" id="gP" aria-label="Tela anterior">‹</button><button type="button" id="gN" aria-label="Próxima tela">›</button></div>
+ <p class="logc">Música, capa, clima e agenda com dados de exemplo.</p>
+</section>
+
+<section class="blk k">
+ <p class="ey">Por dentro</p>
+ <h2>Duas placas. Um cérebro e uma voz.</h2>
+ <p class="bd">O ESP32-S3 escuta, pensa e desenha a tela. O ESP32-WROOM cuida do som e do Bluetooth.</p>
+ <div class="nums">
+  <div><b>61 kB</b><span>rede neural da palavra “Voyager”, rodando na placa</span></div>
+  <div><b>8 MB</b><span>de PSRAM para áudio, tela e modelo</span></div>
+  <div><b>921.600</b><span>baud entre as duas placas, voz em tempo real</span></div>
+  <div><b>R$ 0</b><span>por mês: só serviços gratuitos</span></div>
  </div>
 </section>
+
+<section class="blk w" id="porque">
+ <p class="ey">Por que funciona</p>
+ <h2>A IA sugere. A placa autoriza.</h2>
+ <div class="pts">
+  <div><h3>Cabe no microcontrolador.</h3><p>O modelo da wake word tem 61 kB e roda em tempo real. Não é preciso mandar som para fora para saber se alguém chamou.</p></div>
+  <div><h3>O código mostra a ordem.</h3><p>A conexão com o Gemini (<code>live_pre_start</code>) só é chamada depois da detecção. Antes disso, não existe caminho de rede para o áudio.</p></div>
+  <div><h3>O “sim” é da placa.</h3><p>Enviar e-mail, apagar ou criar só acontece com a mesma ação da prévia e um “sim” curto, dito depois dela. Um e-mail malicioso não fala pelo seu microfone.</p></div>
+  <div><h3>Seus dados, sua conta.</h3><p>Sem servidor intermediário. Agenda, Tarefas e Gmail passam por um script na conta Google de quem montou.</p></div>
+ </div>
+ <p class="honest2"><b>Limites.</b> Depois do “Voyager”, a fala vai para o Gemini, do Google. Na cota gratuita, os termos permitem usar o conteúdo para melhorar produtos, inclusive com revisão humana. Quando a própria Voyager faz uma pergunta, ela espera a resposta por alguns segundos sem pedir o nome de novo. Clima e capas são buscados na internet, sem áudio.</p>
+</section>
+</div>
 <script>
 {
-const TELAS=[
- ['idle','Repouso','Hora, clima e o próximo compromisso','A Terra gira com a luz do horário, o clima vem ao vivo e embaixo aparece o próximo compromisso. Os ícones de cima abrem configurações, Wi-Fi e o microfone.'],
- ['listen','Ouvindo','Só depois do “Voyager”','O sonar reage à sua voz. Esta tela só aparece depois que a palavra é reconhecida dentro da placa.'],
- ['think','Pensando','Entre a sua fala e a resposta','Aparece quando ela detecta o fim da fala (0,65 s de silêncio) e espera o Gemini.'],
- ['speak','Falando','A voz da resposta, ao vivo','As ondas seguem o áudio da resposta enquanto ele chega, aos pedaços.'],
- ['weather','Clima','Previsão hora a hora','Céu animado conforme o tempo agora (estação do aeroporto mais próxima ou Open-Meteo) e as próximas horas, com chance de chuva.'],
- ['agenda','Agenda','Seus compromissos do Google Agenda','Cartões por categoria (estudo, esporte, reunião, festa), com rolagem pelo dedo até o fim do mês.'],
- ['music','Música','O celular toca pela Voyager','Bluetooth A2DP: capa do álbum, nome, tempo e controles de toque. A música pausa sozinha quando você chama a Voyager.']
-];
-const G=document.getElementById('telaG'),K=document.getElementById('telaK'),T=document.getElementById('telaT'),D=document.getElementById('telaD'),L=document.getElementById('telaL');
-TELAS.forEach(t=>{const i=new Image();i.src='telas/'+t[0]+'.png'});
-L.innerHTML=TELAS.map((t,i)=>`<button data-i="${i}" aria-pressed="false"><img src="telas/${t[0]}.png" alt="" loading="lazy">${t[1]}</button>`).join('');
-let cur=0,auto=true,tm=null;
-function show(i){cur=i;const t=TELAS[i];G.src='telas/'+t[0]+'.png';G.alt='Tela '+t[1]+' da Voyager';K.textContent=t[1];T.textContent=t[2];D.textContent=t[3];
- L.querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i))}
-L.querySelectorAll('button').forEach(b=>{b.onclick=()=>{auto=false;show(+b.dataset.i)};b.onmouseenter=()=>show(+b.dataset.i)});
-const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-if(!reduce)tm=setInterval(()=>{if(auto)show((cur+1)%TELAS.length)},4500);
-document.getElementById('telas').addEventListener('mouseenter',()=>auto=false);
-document.getElementById('telas').addEventListener('mouseleave',()=>auto=true);
-show(0);
+const imgs=[...document.querySelectorAll('#hxS img')];let k=0;
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(()=>{imgs[k].classList.remove('on');k=(k+1)%imgs.length;imgs[k].classList.add('on')},3200);
+const g=document.getElementById('gal'),w=()=>g.querySelector('figure').offsetWidth+28;
+document.getElementById('gP').onclick=()=>g.scrollBy({left:-w(),behavior:'smooth'});
+document.getElementById('gN').onclick=()=>g.scrollBy({left:w(),behavior:'smooth'});
 }
 </script>
 
-<section class="band why" id="porque">
- <div class="wrap">
-  <h2>Por que funciona</h2>
-  <p class="mut" style="max-width:76ch;margin-top:0">A privacidade aqui não é uma promessa, é uma consequência da arquitetura. Ela se apoia em fatos que qualquer pessoa pode verificar no protótipo funcionando:</p>
-  <div class="proof">
-   <div><b>Cabe no microcontrolador</b><p>O modelo da wake word (microWakeWord + TensorFlow Lite Micro) tem 61 kB e roda em tempo real no S3, com 8 MB de PSRAM para áudio e tela. Não é preciso mandar som para fora para saber se alguém chamou.</p></div>
-   <div><b>O código mostra a ordem</b><p>No firmware, a conexão com o Gemini (<code>live_pre_start</code>) só é chamada dentro do laço que começa depois da detecção. Antes disso não existe caminho de rede para o áudio.</p></div>
-   <div><b>O log mostra o momento</b><p>Com o Monitor Serial aberto, as linhas <code>[WAKE]</code> aparecem antes de qualquer <code>[Live]</code>. No roteador, a conexão com o Google só surge depois do “Voyager”.</p></div>
-   <div><b>Disparo exigente</b><p>A palavra só vale com confiança de 0,80. Chamadas fracas são recusadas e registradas no log com o valor medido, o que reduz ativações acidentais por TV ou música.</p></div>
-  </div>
-  <p class="honest"><b>Limites, com honestidade.</b> Depois do “Voyager”, a fala vai para o Gemini, do Google. Na cota gratuita, os termos do Google permitem usar esse conteúdo para melhorar produtos, inclusive com revisão humana; por isso, evite falar dados sensíveis. Durante uma conversa, quando a própria Voyager faz uma pergunta, ela espera a resposta por alguns segundos sem pedir o nome de novo. Clima e capas de álbum são buscados na internet, mas essas chamadas nunca levam áudio.</p>
-  <h3 style="margin-top:26px">O que tem nesta página</h3>
-  <div class="here">
-   <a href="#telas"><b>Telas</b><small>o que aparece na tela de 2,4", capturado do firmware</small></a>
-   <a href="#montagem"><b>Montagem</b><small>o que preparar e cada fio, etapa por etapa, em escala real</small></a>
-   <a href="https://github.com/SamuelBKuchert8/voyager-1"><b>Código e documentação</b><small>firmware das duas placas, arquitetura e problemas comuns, no GitHub</small></a>
-  </div>
- </div>
-</section>
-
 <style>
 .steps{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
-.steps button{flex:none;scroll-snap-align:start;min-height:44px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);border-radius:12px;padding:8px 14px;font:500 14px Inter,sans-serif;cursor:pointer;text-align:left}
-.steps button b{display:block;font:700 12px Inter,sans-serif;color:var(--mut)}
+.steps button{flex:none;scroll-snap-align:start;min-height:44px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);border-radius:12px;padding:8px 14px;font:500 14px inherit;cursor:pointer;text-align:left}
+.steps button b{display:block;font:700 12px inherit;color:var(--mut)}
 .steps button[aria-pressed=true]{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold)}
 .steps button:focus-visible{outline:2px solid var(--pink);outline-offset:2px}
 .bench{display:grid;grid-template-columns:1fr;gap:16px;margin-top:18px}
@@ -170,14 +192,19 @@ show(0);
 .wires small{display:block;color:var(--mut);font-size:13px}
 .howto{margin:0;padding-left:20px}.howto li{margin-bottom:6px}
 .note{margin-top:12px;font-size:14px;border-left:3px solid var(--pink);padding:4px 0 4px 10px;color:var(--mut)}
-.nav{display:flex;gap:8px;margin-top:14px}.nav button{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font:500 14px Inter;cursor:pointer}
+.nav{display:flex;gap:8px;margin-top:14px}.nav button{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font:500 14px inherit;cursor:pointer}
 @media(max-width:900px){.bench{grid-template-columns:1fr}}
 @media(max-width:760px){.map{overflow-x:auto}.map svg{min-width:900px}}
 </style>
 <style>
-.mt{background:var(--bg)}
+.mt{background:#f5f5f7}
+#montagem>.wrap>h2{font-size:clamp(40px,6vw,80px);font-weight:700;letter-spacing:-.03em;text-align:center;margin:0 0 14px}
+#montagem>.wrap>p.mut{text-align:center;margin:0 auto 10px!important;font-size:19px}
+.mapc,.side,.prep,.wc{border-radius:20px!important;border-color:#e3e3e8!important}
+.tabs{justify-content:center}
+.tabs button{border-radius:999px!important}
 .tabs{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scroll-snap-type:x mandatory}
-.tabs button{flex:none;scroll-snap-align:start;min-height:48px;display:flex;gap:8px;align-items:center;border:1px solid var(--line);background:var(--bg2);color:var(--ink);border-radius:10px;padding:6px 12px;font:600 13px Inter;cursor:pointer;text-align:left}
+.tabs button{flex:none;scroll-snap-align:start;min-height:48px;display:flex;gap:8px;align-items:center;border:1px solid var(--line);background:var(--bg2);color:var(--ink);border-radius:10px;padding:6px 12px;font:600 13px inherit;cursor:pointer;text-align:left}
 .tabs button b{font:500 13px var(--mono);color:var(--mut)}.tabs button small{display:block;font:400 10.5px var(--mono);color:var(--mut)}
 .tabs button[aria-pressed=true]{background:#16181d;color:#fff;border-color:#16181d}.tabs button[aria-pressed=true] b,.tabs button[aria-pressed=true] small{color:#c9cbe0}
 .mgrid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:16px;margin-top:16px;align-items:start}
@@ -198,20 +225,20 @@ show(0);
 .side h3{font-size:22px;margin-bottom:6px}
 .side p{margin:6px 0;font-size:14.5px}
 .slist{list-style:none;margin:8px 0 0;padding:0}
-.slist button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;min-height:40px;padding:6px 8px;border:0;border-radius:8px;background:transparent;color:var(--ink);font:500 14px Inter;cursor:pointer}
+.slist button{width:100%;display:flex;gap:10px;align-items:center;text-align:left;min-height:40px;padding:6px 8px;border:0;border-radius:8px;background:transparent;color:var(--ink);font:500 14px inherit;cursor:pointer}
 .slist button:hover{background:#f2f3f6}
 .slist b{width:18px;color:var(--mut);font:500 12px var(--mono)}.slist em{margin-left:auto;font:12px var(--mono);color:var(--mut)}
 .slist em.ok{color:#16a34a}
 .side ul.dots{margin:6px 0 0;padding-left:18px;font-size:14px}.side ul.dots li{margin-bottom:4px}
-.back{border:0;background:none;color:var(--gold);font:600 13px Inter;cursor:pointer;padding:0;min-height:32px}
-.badge{display:inline-block;font:600 12px Inter;border-radius:99px;padding:2px 10px;margin-right:6px}
+.back{border:0;background:none;color:var(--gold);font:600 13px inherit;cursor:pointer;padding:0;min-height:32px}
+.badge{display:inline-block;font:600 12px inherit;border-radius:99px;padding:2px 10px;margin-right:6px}
 .howto{margin:8px 0 0;padding-left:20px;font-size:14px}.howto li{margin-bottom:6px}
 .note{margin-top:10px;font-size:14px;border-left:3px solid var(--pink);padding:4px 0 4px 10px;color:var(--mut)}
-.nav{display:flex;gap:8px;margin-top:12px}.nav button{flex:1;min-height:42px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font:500 14px Inter;cursor:pointer}
+.nav{display:flex;gap:8px;margin-top:12px}.nav button{flex:1;min-height:42px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--ink);font:500 14px inherit;cursor:pointer}
 .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;margin-top:16px}
 .wc{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
 .wc header{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
-.wc header button{border:0;background:none;color:var(--ink);font:700 15px Inter;cursor:pointer;padding:0;text-align:left}
+.wc header button{border:0;background:none;color:var(--ink);font:700 15px inherit;cursor:pointer;padding:0;text-align:left}
 .wc header small{color:var(--mut);font-size:12px;white-space:nowrap}
 .wc>p{margin:6px 0 8px;font-size:13.5px;color:var(--mut)}
 .chk{list-style:none;margin:0;padding:0;display:grid;gap:4px}
@@ -227,8 +254,7 @@ show(0);
   <h2>Montagem</h2>
   <p class="mut" style="max-width:72ch;margin-top:0">Sem protoboard: cada fio vai direto de um pino ao outro, com jumper fêmea-fêmea. Escolha uma etapa nas abas, ou passe o mouse (ou toque) num componente do desenho: a etapa dele abre sozinha e só os fios dele ficam acesos. Clique num pino para ver os detalhes. As marcações ficam salvas neste navegador.</p>
   <div class="prep" id="preparar">
-   <p class="eyebrow">Antes dos fios</p>
-   <h3>Preparar o computador</h3>
+   <h3>Antes dos fios: prepare o computador</h3>
    <p class="mut" style="margin:4px 0 0">Instale as ferramentas e crie as chaves gratuitas. Nada disso pede cartão de crédito.</p>
    <ol>
     <li>Instale o <b>VS Code</b> e a extensão <b>PlatformIO IDE</b>.</li>
@@ -241,7 +267,7 @@ show(0);
   <div class="tabs" id="tabs" role="group" aria-label="Etapas"></div>
   <div class="mgrid">
    <div class="mapc">
-    <svg id="map" viewBox="0 0 1250 1190" font-family="JetBrains Mono, ui-monospace, Menlo, monospace" role="img" aria-label="Diagrama de ligações da Voyager"></svg>
+    <svg id="map" viewBox="0 0 1250 1190" font-family="Geist Mono, ui-monospace, Menlo, monospace" role="img" aria-label="Diagrama de ligações da Voyager"></svg>
     <div class="leg" id="leg"></div>
     <p class="mut" style="font-size:13px;margin:8px 8px 0">Tudo em escala real (6 px por mm), com as placas vistas de cima, deitadas, antena à esquerda e USB à direita. Os fios correm retos por baixo, em faixas paralelas. Energia e as ligações que teriam de cruzar a placa aparecem como etiquetas com o nome da outra ponta (por exemplo, “5V · bateria”); todas estão na lista abaixo. Siga sempre o nome impresso em cada módulo, não a posição no desenho.</p>
    </div>
