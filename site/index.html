@@ -319,6 +319,19 @@ code,.chk code,.log,.mapc svg text{font-family:"Inter",sans-serif!important}.log
 
 @media(min-width:1000px){.priv .big{max-width:none;white-space:nowrap;font-size:clamp(48px,6vw,112px)}}
 
+
+/* títulos deitados: largos e com poucas linhas no computador */
+@media(min-width:1000px){.pn .big{max-width:24ch!important}.mesa .big{margin-left:auto;margin-right:auto}.hero .h2s{max-width:24ch}}
+
+@media(min-width:1000px){
+ .telas .big{max-width:none!important}
+ .clima .cl{grid-template-columns:.85fr 1.15fr;grid-template-areas:"t t" "l d" "c d" "b d";row-gap:0;align-items:start}
+ .clima .ct{display:contents}
+ .clima .big{grid-area:t;margin-bottom:28px}
+ .clima .lead{grid-area:l;margin-top:0}.clima .tlc{grid-area:c}.clima .tlp{grid-area:b;justify-self:start}.clima .tdv{grid-area:d}
+ .dentro .row{grid-template-columns:1.5fr .7fr}
+ .cta .crow{grid-template-columns:1.25fr .85fr}
+}
 </style>
 <div class="ap">
 <nav class="topnav" aria-label="Seções"><div class="in"><b><i aria-hidden="true"></i>Voyager</b><span><a href="#privacidade">Privacidade</a><a href="#telas">Telas</a><a href="#clima">Clima</a><a href="#porque">Como funciona</a><a href="https://github.com/SamuelBKuchert8/voyager">GitHub</a><a class="cta" href="#montagem">Montar</a></span></div></nav>
