@@ -178,8 +178,8 @@ body{background:var(--bg) linear-gradient(180deg,#f4f1ff,#e9e4ff 40%,#efebff);co
 
 /* fontes iguais às da placa (include/ui_fonts.h): Space Grotesk Bold em títulos e números, Inter 400/600 em textos, espaçamento normal */
 :root{--mono:"Inter",ui-sans-serif,system-ui,sans-serif}
-h1,h2,h3,.big,.h2s,.btn,.chip,.gal .tt,.tbl b,.topnav b,.say2,#montagem .tabs button,#montagem .wc header button{font-family:"Space Grotesk",sans-serif!important;font-weight:700!important;letter-spacing:0!important}
-.gal .lb,.tbl small,.dots3 span,.log .bar3 b,.eyebrow,#montagem .tabs button b,#montagem .tabs button small,.slist b,.slist em,.leg,.wc header small{font-family:"Inter",sans-serif!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important}
+h1,h2,h3,.big,.h2s,.btn,.chip,.gal .tt,.tbl b,.topnav b,.say2,:is(#montagem,#guia) .tabs button,:is(#montagem,#guia) .wc header button{font-family:"Space Grotesk",sans-serif!important;font-weight:700!important;letter-spacing:0!important}
+.gal .lb,.tbl small,.dots3 span,.log .bar3 b,.eyebrow,:is(#montagem,#guia) .tabs button b,:is(#montagem,#guia) .tabs button small,.slist b,.slist em,.leg,.wc header small{font-family:"Inter",sans-serif!important;font-weight:600!important;letter-spacing:0!important;text-transform:none!important}
 .hero h1{line-height:.9}
 code,.chk code,.log,.mapc svg text{font-family:"Inter",sans-serif!important}.log .w,.log .q{font-weight:600}.big{line-height:1}
 
@@ -453,6 +453,18 @@ code,.chk code,.log,.mapc svg text{font-family:"Inter",sans-serif!important}.log
  .mbox{height:100svh!important;padding:92px 0 16px;box-sizing:border-box;scroll-margin-top:0!important;margin-top:0}
  .mbox .mgrid{min-height:0}
 }
+
+/* guia da montagem: seção própria de tela cheia */
+.guia .mbox{margin-top:0}
+@media(min-width:1000px) and (min-height:600px){
+ .pn.guia{height:100svh;min-height:0;overflow:hidden}
+ .guia>.gwrap{max-width:1680px!important;height:100%;padding:92px clamp(22px,4vw,48px) 18px!important;box-sizing:border-box}
+ .guia .mbox{height:100%!important;padding:0!important}
+}
+
+@media(min-width:1000px) and (min-height:600px){#montagem{height:100svh;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:center}#montagem>.wrap{padding-top:max(96px,11vh)!important;padding-bottom:4vh!important}#montagem .mhead{margin-bottom:3vh!important}#montagem .big{font-size:clamp(56px,min(7vw,11vh),120px)!important}.mico{width:clamp(130px,min(12vw,22vh),220px)!important}}
+
+@media(min-width:1000px) and (min-height:600px){#montagem{justify-content:center!important}#montagem>.wrap{padding-top:max(100px,11vh)!important}#montagem .big{font-size:clamp(48px,min(7vw,9.5vh),120px)!important}#montagem .mhead .lead{font-size:clamp(16px,2.3vh,22px)!important;margin-top:1.4vh!important}.prep2{padding:clamp(18px,3vh,34px)!important}.prep2 h3{font-size:clamp(20px,2.9vh,28px)!important}.pgrid{margin-top:2vh!important}.pgrid li{padding:clamp(14px,2.4vh,26px) 20px!important}.pgrid b{margin-bottom:1.2vh!important;width:30px!important;height:30px!important}.pgrid p{font-size:clamp(13.5px,1.9vh,16.5px)!important}.prep2 .note{margin-top:1.6vh!important}}
 </style>
 <div class="ap">
 <nav class="topnav" aria-label="Seções"><div class="in"><b><i aria-hidden="true"></i>Voyager</b><span><a href="#privacidade">Privacidade</a><a href="#telas">Telas</a><a href="#clima">Clima</a><a href="#porque">Como funciona</a><a href="https://github.com/SamuelBKuchert8/voyager">GitHub</a><a class="cta" href="#montagem">Montar</a></span></div></nav>
@@ -766,21 +778,21 @@ const lbs=[...document.querySelectorAll('#hxL span')];setInterval(()=>{imgs[k].c
 #montagem>.wrap>p.mut{text-align:left!important;margin:0 0 28px!important;font-size:18px}
 #montagem .prep{background:linear-gradient(180deg,#f8f6ff,#f1edff);border:0!important;border-radius:28px!important;padding:28px 30px;margin:0 0 28px;max-width:none}
 #montagem .prep h3{font-size:24px}
-#montagem .tabs{justify-content:flex-start}
-#montagem .tabs button{border-radius:999px!important;border:0;background:#f1edff;min-height:50px;padding:6px 18px}
-#montagem .tabs button[aria-pressed=true]{background:var(--ink)!important;color:#fff!important}
-#montagem .tabs button[aria-pressed=true] b,#montagem .tabs button[aria-pressed=true] small{color:#c4b5fd!important}
-#montagem .mapc{border:0!important;background:#faf9ff;border-radius:28px!important;box-shadow:inset 0 0 0 1px #ece6ff}
-#montagem .side{border:0!important;border-radius:28px!important;background:var(--deep);color:#f3efff}
-#montagem .side .eyebrow,#montagem .side .mut,#montagem .side small,#montagem .side em{color:#b9aee0}
-#montagem .side .back{color:#c4b5fd}
-#montagem .side .slist button{color:#f3efff}#montagem .side .slist button:hover{background:rgba(139,92,246,.18)}
-#montagem .side .nav button{color:#f3efff;border-color:rgba(196,181,253,.3)}
-#montagem .side .note{color:#b9aee0}
-#montagem .side code{color:#ddd6fe}
-#montagem .side a{color:#c4b5fd}
-#montagem .wc{border:0!important;border-radius:24px!important;background:#fff;box-shadow:0 20px 40px -30px rgba(76,29,149,.5),inset 0 0 0 1px #efeaff}
-#montagem .chk input{accent-color:#6d28d9}
+:is(#montagem,#guia) .tabs{justify-content:flex-start}
+:is(#montagem,#guia) .tabs button{border-radius:999px!important;border:0;background:#f1edff;min-height:50px;padding:6px 18px}
+:is(#montagem,#guia) .tabs button[aria-pressed=true]{background:var(--ink)!important;color:#fff!important}
+:is(#montagem,#guia) .tabs button[aria-pressed=true] b,:is(#montagem,#guia) .tabs button[aria-pressed=true] small{color:#c4b5fd!important}
+:is(#montagem,#guia) .mapc{border:0!important;background:#faf9ff;border-radius:28px!important;box-shadow:inset 0 0 0 1px #ece6ff}
+:is(#montagem,#guia) .side{border:0!important;border-radius:28px!important;background:var(--deep);color:#f3efff}
+:is(#montagem,#guia) .side .eyebrow,:is(#montagem,#guia) .side .mut,:is(#montagem,#guia) .side small,:is(#montagem,#guia) .side em{color:#b9aee0}
+:is(#montagem,#guia) .side .back{color:#c4b5fd}
+:is(#montagem,#guia) .side .slist button{color:#f3efff}:is(#montagem,#guia) .side .slist button:hover{background:rgba(139,92,246,.18)}
+:is(#montagem,#guia) .side .nav button{color:#f3efff;border-color:rgba(196,181,253,.3)}
+:is(#montagem,#guia) .side .note{color:#b9aee0}
+:is(#montagem,#guia) .side code{color:#ddd6fe}
+:is(#montagem,#guia) .side a{color:#c4b5fd}
+:is(#montagem,#guia) .wc{border:0!important;border-radius:24px!important;background:#fff;box-shadow:0 20px 40px -30px rgba(76,29,149,.5),inset 0 0 0 1px #efeaff}
+:is(#montagem,#guia) .chk input{accent-color:#6d28d9}
 </style>
 <div class="ap" style="padding-top:0">
 <section class="pn l mt" id="montagem">
@@ -803,6 +815,11 @@ const lbs=[...document.querySelectorAll('#hxL span')];setInterval(()=>{imgs[k].c
    </ol>
    <p class="note">O modelo da wake word “Voyager” já vem pronto em <code>include/voyager_model.h</code>.</p>
   </div>
+
+ </div>
+</section>
+<section class="pn l guia" id="guia" aria-label="Guia de montagem">
+ <div class="in2 gwrap">
   <div class="mbox">
   <div class="tabs" id="tabs" role="group" aria-label="Etapas"></div>
   <div class="mgrid">
@@ -815,8 +832,6 @@ const lbs=[...document.querySelectorAll('#hxL span')];setInterval(()=>{imgs[k].c
    <aside class="side" id="side" aria-live="polite"></aside>
   </div>
   </div>
-
-  <div class="cards" id="cards" hidden></div>
  </div>
 </section>
 
@@ -1073,7 +1088,7 @@ function side(){const el=document.getElementById('side');let h='';
  const bk=el.querySelector('#bk');if(bk)bk.onclick=()=>{if(selPin){selPin=null;draw();side()}else go(-1)};
  const pv=el.querySelector('#pv');if(pv)pv.onclick=()=>go(cur-1);const nx=el.querySelector('#nx');if(nx)nx.onclick=()=>go(cur+1);
 }
-function cards(){const el=document.getElementById('cards');
+function cards(){const el=document.getElementById('cards');if(!el)return;
  el.innerHTML=STEPS.map((s,si)=>{const l=wiresOf(si);if(!l.length)return'';const[a,b]=cnt(si);
   return `<article class="wc" style="${cur===si?'outline:2px solid #16181d':''}"><header><button data-s="${si}">${esc(s.n)}</button><small>etapa ${si} · ${a}/${b}</small></header><p>${esc(s.d.split('. ')[0])}.</p><ul class="chk">${l.map(([w,i])=>`<li><label><input type="checkbox" data-i="${i}" ${done[i]?'checked':''}><span class="bar" style="background:${C[w[1]]}"></span><span><code>${esc(lab(w[2]))} → ${esc(lab(w[3]))}</code>${w[4]?`<small>${esc(w[4])}</small>`:''}</span></label></li>`).join('')}</ul></article>`}).join('');
  el.querySelectorAll('input').forEach(c=>c.onchange=()=>{done[c.dataset.i]=c.checked;save();cards();side();tabs()});
