@@ -465,6 +465,10 @@ code,.chk code,.log,.mapc svg text{font-family:"Inter",sans-serif!important}.log
 @media(min-width:1000px) and (min-height:600px){#montagem{height:100svh;min-height:0;overflow:hidden;display:flex;flex-direction:column;justify-content:center}#montagem>.wrap{padding-top:max(96px,11vh)!important;padding-bottom:4vh!important}#montagem .mhead{margin-bottom:3vh!important}#montagem .big{font-size:clamp(56px,min(7vw,11vh),120px)!important}.mico{width:clamp(130px,min(12vw,22vh),220px)!important}}
 
 @media(min-width:1000px) and (min-height:600px){#montagem{justify-content:center!important}#montagem>.wrap{padding-top:max(100px,11vh)!important}#montagem .big{font-size:clamp(48px,min(7vw,9.5vh),120px)!important}#montagem .mhead .lead{font-size:clamp(16px,2.3vh,22px)!important;margin-top:1.4vh!important}.prep2{padding:clamp(18px,3vh,34px)!important}.prep2 h3{font-size:clamp(20px,2.9vh,28px)!important}.pgrid{margin-top:2vh!important}.pgrid li{padding:clamp(14px,2.4vh,26px) 20px!important}.pgrid b{margin-bottom:1.2vh!important;width:30px!important;height:30px!important}.pgrid p{font-size:clamp(13.5px,1.9vh,16.5px)!important}.prep2 .note{margin-top:1.6vh!important}}
+
+#tabs{display:none!important}
+
+@media(max-height:860px){#guia .slist button{padding-top:7px!important;padding-bottom:7px!important;min-height:0!important}#guia .side .dots li{margin:2px 0!important}#guia .side p,#guia .side li{font-size:14px!important}#guia .side h3{margin:2px 0 6px!important}}
 </style>
 <div class="ap">
 <nav class="topnav" aria-label="Seções"><div class="in"><b><i aria-hidden="true"></i>Voyager</b><span><a href="#privacidade">Privacidade</a><a href="#telas">Telas</a><a href="#clima">Clima</a><a href="#porque">Como funciona</a><a href="https://github.com/SamuelBKuchert8/voyager">GitHub</a><a class="cta" href="#montagem">Montar</a></span></div></nav>
@@ -821,7 +825,7 @@ const lbs=[...document.querySelectorAll('#hxL span')];setInterval(()=>{imgs[k].c
 <section class="pn l guia" id="guia" aria-label="Guia de montagem">
  <div class="in2 gwrap">
   <div class="mbox">
-  <div class="tabs" id="tabs" role="group" aria-label="Etapas"></div>
+  <div class="tabs" id="tabs" role="group" aria-label="Etapas" hidden></div>
   <div class="mgrid">
    <div class="mapc">
     <div class="zbar" role="group" aria-label="Zoom do desenho"><button type="button" id="zIn" aria-label="Aproximar">+</button><button type="button" id="zOut" aria-label="Afastar">−</button><button type="button" id="zFit" aria-label="Ajustar à tela">Ajustar</button><span>Ctrl + roda ou dois cliques para aproximar · arraste para mover</span></div>
@@ -1081,7 +1085,7 @@ function side(){const el=document.getElementById('side');let h='';
  }else if(cur<0){const tot=W.length,ok=W.filter((w,i)=>done[i]).length;
   h+=`<p class="eyebrow">Visão geral</p><h3>Tudo ligado</h3><p>${tot} ligações no total. Escolha uma etapa para montar uma peça por vez, ou clique num pino.</p><p class="eyebrow" style="margin-top:12px">Etapas · ${ok}/${tot}</p><ul class="slist">`;
   STEPS.forEach((s,i)=>{const[a,b]=cnt(i);if(!b)return;h+=`<li><button data-s="${i}"><b>${i}</b>${esc(s.n)}${b?`<em class="${a===b?'ok':''}">${a}/${b}</em>`:''}</button></li>`});
-  h+=`</ul><p class="eyebrow" style="margin-top:14px">Antes de mexer nos fios</p><ul class="dots"><li>Desligue a bateria e o cabo USB.</li><li>Siga o nome impresso em cada módulo, não a posição no desenho.</li><li>Confira cada fio com o multímetro no modo de continuidade.</li><li>O GND tem que ser comum às duas placas.</li></ul><p class="mut" style="font-size:12.5px;margin-top:12px">Desenho em escala real (6 px por mm), placas vistas de cima, antena à esquerda e USB à direita. Fios que cruzariam uma placa aparecem como etiquetas com o nome da outra ponta.</p>`;
+  h+=`</ul><p class="eyebrow" style="margin-top:14px">Antes de mexer nos fios</p><ul class="dots"><li>Desligue a bateria e o cabo USB.</li><li>Siga o nome impresso em cada módulo, não a posição no desenho.</li><li>Confira cada fio com o multímetro no modo de continuidade.</li><li>O GND tem que ser comum às duas placas.</li></ul>`;
  }else{const s=STEPS[cur],[a,b]=cnt(cur);
   h+=`<button class="back" id="bk">← Visão geral</button><p class="eyebrow">Etapa ${cur} de 6${b?` · ${a}/${b} ligações`:''}</p><h3>${s.t}</h3><p>${s.d}</p>`;
   if(s.how)h+=`<ol class="howto">${s.how.map(x=>`<li>${x}</li>`).join('')}</ol>`;
