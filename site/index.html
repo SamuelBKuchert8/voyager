@@ -594,7 +594,7 @@ code,.chk code,.log,.mapc svg text{font-family:"Inter",sans-serif!important}.log
  <div class="in2 cta2">
   <h2 class="big">Monte a sua com jumpers e uma tarde.</h2>
   <p class="lead">Seis etapas, um fio por vez. O guia marca o que já foi ligado e guarda no seu navegador.</p>
-  <ol class="jmp" aria-label="Etapas da montagem"><li style="--c:#e0a33f"><i aria-hidden="true"></i><b>Placas</b><span>4 fios</span></li><li style="--c:#d0678f"><i aria-hidden="true"></i><b>S3 ↔ WROOM</b><span>2 fios</span></li><li style="--c:#5b84d6"><i aria-hidden="true"></i><b>Tela 2,4"</b><span>9 fios</span></li><li style="--c:#3aa7a9"><i aria-hidden="true"></i><b>Touch</b><span>5 fios</span></li><li style="--c:#43b07c"><i aria-hidden="true"></i><b>Microfone</b><span>6 fios</span></li><li style="--c:#9177d6"><i aria-hidden="true"></i><b>Som</b><span>7 fios</span></li></ol>
+  <ol class="jmp" aria-label="Etapas da montagem"><li style="--c:#e0a33f"><i aria-hidden="true"></i><b>Placas</b><span data-st="1">4 fios</span></li><li style="--c:#d0678f"><i aria-hidden="true"></i><b>S3 ↔ WROOM</b><span data-st="2">3 fios</span></li><li style="--c:#5b84d6"><i aria-hidden="true"></i><b>Tela 2,4"</b><span data-st="3">9 fios</span></li><li style="--c:#3aa7a9"><i aria-hidden="true"></i><b>Touch</b><span data-st="4">5 fios</span></li><li style="--c:#43b07c"><i aria-hidden="true"></i><b>Microfone</b><span data-st="5">6 fios</span></li><li style="--c:#9177d6"><i aria-hidden="true"></i><b>Som</b><span data-st="6">7 fios</span></li></ol>
   <div class="btns"><a class="btn w" href="#montagem">Começar a montagem</a><a class="btn g" href="https://github.com/SamuelBKuchert8/voyager">Ver o código</a></div>
  </div>
 </section>
@@ -930,6 +930,7 @@ const W=[
 
 /* cores reais dos jumpers da montagem do Samuel, na ordem de W (null = cor não anotada) */
 const JCOL=[null, null, null, null, 'laranja', 'amarelo', 'vermelho', 'laranja', 'amarelo', 'verde', 'azul', 'roxo', 'cinza', 'amarelo', 'laranja', 'branco', 'cinza', 'roxo', 'azul', 'verde', 'vermelho', 'preto', 'branco', 'verde', 'marrom', 'roxo', 'vermelho', 'preto', 'azul', 'verde', 'roxo', null, null, 'preto'];
+document.querySelectorAll('[data-st]').forEach(e=>{const n=W.filter(w=>w[0]===+e.dataset.st).length;e.textContent=n+(n===1?' fio':' fios')});
 const JHEX={vermelho:'#e5484d',preto:'#1f1d2b',laranja:'#f28c28',amarelo:'#f5c542',verde:'#30a46c',azul:'#3e82f7',roxo:'#8e4ec6',cinza:'#8b8d98',branco:'#f4f4f6',marrom:'#8d5a3b'};
 const wcol=(w,i)=>JCOL[i]?JHEX[JCOL[i]]:C[w[1]];
 const jdot=i=>{const c=JCOL[i];return c?`<span class="jdot" style="background:${JHEX[c]}" title="fio ${c}"></span><span class="jname">${c}</span>`:''};
