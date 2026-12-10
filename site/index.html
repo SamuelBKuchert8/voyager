@@ -11,13 +11,13 @@
    PICTURE: mapa de ligações das placas, os fios da etapa acendem e o resto apaga.
    COLOUR and TYPE: espaço profundo, dourado do disco, rosa da nebulosa; Space Grotesk + Inter (as fontes da tela).
    LAYOUT: topo com nome e etapas, mapa grande com o cartão de fios ao lado, depois peças, fluxo e problemas. */
-:root{color-scheme:light;--bg:#f5f5f7;--bg2:#ffffff;--ink:#1d1d1f;--mut:#6e6e73;--line:#e3e3e8;--gold:#1d1d1f;--pink:#7b5fb3;--board:#ffffff;--mono:"Geist Mono",ui-monospace,Menlo,monospace}
+:root{color-scheme:light;--bg:#f5f5f7;--bg2:#ffffff;--ink:#1d1d1f;--mut:#6e6e73;--line:#e3e3e8;--gold:#1d1d1f;--pink:#7b5fb3;--board:#ffffff;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace}
 :root[data-theme]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
-@font-face{font-family:"Geist";src:url(fonts/geist.woff2) format("woff2");font-weight:100 900;font-display:swap}
-@font-face{font-family:"Geist Mono";src:url(fonts/geist-mono.woff2) format("woff2");font-weight:100 900;font-display:swap}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 "Geist",ui-sans-serif,system-ui,sans-serif;font-feature-settings:"ss01";-webkit-font-smoothing:antialiased;overflow-x:clip}
-h1,h2,h3{font-family:inherit;line-height:1.08;text-wrap:balance;margin:0}
+@font-face{font-family:"Space Grotesk";src:url(fonts/space-grotesk.woff2) format("woff2");font-weight:300 700;font-display:swap}
+@font-face{font-family:"Inter";src:url(fonts/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Inter",ui-sans-serif,system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",ui-sans-serif,sans-serif;line-height:1.08;text-wrap:balance;margin:0}
 h2{font-size:clamp(26px,3.4vw,36px);margin-bottom:12px}h3{font-size:19px}
 .band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
 .mut{color:var(--mut)}code{font-family:ui-monospace,Menlo,monospace;font-size:.92em;overflow-wrap:anywhere}
@@ -40,12 +40,12 @@ a{color:var(--gold)}
 .ap{--a-ink:#1d1d1f;--a-mut:#6e6e73;--a-gray:#f5f5f7;--a-blue:#0071e3;--a-dark:#000;--a-dark2:#161617}
 .topnav{position:sticky;top:0;z-index:20;background:rgba(251,251,253,.8);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid rgba(0,0,0,.08)}
 .topnav .in{max-width:1000px;margin:0 auto;padding:0 22px;height:48px;display:flex;align-items:center;justify-content:space-between;font-size:13px}
-.topnav b{font-weight:600;letter-spacing:-.01em;font-size:15px}.topnav a{color:#1d1d1f;text-decoration:none;margin-left:22px;opacity:.85}.topnav a:hover{opacity:1}
+.topnav b{font-family:"Space Grotesk",sans-serif;font-weight:700;letter-spacing:-.01em;font-size:16px}.topnav a{color:#1d1d1f;text-decoration:none;margin-left:22px;opacity:.85}.topnav a:hover{opacity:1}
 .topnav b{white-space:nowrap}
 @media(max-width:600px){.topnav .in span a:first-child,.topnav .in span a:last-child{display:none}.topnav a{margin-left:16px}}
 .hx{background:#000;color:#f5f5f7;text-align:center;padding:76px 22px 0;overflow:hidden}
-.hx .nm{font-size:clamp(20px,2.2vw,28px);font-weight:600;margin:0 0 6px;color:#f5f5f7}
-.hx h1{font-size:clamp(44px,7vw,96px);line-height:1.02;font-weight:650;letter-spacing:-.045em;margin:0 auto;max-width:12ch;color:#f5f5f7}
+.hx .nm{font-family:"Space Grotesk",sans-serif;font-size:clamp(20px,2.2vw,28px);font-weight:600;margin:0 0 6px;color:#f5f5f7}
+.hx h1{font-size:clamp(44px,7vw,96px);line-height:1;font-weight:700;letter-spacing:-.04em;margin:0 auto;max-width:12ch;color:#f5f5f7}
 .hx .sub{font-size:clamp(19px,2vw,24px);color:#a1a1a6;max-width:34ch;margin:18px auto 0;line-height:1.35}
 .lk{display:flex;gap:28px;justify-content:center;margin-top:26px;font-size:19px}
 .lk a{color:#2997ff;text-decoration:none}.lk a:hover{text-decoration:underline}
@@ -63,10 +63,10 @@ a{color:var(--gold)}
 .blk h2.duo span{color:#86868b}
 .blk .ey{font-size:clamp(19px,1.8vw,21px);font-weight:600;color:#6e6e73;margin:0 0 8px}
 .blk.k .ey{color:#86868b}
-.blk h2{font-size:clamp(40px,6vw,80px);line-height:1.04;font-weight:650;letter-spacing:-.04em;margin:0 auto;max-width:14ch}
+.blk h2{font-size:clamp(40px,6vw,80px);line-height:1.02;font-weight:700;letter-spacing:-.035em;margin:0 auto;max-width:14ch}
 .blk .bd{font-size:clamp(19px,1.8vw,21px);line-height:1.45;color:#6e6e73;max-width:36ch;margin:22px auto 0}
 .blk.k .bd{color:#a1a1a6}
-.log{max-width:760px;margin:56px auto 0;text-align:left;background:#1d1d1f;color:#d2d2d7;border-radius:22px;padding:26px 28px;font:14px/1.85 "Geist Mono",ui-monospace,Menlo,Consolas,monospace;overflow-x:auto;white-space:pre}
+.log{max-width:760px;margin:56px auto 0;text-align:left;background:#1d1d1f;color:#d2d2d7;border-radius:22px;padding:26px 28px;font:14px/1.85 ui-monospace,"SF Mono",Menlo,Consolas,monospace;overflow-x:auto;white-space:pre}
 .log .t{color:#6e6e73}.log .w{color:#30d158}.log .q{color:#fff}.log .x{color:#86868b;font-style:italic}
 .logc{font-size:14px;color:#86868b;margin:14px 0 0}
 .gal{display:grid;grid-auto-flow:column;grid-auto-columns:min(440px,82vw);gap:22px;overflow-x:auto;scroll-snap-type:x mandatory;padding:56px max(22px,calc((100vw - 1000px)/2)) 10px;margin:0 -22px;scrollbar-width:none}
@@ -74,7 +74,7 @@ a{color:var(--gold)}
 .gal figure{margin:0;scroll-snap-align:center;text-align:left;background:#fff;border-radius:28px;padding:30px 30px 34px;display:flex;flex-direction:column;box-shadow:0 2px 12px rgba(0,0,0,.04)}
 .gal figure:hover{box-shadow:0 8px 28px rgba(0,0,0,.08)}
 .gal .lb{font-size:12px;font-weight:600;color:#6e6e73;letter-spacing:.02em;margin:0 0 8px}
-.gal .tt{font-size:clamp(22px,2vw,26px);line-height:1.15;font-weight:620;letter-spacing:-.02em;color:#1d1d1f;margin:0 0 26px;min-height:2.3em}
+.gal .tt{font-family:"Space Grotesk",sans-serif;font-size:clamp(22px,2vw,26px);line-height:1.15;font-weight:620;letter-spacing:-.02em;color:#1d1d1f;margin:0 0 26px;min-height:2.3em}
 .gal .fr{background:#0b0b0c;border-radius:22px;padding:11px;box-shadow:0 0 0 1px #2c2c2e inset,0 24px 50px -20px rgba(0,0,0,.35)}
 .gal .fr img{display:block;width:100%;height:auto;aspect-ratio:4/3;border-radius:6px}
 .gal .fr{margin-top:auto}
@@ -82,7 +82,7 @@ a{color:var(--gold)}
 .gnav button{width:44px;height:44px;border-radius:50%;border:0;background:#e8e8ed;color:#1d1d1f;font-size:20px;cursor:pointer}
 .gnav button:hover{background:#dcdce1}
 .nums{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;max-width:1000px;margin:64px auto 0}
-.nums b{display:block;font-size:clamp(34px,4.2vw,54px);font-weight:700;letter-spacing:-.03em;line-height:1;background:linear-gradient(180deg,#fff,#8e8e93);-webkit-background-clip:text;background-clip:text;color:transparent}
+.nums b{display:block;font-family:"Space Grotesk",sans-serif;font-size:clamp(34px,4.2vw,54px);font-weight:700;letter-spacing:-.03em;line-height:1;background:linear-gradient(180deg,#fff,#8e8e93);-webkit-background-clip:text;background-clip:text;color:transparent}
 .nums span{display:block;margin-top:12px;color:#a1a1a6;font-size:17px;line-height:1.4}
 .pts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:56px 64px;max-width:900px;margin:64px auto 0;text-align:left}
 .pts h3{font-size:24px;letter-spacing:-.015em;margin:0 0 8px}.pts p{margin:0;color:#6e6e73;font-size:17px;line-height:1.5}
@@ -267,7 +267,7 @@ document.getElementById('gN').onclick=()=>g.scrollBy({left:w(),behavior:'smooth'
   <div class="tabs" id="tabs" role="group" aria-label="Etapas"></div>
   <div class="mgrid">
    <div class="mapc">
-    <svg id="map" viewBox="0 0 1250 1190" font-family="Geist Mono, ui-monospace, Menlo, monospace" role="img" aria-label="Diagrama de ligações da Voyager"></svg>
+    <svg id="map" viewBox="0 0 1250 1190" font-family="ui-monospace, Menlo, Consolas, monospace" role="img" aria-label="Diagrama de ligações da Voyager"></svg>
     <div class="leg" id="leg"></div>
     <p class="mut" style="font-size:13px;margin:8px 8px 0">Tudo em escala real (6 px por mm), com as placas vistas de cima, deitadas, antena à esquerda e USB à direita. Os fios correm retos por baixo, em faixas paralelas. Energia e as ligações que teriam de cruzar a placa aparecem como etiquetas com o nome da outra ponta (por exemplo, “5V · bateria”); todas estão na lista abaixo. Siga sempre o nome impresso em cada módulo, não a posição no desenho.</p>
    </div>
