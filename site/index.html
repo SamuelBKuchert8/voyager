@@ -277,6 +277,12 @@ code,.chk code,.log,.mapc svg text{font-family:"Inter",sans-serif!important}.log
 .log .ln{animation:lnIn .4s ease}
 @keyframes lnIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 @media(max-width:700px){.log .bar3{flex-wrap:wrap}.ltabs{margin:8px 0 0;width:100%}}
+
+.logs3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;max-width:1240px;margin:64px auto 0;text-align:left}
+.logs3 .log{margin:0;max-width:none;white-space:pre-wrap;font-size:13px;line-height:1.7}
+.logs3 .log .bar3 b{color:#fff;font:700 14px "Space Grotesk",sans-serif}
+.logs3 .log .ln{padding:0 20px}
+@media(max-width:1000px){.logs3{grid-template-columns:1fr;max-width:640px}}
 </style>
 <div class="ap">
 <nav class="topnav" aria-label="Seções"><div class="in"><b><i aria-hidden="true"></i>Voyager</b><span><a href="#privacidade">Privacidade</a><a href="#telas">Telas</a><a href="#clima">Clima</a><a href="#porque">Como funciona</a><a href="https://github.com/SamuelBKuchert8/voyager">GitHub</a><a class="cta" href="#montagem">Montar</a></span></div></nav>
@@ -314,25 +320,25 @@ code,.chk code,.log,.mapc svg text{font-family:"Inter",sans-serif!important}.log
  <div class="in2">
   <h2 class="big">0 bytes antes do nome.</h2>
   <p class="lead">Uma rede neural de 61 kB escuta “Voyager” dentro do ESP32-S3. O som é analisado e descartado. A internet só entra na conversa depois da palavra.</p>
-  <div class="log" aria-label="Exemplos de conversa no monitor serial da Voyager"><div class="bar3"><i></i><i></i><i></i><b>monitor serial · ESP32-S3</b><span class="ltabs" role="tablist"><button type="button" role="tab" data-i="0" aria-selected="true">Tarefa</button><button type="button" role="tab" data-i="1" aria-selected="false">Agenda</button><button type="button" role="tab" data-i="2" aria-selected="false">Clima e música</button></span></div><div class="ln" data-i="0"><span class="x">… conversa na sala, TV ligada: nenhuma linha, nenhuma conexão</span>
+  <div class="logs3" aria-label="Exemplos de conversa no monitor serial da Voyager"><div class="log"><div class="bar3"><i></i><i></i><i></i><b>Tarefa</b></div><div class="ln"><span class="x">… conversa na sala, TV ligada: nenhuma linha, nenhuma conexão</span>
 <span class="t">19:02:11</span> <span class="w">[WAKE] "Voyager" detectada localmente (prob=0.81)</span>
 <span class="t">19:02:15</span> [S3] Comando: <span class="q">"Cria uma tarefa pra comprar pilhas amanhã."</span>
 <span class="t">19:02:16</span> Voyager: Criar tarefa "Comprar pilhas" para amanhã, confirma?
 <span class="t">19:02:19</span> [S3] Comando: <span class="q">"Sim."</span>
 <span class="t">19:02:22</span> [AGENDA] acao=tarefa_criar em 2980 ms (HTTP 200): Tarefa criada
-<span class="t">19:02:23</span> Voyager: Pronto, está na sua lista para amanhã.</div><div class="ln" data-i="1" hidden><span class="x">… silêncio: nenhuma linha, nenhuma conexão</span>
+<span class="t">19:02:23</span> Voyager: Pronto, está na sua lista para amanhã.</div></div><div class="log"><div class="bar3"><i></i><i></i><i></i><b>Agenda</b></div><div class="ln"><span class="x">… silêncio: nenhuma linha, nenhuma conexão</span>
 <span class="t">07:41:05</span> <span class="w">[WAKE] "Voyager" detectada localmente (prob=0.74)</span>
 <span class="t">07:41:08</span> [S3] Comando: <span class="q">"O que eu tenho hoje?"</span>
 <span class="t">07:41:10</span> [AGENDA] acao=agenda em 1840 ms (HTTP 200): 2 compromissos
 <span class="t">07:41:11</span> Voyager: Às 14h, reunião de equipe. Às 19h30, aula de inglês.
 <span class="t">07:41:16</span> [S3] Comando: <span class="q">"Marca dentista sexta às dez."</span>
-<span class="t">07:41:17</span> Voyager: Criar "Dentista" na sexta, 10h, confirma?</div><div class="ln" data-i="2" hidden><span class="x">… música tocando pelo Bluetooth: a placa só escuta o nome</span>
+<span class="t">07:41:17</span> Voyager: Criar "Dentista" na sexta, 10h, confirma?</div></div><div class="log"><div class="bar3"><i></i><i></i><i></i><b>Clima e música</b></div><div class="ln"><span class="x">… música tocando pelo Bluetooth: a placa só escuta o nome</span>
 <span class="t">21:15:40</span> <span class="w">[WAKE] "Voyager" detectada localmente (prob=0.66)</span>
 <span class="t">21:15:43</span> [S3] Comando: <span class="q">"Vai chover amanhã de manhã?"</span>
 <span class="t">21:15:44</span> Voyager: Sim, chuva fraca até umas 10h, 14 graus. Leve guarda-chuva.
 <span class="t">21:15:49</span> [S3] Comando: <span class="q">"Pula essa música."</span>
 <span class="t">21:15:49</span> [TOQUE] -&gt; WROOM next
-<span class="t">21:15:50</span> Voyager: Pulei.</div></div>
+<span class="t">21:15:50</span> Voyager: Pulei.</div></div></div>
   <p class="logc">Exemplos de uso no formato do monitor serial da placa. Toda conversa começa com <code>[WAKE]</code>.</p>
  </div>
 </section>
@@ -497,10 +503,6 @@ g.addEventListener('touchstart',stop,{passive:true});
 addEventListener('resize',()=>to(cur,true));
 to(0,true);mark();play();}
 
-{/* abas do log: troca sozinha a cada 9 s até a pessoa clicar */
-const bs=[...document.querySelectorAll('.ltabs button')],ps=[...document.querySelectorAll('.log .ln[data-i]')];let c=0,t;
-const sh=n=>{c=n;bs.forEach((b,k)=>b.setAttribute('aria-selected',k===n));ps.forEach((p,k)=>p.hidden=k!==n)};
-bs.forEach((b,k)=>b.onclick=()=>{clearInterval(t);sh(k)});t=setInterval(()=>sh((c+1)%bs.length),9000);}
 const imgs=[...document.querySelectorAll('#hxS img')];let k=0;
 const lbs=[...document.querySelectorAll('#hxL span')];setInterval(()=>{imgs[k].classList.remove('on');lbs[k]&&lbs[k].classList.remove('on');k=(k+1)%imgs.length;imgs[k].classList.add('on');lbs[k]&&lbs[k].classList.add('on')},3200);
 }
