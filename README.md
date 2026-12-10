@@ -12,7 +12,7 @@ A **Voyager** é uma assistente de voz de mesa, de código aberto, criada como T
 - **Google Agenda, Tarefas e Gmail:** funcionam por voz através de uma ponte Google Apps Script na sua própria conta. Ações que mudam algo sempre pedem “confirma?” antes.
 - **Clima de agora medido de verdade:** vem da estação de aeroporto mais próxima (METAR). A previsão de 16 dias vem da Open-Meteo.
 
-### 🔧 [Abrir o guia interativo de montagem →](https://samuelbkuchert8.github.io/voyager-1/site/)
+### 🔧 [Abrir o guia interativo de montagem →](https://samuelbkuchert8.github.io/voyager/site/)
 
 ---
 
@@ -107,12 +107,12 @@ Detalhes em [`docs/software.md`](docs/software.md).
 | `firmware/s3/` | Projeto PlatformIO do ESP32-S3 (assistente, tela, wake word) |
 | `firmware/wroom/` | Projeto PlatformIO do ESP32-WROOM (áudio e Bluetooth) |
 | `ponte_agenda/` | Script do Google Apps Script (Agenda, Tarefas, Gmail) |
-| `site/` | [Guia de montagem interativo](https://samuelbkuchert8.github.io/voyager-1/site/) (GitHub Pages) |
+| `site/` | [Guia de montagem interativo](https://samuelbkuchert8.github.io/voyager/site/) (GitHub Pages) |
 | `docs/` | Documentação: hardware, montagem, software, configuração, problemas |
 
 ## Começo rápido
 
-1. Monte o hardware pelo [guia interativo de montagem](https://samuelbkuchert8.github.io/voyager-1/site/).
+1. Monte o hardware pelo [guia interativo de montagem](https://samuelbkuchert8.github.io/voyager/site/).
 2. Instale o **VS Code** e a extensão **PlatformIO**.
 3. Em `firmware/s3/include/`, copie `secrets.example.h` para `secrets.h` e preencha o Wi-Fi e as chaves (o passo a passo está em [`docs/configuracao.md`](docs/configuracao.md)).
 4. Grave primeiro o `firmware/wroom` e depois o `firmware/s3`.

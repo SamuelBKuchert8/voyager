@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>VOYAGER-1</title>
-<meta name="claude:search" content="Guia interativo de montagem da VOYAGER-1, uma assistente de voz de mesa de código aberto feita com ESP32-S3, ESP32-WROOM, microfone INMP441, amplificador MAX98357A e tela touch de 2,4 polegadas. A pessoa escolhe a etapa, vê no mapa quais fios ligar e marca cada ligação feita. Visual escuro de espaço com detalhes dourados, como um manual de montagem.">
+<title>Voyager</title>
+<meta name="claude:search" content="Guia interativo de montagem da Voyager, uma assistente de voz de mesa de código aberto feita com ESP32-S3, ESP32-WROOM, microfone INMP441, amplificador MAX98357A e tela touch de 2,4 polegadas. A pessoa escolhe a etapa, vê no mapa quais fios ligar e marca cada ligação feita. Visual escuro de espaço com detalhes dourados, como um manual de montagem.">
 <style>
 /* VOICE: manual de montagem de um projeto de TCC, claro e confiante, para quem vai soldar.
    IDEA: a página é a bancada; o Disco de Ouro das sondas Voyager dá o dourado.
@@ -241,7 +241,7 @@ code,.chk code,.log,.mapc svg text{font-family:"Inter",sans-serif!important}.log
 .gal figure{transition:transform .25s}.gal:not(.drag) figure:hover{transform:translateY(-4px)}
 </style>
 <div class="ap">
-<nav class="topnav" aria-label="Seções"><div class="in"><b><i aria-hidden="true"></i>Voyager</b><span><a href="#privacidade">Privacidade</a><a href="#telas">Telas</a><a href="#clima">Clima</a><a href="#porque">Como funciona</a><a href="https://github.com/SamuelBKuchert8/voyager-1">GitHub</a><a class="cta" href="#montagem">Montar</a></span></div></nav>
+<nav class="topnav" aria-label="Seções"><div class="in"><b><i aria-hidden="true"></i>Voyager</b><span><a href="#privacidade">Privacidade</a><a href="#telas">Telas</a><a href="#clima">Clima</a><a href="#porque">Como funciona</a><a href="https://github.com/SamuelBKuchert8/voyager">GitHub</a><a class="cta" href="#montagem">Montar</a></span></div></nav>
 
 <header class="pn hero">
  <canvas id="cv" aria-hidden="true"></canvas>
@@ -355,7 +355,7 @@ code,.chk code,.log,.mapc svg text{font-family:"Inter",sans-serif!important}.log
    <div>
     <h2 class="big">Monte a sua com jumpers e uma tarde.</h2>
     <p class="lead">Seis etapas, um fio por vez. O guia marca o que já foi ligado e guarda no seu navegador.</p>
-    <div class="btns"><a class="btn w" href="#montagem">Começar a montagem</a><a class="btn g" href="https://github.com/SamuelBKuchert8/voyager-1">Ver o código</a></div>
+    <div class="btns"><a class="btn w" href="#montagem">Começar a montagem</a><a class="btn g" href="https://github.com/SamuelBKuchert8/voyager">Ver o código</a></div>
    </div>
    <div class="ccard">
     <img class="cgear" src="img/gear.png" alt="" aria-hidden="true">
@@ -550,7 +550,7 @@ document.getElementById('gN').onclick=()=>g.scrollBy({left:w(),behavior:'smooth'
    <p class="mut">Tudo gratuito, nada pede cartão de crédito.</p>
    <ol class="pgrid">
     <li><b>1</b><h4>VS Code + PlatformIO</h4><p>Instale o VS Code e a extensão PlatformIO IDE.</p></li>
-    <li><b>2</b><h4>Baixe o código</h4><p>O <a href="https://github.com/SamuelBKuchert8/voyager-1">repositório</a> tem dois projetos: <code>firmware/s3</code> e <code>firmware/wroom</code>.</p></li>
+    <li><b>2</b><h4>Baixe o código</h4><p>O <a href="https://github.com/SamuelBKuchert8/voyager">repositório</a> tem dois projetos: <code>firmware/s3</code> e <code>firmware/wroom</code>.</p></li>
     <li><b>3</b><h4>Crie as chaves</h4><p>Gemini em aistudio.google.com e Groq em console.groq.com.</p></li>
     <li><b>4</b><h4>Preencha o secrets.h</h4><p>Copie <code>secrets.example.h</code> para <code>secrets.h</code> com o Wi-Fi e as chaves. Ele nunca vai para o GitHub.</p></li>
    </ol>
@@ -572,10 +572,10 @@ document.getElementById('gN').onclick=()=>g.scrollBy({left:w(),behavior:'smooth'
 <footer class="pn foot">
  <div class="in2">
   <div class="row">
-   <div><h2 class="big">Código aberto. R$ 0 por mês.</h2><p class="lead">Firmware, documentação, arquitetura e privacidade estão no repositório.</p><div class="btns"><a class="btn k" href="https://github.com/SamuelBKuchert8/voyager-1">Abrir no GitHub</a></div></div>
+   <div><h2 class="big">Código aberto. R$ 0 por mês.</h2><p class="lead">Firmware, documentação, arquitetura e privacidade estão no repositório.</p><div class="btns"><a class="btn k" href="https://github.com/SamuelBKuchert8/voyager">Abrir no GitHub</a></div></div>
    <img class="st2" src="img/code.png" alt="" aria-hidden="true">
   </div>
-  <p class="cred">VOYAGER-1, projeto de TCC de Engenharia da Computação (FSG, Caxias do Sul), por Samuel Bado Kuchert. Ícones 3D: Cedro, da comunidade Figma, baseados no Bootstrap Icons.</p>
+  <p class="cred">Voyager, projeto de TCC de Engenharia da Computação (FSG, Caxias do Sul), por Samuel Bado Kuchert. Ícones 3D: Cedro, da comunidade Figma, baseados no Bootstrap Icons.</p>
  </div>
 </footer>
 </div>
@@ -669,7 +669,7 @@ const STEPS=[
  {n:'Google (opcional)',t:'Ponte Google Agenda, Tarefas e Gmail',d:'Um Google Apps Script na sua própria conta faz a ponte: gratuito, sempre ligado e sem servidor.',how:['Em <b>script.google.com</b>, crie um projeto e cole <code>ponte_agenda/voyager_ponte.gs</code>.','Em Propriedades do script, crie <code>TOKEN</code> com uma senha longa.','Ative os serviços Google Calendar API e Tasks API.','Implante como App da Web e ponha a URL com <code>?token=…</code> em <code>include/agenda_secret.h</code>.'],note:'Criar, editar, apagar e enviar e-mail sempre pedem “confirma?” antes.'}
 ];
 const CMDS=[
- ['Baixar o projeto','Clone o repositório.','git clone https://github.com/SamuelBKuchert8/voyager-1.git\ncd voyager-1'],
+ ['Baixar o projeto','Clone o repositório.','git clone https://github.com/SamuelBKuchert8/voyager.git\ncd voyager'],
  ['Criar o arquivo de chaves','Depois abra o secrets.h e preencha Wi-Fi, Gemini e Groq.','copy firmware\\s3\\include\\secrets.example.h firmware\\s3\\include\\secrets.h'],
  ['Gravar o WROOM','Conecte só o WROOM no USB.','cd firmware/wroom\npio run -t upload'],
  ['Gravar o S3','Conecte o S3 pela porta USB/UART e feche o monitor antes.','cd firmware/s3\npio run -t upload'],
