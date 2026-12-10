@@ -881,6 +881,7 @@ const W=[
 /* cores reais dos jumpers da montagem do Samuel, na ordem de W (null = cor não anotada) */
 const JCOL=[null, null, null, null, 'laranja', 'amarelo', 'vermelho', 'laranja', 'amarelo', 'verde', 'azul', 'roxo', 'cinza', 'amarelo', 'laranja', 'branco', 'cinza', 'roxo', 'azul', 'verde', 'vermelho', 'preto', 'branco', 'verde', 'marrom', 'roxo', 'vermelho', 'preto', 'azul', 'verde', 'roxo', null, null];
 const JHEX={vermelho:'#e5484d',preto:'#1f1d2b',laranja:'#f28c28',amarelo:'#f5c542',verde:'#30a46c',azul:'#3e82f7',roxo:'#8e4ec6',cinza:'#8b8d98',branco:'#f4f4f6',marrom:'#8d5a3b'};
+const wcol=(w,i)=>JCOL[i]?JHEX[JCOL[i]]:C[w[1]];
 const jdot=i=>{const c=JCOL[i];return c?`<span class="jdot" style="background:${JHEX[c]}" title="fio ${c}"></span><span class="jname">${c}</span>`:''};
 const USE={1:['bat','s3','wr'],2:['s3','wr'],3:['tft','s3'],4:['tft','s3'],5:['mic','s3'],6:['amp','spk','wr','bat']};
 const STEPS=[
@@ -1009,7 +1010,7 @@ function draw(){const use=USE[cur];
   if(w[5]==='tin'){const p=pt(w[2]);tags+=`<g data-k="${ks}" data-wi="${i}">`+tagAt(w[3],'Tela SDO(MISO)',C[w[1]],on)+`</g>`;return}
   if(w[5]==='t'){const nm=e=>e[0]==='p'&&e[1]==='bat'?`${BATP[e[2]]} · bateria`:lab(e).replace('ESP32-S3','S3');
    tags+=`<g data-k="${ks}" data-wi="${i}">`+tagAt(w[2],nm(w[3]),C[w[1]],on)+tagAt(w[3],nm(w[2]),C[w[1]],on)+`</g>`;return}
-  const d=wpath(w,i),s=`<path data-k="${ks}" data-wi="${i}" d="${d}" fill="none" stroke="${C[w[1]]}" stroke-width="${on&&cur>=0?3:2.2}" stroke-linecap="round" stroke-linejoin="round"><title>${esc(lab(w[2])+' → '+lab(w[3]))}</title></path>`;
+  const d=wpath(w,i),sw=on&&cur>=0?3:2.2,lt=['branco','amarelo','cinza'].includes(JCOL[i]),s=(lt?`<path d="${d}" fill="none" stroke="#5b5670" stroke-width="${sw+1.6}" stroke-linecap="round" stroke-linejoin="round"/>`:'')+`<path data-k="${ks}" data-wi="${i}" d="${d}" fill="none" stroke="${wcol(w,i)}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"><title>${esc(lab(w[2])+' → '+lab(w[3]))}${JCOL[i]?' · fio '+JCOL[i]:''}</title></path>`;
   if(on)lit+=s;else dim+=s});
  h+=`<g class="dimg" opacity=".12">${dim}</g>${lit}${tags}`;
  svg.innerHTML=h;
@@ -1033,7 +1034,7 @@ function side(){const el=document.getElementById('side');let h='';
  }else{const s=STEPS[cur],[a,b]=cnt(cur);
   h+=`<button class="back" id="bk">← Visão geral</button><p class="eyebrow">Etapa ${cur} de 6${b?` · ${a}/${b} ligações`:''}</p><h3>${s.t}</h3><p>${s.d}</p>`;
   if(s.how)h+=`<ol class="howto">${s.how.map(x=>`<li>${x}</li>`).join('')}</ol>`;
-  if(b){h+=`<p class="eyebrow" style="margin-top:14px">Fios desta etapa</p><ul class="chk schk">${wiresOf(cur).map(([w,i])=>`<li><label><input type="checkbox" data-i="${i}" ${done[i]?'checked':''}><span class="bar" style="background:${C[w[1]]}"></span><span><code>${esc(lab(w[2]))} → ${esc(lab(w[3]))}</code>${JCOL[i]?`<em class="jtag">${jdot(i)}</em>`:''}${w[4]?`<small>${esc(w[4])}</small>`:''}</span></label></li>`).join('')}</ul>`}
+  if(b){h+=`<p class="eyebrow" style="margin-top:14px">Fios desta etapa</p><ul class="chk schk">${wiresOf(cur).map(([w,i])=>`<li><label><input type="checkbox" data-i="${i}" ${done[i]?'checked':''}><span class="bar" style="background:${wcol(w,i)}"></span><span><code>${esc(lab(w[2]))} → ${esc(lab(w[3]))}</code>${JCOL[i]?`<em class="jtag">${jdot(i)}</em>`:''}${w[4]?`<small>${esc(w[4])}</small>`:''}</span></label></li>`).join('')}</ul>`}
   if(s.note)h+=`<p class="note">${s.note}</p>`;
   h+=`<div class="nav"><button id="pv" ${cur===1?'disabled':''}>← Anterior</button><button id="nx" ${cur===6?'disabled':''}>Próxima →</button></div>`}
  el.innerHTML=h;
@@ -1071,7 +1072,7 @@ function pick(e){const p=e.target.closest('.pin');
 svg.addEventListener('pointerover',pick);
 svg.addEventListener('click',e=>{if(!e.target.closest('.pin'))pick(e)});
 svg.addEventListener('pointerleave',()=>hov(''));
-document.getElementById('leg').innerHTML=LEG.map(([k,n])=>`<span><i style="background:${C[k]}"></i>${n}</span>`).join('')+`<span><i style="background:#d6b04c;height:10px;width:10px;border-radius:2px"></i>pino livre</span><span><i style="background:#5b6170;height:10px;width:10px;border-radius:2px"></i>evitar</span><span><i style="background:#3a2a2e;height:10px;width:10px;border-radius:2px;outline:2px solid #ff5a5f"></i>proibido</span>`;
+document.getElementById('leg').innerHTML=`<span><b>Fios na cor real dos jumpers do protótipo</b></span>`+`<span><i style="background:#d6b04c;height:10px;width:10px;border-radius:2px"></i>pino livre</span><span><i style="background:#5b6170;height:10px;width:10px;border-radius:2px"></i>evitar</span><span><i style="background:#3a2a2e;height:10px;width:10px;border-radius:2px;outline:2px solid #ff5a5f"></i>proibido</span>`;
 document.addEventListener('keydown',e=>{if(e.target.closest('input,button,[role=button]'))return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
 /* ================= peças e problemas ================= */
 const PARTS=[
