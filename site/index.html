@@ -38,7 +38,7 @@ a{color:var(--gold)}
 <header class="band top">
  <div class="wrap">
   <h1>Montagem da VOYAGER-1</h1>
-  <p>Assistente de voz de mesa, de código aberto, feita como TCC de Engenharia da Computação. Ela ouve “Voyager” sem internet, conversa pelo Gemini Live, toca música por Bluetooth e mostra clima, agenda e capa do álbum numa tela touch. Abaixo está cada fio, etapa por etapa.</p>
+  <p>Guia de ligações da assistente de voz de mesa VOYAGER-1. Cada fio, etapa por etapa, com as placas em escala real.</p>
   <div class="tags"><span>ESP32-S3 N16R8</span><span>ESP32-WROOM-32</span><span>INMP441</span><span>MAX98357A</span><span>Tela 2,4" ST7789 + touch</span><span>plano gratuito</span></div>
  </div>
 </header>
@@ -133,95 +133,8 @@ a{color:var(--gold)}
  </div>
 </section>
 
-<style>
-.cmds{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
-.cmd{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
-.cmd header{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.cmd h3{font-size:16px}.cmd p{margin:6px 0;font-size:14px;color:var(--mut)}
-.cmd pre{background:#f6f7f9;color:#1f2430;border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0 0;font:13px/1.5 ui-monospace,Menlo,monospace}
-.cmd button{min-height:36px;border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:8px;padding:0 12px;font:500 13px Inter;cursor:pointer}
-</style>
-<section class="band" id="gravar">
- <div class="wrap">
-  <h2>Gravar o firmware</h2>
-  <p class="mut" style="margin-top:0;max-width:72ch">No VS Code com PlatformIO é só abrir a pasta de cada placa e clicar em Upload. Pelo terminal, os comandos são estes.</p>
-  <div class="cmds" id="cmds"></div>
- </div>
-</section>
-<style>
-.parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
-.part{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
-.part h3{font-size:16px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
-.tag{font:600 11px Inter;border-radius:99px;padding:2px 8px;white-space:nowrap;background:color-mix(in srgb,var(--gold) 18%,transparent);color:var(--gold)}
-.tag.op{background:color-mix(in srgb,var(--pink) 16%,transparent);color:var(--pink)}
-.part p{margin:6px 0 0;font-size:14px;color:var(--mut)}
-</style>
-<section class="band" id="pecas" style="background:var(--bg2)">
- <div class="wrap">
-  <h2>Peças</h2>
-  <p class="mut" style="margin-top:0">Tudo foi comprado em lojas comuns de eletrônica e marketplaces. As marcadas como opcionais deixam a Voyager mais completa, mas ela funciona sem.</p>
-  <div class="parts" id="parts"></div>
- </div>
-</section>
-
-<style>
-.flow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;align-items:stretch;margin-top:8px}
-.node{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:14px;position:relative}
-.node b{font-family:Inter;display:block;font-size:16px;margin-bottom:4px}
-.node p{margin:0;font-size:14px;color:var(--mut)}
-.node:not(:last-child)::after{content:"→";position:absolute;right:-12px;top:40%;color:var(--gold);font-weight:700}
-@media(max-width:860px){.flow{grid-template-columns:1fr}.node:not(:last-child)::after{content:"↓";right:auto;left:50%;top:auto;bottom:-20px}}
-</style>
-<section class="band" id="fluxo">
- <div class="wrap">
-  <h2>Como a Voyager conversa</h2>
-  <p class="mut" style="max-width:70ch;margin-top:0">Nenhum som sai da placa antes de ela ouvir “Voyager”. Depois do bipe, a sua voz vai direto ao Gemini Live enquanto você ainda fala, e a resposta volta em voz, tocando aos poucos.</p>
-  <div class="flow">
-   <div class="node"><b>1. Escuta local</b><p>INMP441 → ESP32-S3. O modelo microWakeWord roda na própria placa e reconhece “Voyager”.</p></div>
-   <div class="node"><b>2. Bipe e gravação</b><p>O S3 detecta o fim da fala (0,65 s de silêncio) e já vai mandando o áudio.</p></div>
-   <div class="node"><b>3. Gemini Live</b><p>Entende a voz e responde em voz (Kore). Hora, data, clima e agenda vão no contexto.</p></div>
-   <div class="node"><b>4. Ferramentas</b><p>Pesquisa Google, música do celular, Google Agenda, Tarefas e Gmail pela ponte Apps Script.</p></div>
-   <div class="node"><b>5. Fala</b><p>O áudio passa por UART (921600) ao WROOM, que toca no MAX98357A. A música pausa e volta sozinha.</p></div>
-  </div>
- </div>
-</section>
-
-<style>
-.faq{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px}
-details{background:var(--bg2);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
-summary{cursor:pointer;font-weight:600;min-height:28px}
-details p{margin:8px 0 0;color:var(--mut);font-size:15px}
-footer{border-top:1px solid var(--line)}
-</style>
-<section class="band" id="problemas" style="background:var(--bg2)">
- <div class="wrap">
-  <h2>Problemas que já aconteceram (e a solução)</h2>
-  <div class="faq" id="faq"></div>
- </div>
-</section>
-
-<section class="band" id="dados" style="background:var(--bg)">
- <div class="wrap">
-  <h2>Dados técnicos</h2>
-  <p class="mut" style="margin-top:0;max-width:72ch">Os números que guiam a montagem e o firmware. Qualquer mudança neles precisa ser refeita no código e nesta página.</p>
-  <table style="width:100%;border-collapse:collapse;font-size:14.5px;background:var(--bg2);border:1px solid var(--line);border-radius:12px;overflow:hidden">
-   <tr style="background:#f6f7f9"><th style="text-align:left;padding:10px 14px">Item</th><th style="text-align:left;padding:10px 14px">Valor</th></tr>
-   <tr><td style="padding:8px 14px;border-top:1px solid var(--line)">Flash e PSRAM do S3</td><td style="padding:8px 14px;border-top:1px solid var(--line)">16 MB de flash · 8 MB de PSRAM octal (GPIO 35 a 37 não usados)</td></tr>
-   <tr><td style="padding:8px 14px;border-top:1px solid var(--line)">UART S3 ↔ WROOM</td><td style="padding:8px 14px;border-top:1px solid var(--line)">921600 baud · TX do S3 no RX2 (GPIO 16) · RX do S3 no TX2 (GPIO 17)</td></tr>
-   <tr><td style="padding:8px 14px;border-top:1px solid var(--line)">Áudio de saída (I2S)</td><td style="padding:8px 14px;border-top:1px solid var(--line)">BCLK 26 · LRC 25 · DIN 22 (WROOM → MAX98357A)</td></tr>
-   <tr><td style="padding:8px 14px;border-top:1px solid var(--line)">Áudio de entrada (I2S)</td><td style="padding:8px 14px;border-top:1px solid var(--line)">SCK 11 · WS 10 · SD 12 (INMP441, canal esquerdo)</td></tr>
-   <tr><td style="padding:8px 14px;border-top:1px solid var(--line)">SPI da tela</td><td style="padding:8px 14px;border-top:1px solid var(--line)">40 MHz · CS 15 · RESET 4 · DC 16 · MOSI 13 · SCK 14 · MISO 21</td></tr>
-   <tr><td style="padding:8px 14px;border-top:1px solid var(--line)">Touch XPT2046</td><td style="padding:8px 14px;border-top:1px solid var(--line)">SPI próprio · CLK 7 · CS 5 · DIN 8 · DO 9 · IRQ 6 (pull-up ligado no firmware)</td></tr>
-   <tr><td style="padding:8px 14px;border-top:1px solid var(--line)">Wake word</td><td style="padding:8px 14px;border-top:1px solid var(--line)">microWakeWord, limiar de corte 0,45 e confirmação em 0,80</td></tr>
-   <tr><td style="padding:8px 14px;border-top:1px solid var(--line)">Fim de fala</td><td style="padding:8px 14px;border-top:1px solid var(--line)">0,65 s de silêncio</td></tr>
-   <tr><td style="padding:8px 14px;border-top:1px solid var(--line)">Alimentação</td><td style="padding:8px 14px;border-top:1px solid var(--line)">Battery Shield V8 (2× 18650, 5 V / 3 A) · GND comum entre todas as placas</td></tr>
-   <tr><td style="padding:8px 14px;border-top:1px solid var(--line)">Bluetooth</td><td style="padding:8px 14px;border-top:1px solid var(--line)">A2DP e AVRCP no WROOM, nome “Voyager”</td></tr>
-  </table>
- </div>
-</section>
-
 <footer class="band">
- <div class="wrap mut" style="font-size:14px">VOYAGER-1 · projeto de TCC de Engenharia da Computação (FSG, Caxias do Sul) · autor: Samuel Bado Kuchert · código aberto. Código, firmware e documentação completa no repositório do GitHub (pasta <code>docs/</code>).</div>
+ <div class="wrap mut" style="font-size:14px">VOYAGER-1 · projeto de TCC de Engenharia da Computação (FSG, Caxias do Sul) · autor: Samuel Bado Kuchert · código aberto. Firmware, documentação, arquitetura e privacidade no <a href="https://github.com/SamuelBKuchert8/voyager-1">repositório do GitHub</a>.</div>
 </footer>
 
 <script>
@@ -442,14 +355,14 @@ function side(){const el=document.getElementById('side');let h='';
   else h+=`<span class="badge" style="background:var(--line)">livre</span><p>Pino livre para expansões futuras.</p>`;
  }else if(cur<0){const tot=W.length,ok=W.filter((w,i)=>done[i]).length;
   h+=`<p class="eyebrow">Visão geral</p><h3>Tudo ligado</h3><p>${tot} ligações no total. Escolha uma etapa para montar uma peça por vez, ou clique num pino.</p><p class="eyebrow" style="margin-top:12px">Etapas · ${ok}/${tot}</p><ul class="slist">`;
-  STEPS.forEach((s,i)=>{const[a,b]=cnt(i);h+=`<li><button data-s="${i}"><b>${i}</b>${esc(s.n)}${b?`<em class="${a===b?'ok':''}">${a}/${b}</em>`:''}</button></li>`});
+  STEPS.forEach((s,i)=>{const[a,b]=cnt(i);if(!b)return;h+=`<li><button data-s="${i}"><b>${i}</b>${esc(s.n)}${b?`<em class="${a===b?'ok':''}">${a}/${b}</em>`:''}</button></li>`});
   h+=`</ul><p class="eyebrow" style="margin-top:14px">Antes de mexer nos fios</p><ul class="dots"><li>Desligue a bateria e o cabo USB.</li><li>Siga o nome impresso em cada módulo, não a posição no desenho.</li><li>Confira cada fio com o multímetro no modo de continuidade.</li><li>O GND tem que ser comum às duas placas.</li></ul>`;
  }else{const s=STEPS[cur],[a,b]=cnt(cur);
-  h+=`<button class="back" id="bk">← Visão geral</button><p class="eyebrow">Etapa ${cur} de ${STEPS.length-1}${b?` · ${a}/${b} ligações`:''}</p><h3>${s.t}</h3><p>${s.d}</p>`;
+  h+=`<button class="back" id="bk">← Visão geral</button><p class="eyebrow">Etapa ${cur} de 6${b?` · ${a}/${b} ligações`:''}</p><h3>${s.t}</h3><p>${s.d}</p>`;
   if(s.how)h+=`<ol class="howto">${s.how.map(x=>`<li>${x}</li>`).join('')}</ol>`;
   if(b)h+=`<p class="mut" style="font-size:13px">A lista desta etapa está no cartão abaixo do desenho.</p>`;
   if(s.note)h+=`<p class="note">${s.note}</p>`;
-  h+=`<div class="nav"><button id="pv" ${cur===0?'disabled':''}>← Anterior</button><button id="nx" ${cur===STEPS.length-1?'disabled':''}>Próxima →</button></div>`}
+  h+=`<div class="nav"><button id="pv" ${cur===1?'disabled':''}>← Anterior</button><button id="nx" ${cur===6?'disabled':''}>Próxima →</button></div>`}
  el.innerHTML=h;
  el.querySelectorAll('[data-s]').forEach(x=>x.onclick=()=>go(+x.dataset.s));
  const bk=el.querySelector('#bk');if(bk)bk.onclick=()=>{if(selPin){selPin=null;draw();side()}else go(-1)};
@@ -462,9 +375,9 @@ function cards(){const el=document.getElementById('cards');
  el.querySelectorAll('[data-s]').forEach(x=>x.onclick=()=>{go(+x.dataset.s);document.getElementById('montagem').scrollIntoView({behavior:'smooth'})});
 }
 function tabs(){const el=document.getElementById('tabs');
- el.innerHTML=STEPS.map((s,i)=>{const[a,b]=cnt(i);return `<button data-t="${i}" aria-pressed="${cur===i}"><b>${i}</b><span>${esc(s.n.split(' ')[0]==='Só'?'Placas':s.n.replace(' (opcional)','').replace(' INMP441','').replace(' o firmware','').replace('Ligação S3 ↔ WROOM','Ligação'))}<small>${b?a+'/'+b:'sem fios'}</small></span></button>`}).join('')+`<button data-t="-1" aria-pressed="${cur<0}"><b>0–8</b><span>Tudo<small>${W.filter((w,i)=>done[i]).length}/${W.length}</small></span></button>`;
+ el.innerHTML=STEPS.map((s,i)=>{const[a,b]=cnt(i);if(!b)return'';return `<button data-t="${i}" aria-pressed="${cur===i}"><b>${i}</b><span>${esc(s.n.split(' ')[0]==='Só'?'Placas':s.n.replace(' (opcional)','').replace(' INMP441','').replace(' o firmware','').replace('Ligação S3 ↔ WROOM','Ligação'))}<small>${b?a+'/'+b:'sem fios'}</small></span></button>`}).join('')+`<button data-t="-1" aria-pressed="${cur<0}"><b>1–6</b><span>Tudo<small>${W.filter((w,i)=>done[i]).length}/${W.length}</small></span></button>`;
  el.querySelectorAll('button').forEach(b=>b.onclick=()=>go(+b.dataset.t))}
-function go(i){cur=Math.max(-1,Math.min(STEPS.length-1,i));selPin=null;draw();side();cards();tabs()}
+function go(i){if(i===0)i=cur<0?1:-1;cur=Math.max(-1,Math.min(6,i));selPin=null;draw();side();cards();tabs()}
 /* passar o mouse: isola os fios do componente, do pino ou do fio */
 function CK(e){return e[0]==='b'?e[1]:e[1]==='term'?'amp':e[1]}
 let hovK='';
@@ -480,8 +393,6 @@ svg.addEventListener('pointerover',e=>{const p=e.target.closest('.pin');
  const c=e.target.closest('[data-c]');hov(c?c.dataset.c:'')});
 svg.addEventListener('pointerleave',()=>hov(''));
 document.getElementById('leg').innerHTML=LEG.map(([k,n])=>`<span><i style="background:${C[k]}"></i>${n}</span>`).join('')+`<span><i style="background:#d6b04c;height:10px;width:10px;border-radius:2px"></i>pino livre</span><span><i style="background:#5b6170;height:10px;width:10px;border-radius:2px"></i>evitar</span><span><i style="background:#3a2a2e;height:10px;width:10px;border-radius:2px;outline:2px solid #ff5a5f"></i>proibido</span>`;
-document.getElementById('cmds').innerHTML=CMDS.map((c,i)=>`<div class="cmd"><header><h3>${i+1}. ${esc(c[0])}</h3><button data-c="${i}">Copiar</button></header><p>${esc(c[1])}</p><pre>${esc(c[2])}</pre></div>`).join('');
-document.querySelectorAll('#cmds button').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(CMDS[+b.dataset.c][2]);b.textContent='Copiado'}catch(e){b.textContent='Selecione e copie'}setTimeout(()=>b.textContent='Copiar',1800)});
 document.addEventListener('keydown',e=>{if(e.target.closest('input,button,[role=button]'))return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
 /* ================= peças e problemas ================= */
 const PARTS=[
@@ -506,8 +417,6 @@ const FAQ=[
  ['Clima diferente do real','O “agora” vem da estação do aeroporto mais próxima (METAR); sem ela, da previsão Open-Meteo. O log mostra a fonte usada.']
 ];
 
-document.getElementById('parts').innerHTML=PARTS.map(p=>`<div class="part"><h3>${p[0]}<span class="tag ${p[1]==='opcional'?'op':''}">${p[1]}</span></h3><p>${p[2]}</p></div>`).join('');
-document.getElementById('faq').innerHTML=FAQ.map(f=>`<details><summary>${f[0]}</summary><p>${f[1]}</p></details>`).join('');
 go(-1);
 }
 
