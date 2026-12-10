@@ -197,7 +197,7 @@ code,.chk code,.log,.mapc svg text{font-family:"Inter",sans-serif!important}.log
 .clima .cl{display:grid;grid-template-columns:.9fr 1.1fr;gap:48px;align-items:center}
 .clima .big{max-width:13ch;background:linear-gradient(180deg,#fff 40%,#c4b5fd);-webkit-background-clip:text;background-clip:text;color:transparent}
 .tdv{margin:0;width:100%}
-.tdv .sc img{transition:opacity 1.1s ease}
+.tdv .sc img{transition:opacity .18s linear}
 .tlc{display:flex;flex-wrap:wrap;gap:8px;margin-top:30px}
 .tlc button{border:0;border-radius:999px;padding:8px 14px;background:rgba(139,92,246,.14);color:#cfc4ef;cursor:pointer;display:flex;gap:8px;align-items:baseline;font:600 13px "Inter",sans-serif;box-shadow:inset 0 0 0 1px rgba(196,181,253,.18)}
 .tlc button b{font:700 14px "Space Grotesk",sans-serif;color:#fff}
@@ -573,7 +573,7 @@ if(!red){const ring=()=>{call=performance.now();say.classList.add('on');setTimeo
 const im=[...document.querySelectorAll('#tlS img')],bt=[...document.querySelectorAll('#tlc button')],pb=document.getElementById('tlp');
 let i=0,run=true,tm;
 const go=n=>{im[i].classList.remove('on');bt[i].setAttribute('aria-pressed','false');i=(n+im.length)%im.length;im[i].classList.add('on');bt[i].setAttribute('aria-pressed','true')};
-const tick=()=>{clearInterval(tm);if(run)tm=setInterval(()=>go(i+1),2200);pb.textContent=run?'Pausar':'Reproduzir';pb.setAttribute('aria-pressed',run)};
+const tick=()=>{clearInterval(tm);if(run)tm=setInterval(()=>go(i+1),2600);pb.textContent=run?'Pausar':'Reproduzir';pb.setAttribute('aria-pressed',run)};
 bt.forEach((b,n)=>b.onclick=()=>{go(n);run=false;tick()});pb.onclick=()=>{run=!run;tick()};tick();}
 
 
