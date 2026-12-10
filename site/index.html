@@ -23,7 +23,6 @@ h2{font-size:clamp(26px,3.4vw,36px);margin-bottom:12px}h3{font-size:19px}
 .mut{color:var(--mut)}code{font-family:"Inter",sans-serif;font-weight:600;font-size:.92em;overflow-wrap:anywhere}
 pre,.scroll{overflow-x:auto}html{scroll-padding-top:72px}
 a{color:var(--gold)}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -175,7 +174,7 @@ body{background:var(--bg) linear-gradient(180deg,#f4f1ff,#e9e4ff 40%,#efebff);co
 .foot .cred{margin:56px 0 0;padding-top:22px;border-top:1px solid rgba(20,11,46,.1);font-size:14px;color:var(--mut)}
 .foot .cred a{color:var(--ink)}
 @media(max-width:760px){.foot .row{grid-template-columns:1fr}.foot .st2{width:120px}}
-@media(prefers-reduced-motion:reduce){.dv .sc img{transition:none}}
+
 
 /* fontes iguais às da placa (include/ui_fonts.h): Space Grotesk Bold em títulos e números, Inter 400/600 em textos, espaçamento normal */
 :root{--mono:"Inter",ui-sans-serif,system-ui,sans-serif}
@@ -369,7 +368,7 @@ code,.chk code,.log,.mapc svg text{font-family:"Inter",sans-serif!important}.log
 /* a Voyager do topo, a mesma da tela da placa, redesenhada em alta definição:
    orbe branco-lilás com anel translúcido, órbita pontilhada, sonda rosa com rastro, estrelas piscando */
 const cv=document.getElementById('cv'),cx=cv.getContext('2d'),say=document.getElementById('say');
-const red=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const red=false; /* movimento lento e suave: roda mesmo com 'reduzir movimento' ligado */
 let W,H,D=1,stars=[];
 function size(){const r=cv.getBoundingClientRect();D=Math.min(2.5,devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*D;cv.height=H*D;cx.setTransform(D,0,0,D,0,0);
  let s=11;const rn=()=>(s=(s*16807)%2147483647)/2147483647;
@@ -396,7 +395,7 @@ function draw(now){const T=(now-T0)/40;cx.clearRect(0,0,W,H);
  /* 90 pontinhos da órbita, alfa .55 */
  const ca=mixW(C1,.5);for(let i=0;i<90;i++){const[x,y]=pt(i*2*Math.PI/90);disc(x,y,Math.max(1.5,k*.13),ca,.55)}
  /* a sonda rosa: 0,035 rad por unidade, rastro de 14 passos de 0,04 rad, desenhado liso */
- const aP=T*.035,[px,py,front]=pt(aP);
+ const aP=T*.035+2.0,[px,py,front]=pt(aP);
  const kp=Math.min(k,4.2);
  const pink=()=>{const N=56;for(let i=N;i>=1;i--){const kk=i*14/N,[qx,qy]=pt(aP-kk*.04*(k/kp>1?Math.min(2.2,k/kp):1));disc(qx,qy,3.6*kp*(1-kk/17),C2,.5*(1-kk/15)*(14/N)*1.6)}
   disc(px,py,6.5*kp,C2,.25);disc(px,py,4*kp,C2,1);disc(px-kp,py-kp,1.5*kp,mixW(C2,.7),1)};
@@ -415,12 +414,12 @@ if(!red){const ring=()=>{call=performance.now();say.classList.add('on');setTimeo
 
 {/* time-lapse do clima: troca a cada 2,2 s; os botões escolhem a hora; pausar respeita quem prefere menos movimento */
 const im=[...document.querySelectorAll('#tlS img')],bt=[...document.querySelectorAll('#tlc button')],pb=document.getElementById('tlp');
-let i=0,run=!matchMedia('(prefers-reduced-motion: reduce)').matches,tm;
+let i=0,run=true,tm;
 const go=n=>{im[i].classList.remove('on');bt[i].setAttribute('aria-pressed','false');i=(n+im.length)%im.length;im[i].classList.add('on');bt[i].setAttribute('aria-pressed','true')};
 const tick=()=>{clearInterval(tm);if(run)tm=setInterval(()=>go(i+1),2200);pb.textContent=run?'Pausar':'Reproduzir';pb.setAttribute('aria-pressed',run)};
 bt.forEach((b,n)=>b.onclick=()=>{go(n);run=false;tick()});pb.onclick=()=>{run=!run;tick()};tick();}
 const imgs=[...document.querySelectorAll('#hxS img')];let k=0;
-const lbs=[...document.querySelectorAll('#hxL span')];if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(()=>{imgs[k].classList.remove('on');lbs[k]&&lbs[k].classList.remove('on');k=(k+1)%imgs.length;imgs[k].classList.add('on');lbs[k]&&lbs[k].classList.add('on')},3200);
+const lbs=[...document.querySelectorAll('#hxL span')];setInterval(()=>{imgs[k].classList.remove('on');lbs[k]&&lbs[k].classList.remove('on');k=(k+1)%imgs.length;imgs[k].classList.add('on');lbs[k]&&lbs[k].classList.add('on')},3200);
 const g=document.getElementById('gal'),w=()=>g.querySelector('figure').offsetWidth+18;
 document.getElementById('gP').onclick=()=>g.scrollBy({left:-w(),behavior:'smooth'});
 document.getElementById('gN').onclick=()=>g.scrollBy({left:w(),behavior:'smooth'});
