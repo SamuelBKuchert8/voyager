@@ -235,6 +235,10 @@ code,.chk code,.log,.mapc svg text{font-family:"Inter",sans-serif!important}.log
 .prep2 .note{margin:20px 0 0}
 @media(max-width:900px){#montagem .mhead{grid-template-columns:1fr}.pgrid{grid-template-columns:1fr 1fr}}
 @media(max-width:520px){.pgrid{grid-template-columns:1fr}}
+
+.gal{cursor:grab;user-select:none;-webkit-user-select:none}
+.gal.drag{cursor:grabbing;scroll-snap-type:none;scroll-behavior:auto}
+.gal figure{transition:transform .25s}.gal:not(.drag) figure:hover{transform:translateY(-4px)}
 </style>
 <div class="ap">
 <nav class="topnav" aria-label="Seções"><div class="in"><b><i aria-hidden="true"></i>Voyager</b><span><a href="#privacidade">Privacidade</a><a href="#telas">Telas</a><a href="#clima">Clima</a><a href="#porque">Como funciona</a><a href="https://github.com/SamuelBKuchert8/voyager-1">GitHub</a><a class="cta" href="#montagem">Montar</a></span></div></nav>
@@ -297,7 +301,7 @@ code,.chk code,.log,.mapc svg text{font-family:"Inter",sans-serif!important}.log
    <figure><p class="lb">Agenda</p><p class="tt">Seu Google Agenda, por categoria.</p><div class="fr"><img src="telas/agenda.webp" alt="Tela agenda da Voyager" loading="lazy"></div></figure>
    <figure><p class="lb">Música</p><p class="tt">O celular toca pela Voyager.</p><div class="fr"><img src="telas/music.webp" alt="Tela música da Voyager" loading="lazy"></div></figure>
   </div>
-  <p class="logc">Música, capa, clima e agenda com dados de exemplo.</p>
+  <p class="logc">Clique e arraste para o lado. Música, capa, clima e agenda com dados de exemplo.</p>
  </div>
 </section>
 
@@ -387,7 +391,7 @@ function draw(now){const T=(now-T0)/40;cx.clearRect(0,0,W,H);
   if(s.c)spark(x,y,5+s.r*2,a);else{cx.globalAlpha=a*.8;cx.fillStyle='#a8a0c4';cx.beginPath();cx.arc(x,y,s.r,0,7);cx.fill()}}
  cx.globalAlpha=1;
  /* órbita: elipse inclinada -12°, mesma proporção do display (84 x 24) */
- const rx=R*1.6,ry=rx*24/84,tl=-12*Math.PI/180,ct=Math.cos(tl),st=Math.sin(tl);
+ const rx=R*1.85,ry=rx*24/84,tl=-12*Math.PI/180,ct=Math.cos(tl),st=Math.sin(tl);
  const pt=a=>{const x0=Math.cos(a)*rx,y0=Math.sin(a)*ry;return[ox+x0*ct-y0*st,oy+x0*st+y0*ct,Math.sin(a)>0]};
  /* brilho (glow 52 px, alfa .42, queda quadrática) */
  let g=cx.createRadialGradient(ox,oy,0,ox,oy,52*k);[[0,.42],[.25,.42*.5625],[.5,.42*.25],[.75,.42*.0625],[1,0]].forEach(([o,a])=>g.addColorStop(o,rgba(C1,a)));
@@ -416,6 +420,15 @@ let i=0,run=true,tm;
 const go=n=>{im[i].classList.remove('on');bt[i].setAttribute('aria-pressed','false');i=(n+im.length)%im.length;im[i].classList.add('on');bt[i].setAttribute('aria-pressed','true')};
 const tick=()=>{clearInterval(tm);if(run)tm=setInterval(()=>go(i+1),2200);pb.textContent=run?'Pausar':'Reproduzir';pb.setAttribute('aria-pressed',run)};
 bt.forEach((b,n)=>b.onclick=()=>{go(n);run=false;tick()});pb.onclick=()=>{run=!run;tick()};tick();}
+
+{/* galeria de telas: clicar e arrastar com o mouse, com embalo ao soltar */
+const g=document.getElementById('gal');let down=false,x0=0,s0=0,vx=0,lx=0,lt=0,moved=false,raf;
+g.addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'||e.button!==0)return;down=true;moved=false;x0=lx=e.clientX;s0=g.scrollLeft;lt=performance.now();vx=0;cancelAnimationFrame(raf);g.classList.add('drag');g.setPointerCapture(e.pointerId)});
+g.addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-x0;if(Math.abs(dx)>4)moved=true;g.scrollLeft=s0-dx;const t=performance.now();vx=(e.clientX-lx)/Math.max(1,t-lt);lx=e.clientX;lt=t});
+const up=()=>{if(!down)return;down=false;let v=-vx*16;const glide=()=>{g.scrollLeft+=v;v*=.93;if(Math.abs(v)>.5)raf=requestAnimationFrame(glide);else g.classList.remove('drag')};glide()};
+g.addEventListener('pointerup',up);g.addEventListener('pointercancel',up);
+g.addEventListener('click',e=>{if(moved){e.preventDefault();e.stopPropagation()}},true);
+g.querySelectorAll('img').forEach(i=>i.draggable=false);}
 const imgs=[...document.querySelectorAll('#hxS img')];let k=0;
 const lbs=[...document.querySelectorAll('#hxL span')];setInterval(()=>{imgs[k].classList.remove('on');lbs[k]&&lbs[k].classList.remove('on');k=(k+1)%imgs.length;imgs[k].classList.add('on');lbs[k]&&lbs[k].classList.add('on')},3200);
 const g=document.getElementById('gal'),w=()=>g.querySelector('figure').offsetWidth+18;
