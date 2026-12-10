@@ -1017,7 +1017,7 @@ function board(b){const B=BRD[b],s3=b==='s3',x0=B.x0,y0=B.y0,w=B.w,h=B.h,cy=y0+h
  return o+'</g>'}
 function note(x,y,a,b,col){return T(x,y,a,`font-size="10.5" font-weight="700" fill="${col}"`)+T(x,y+13,b,`font-size="9.5" fill="var(--mut)"`)}
 function vlab(x,y,l,an='start'){return T(x,y,l,`text-anchor="${an}" font-size="9" font-weight="500" fill="#1f2430" transform="rotate(-90 ${x} ${y})"`)}
-const ttl=(x,y,a,b)=>T(x,y,a,`font-size="13" font-weight="700" fill="#1f2430"`)+T(x,y+15,b,`font-size="9.5" fill="var(--mut)"`);
+const ttl=(x,y,a,b)=>T(x,y,a,`font-size="15" font-weight="700" fill="#1f2430" font-family="Space Grotesk, Inter, sans-serif"`)+T(x,y+15,b,`font-size="10.5" fill="#5d5a70"`);
 function comps(){let h='';
  // bateria: Battery Shield V8, 100 × 50 mm, duas 18650 (65 × 18 mm)
  const bx=30,by=40,bw=100*MM,bh=50*MM;
@@ -1027,15 +1027,15 @@ function comps(){let h='';
  h+=T(bx+22,by+bh-14,'Battery Shield V8 · 100 × 50 mm',`font-size="11" font-weight="700" fill="#e7f0fb"`);
  for(let i=0;i<6;i++){const x=480-7*P+i*P;h+=hdr(x,by+bh-8,'#8a94a6')+vlab(x+3,by+bh-18,i%2?'GND':'3V','start').replace('fill="#1f2430"','fill="#d8e7fb"')}
  BATP.forEach((l,i)=>{const p=cpin('bat',i);h+=hdr(p[0],p[1],l==='5V'?C.pw:C.gnd)+vlab(p[0]+3,p[1]-10,l).replace('fill="#1f2430"','fill="#ffffff"')});
- h+=T(560,by-8,'5 V: 3 pares',`text-anchor="middle" font-size="9.5" fill="var(--mut)"`)+'</g>';
+ h+='</g>';
  // amplificador MAX98357A: 17,8 × 18 mm, pinos em cima, borne embaixo
  const ax=916,ay=110;h+=`<g data-c="amp"><rect x="${ax}" y="${ay}" width="${17.8*MM}" height="${18*MM}" rx="4" fill="#7b4fbf" stroke="#4e2e83" stroke-width="1.5"/><rect x="${ax+38}" y="${ay+40}" width="22" height="22" rx="2" fill="#141414"/>`;
  h+=`<rect x="${ax+22}" y="${ay+18*MM-14}" width="64" height="18" rx="3" fill="#1d7f4c" stroke="#0f5232"/><circle cx="950" cy="${ay+18*MM-5}" r="5" fill="#ddd"/><circle cx="986" cy="${ay+18*MM-5}" r="5" fill="#ddd"/>`;
  AMPP.forEach((l,i)=>{const p=cpin('amp',l),loose=l==='GAIN'||l==='SD';h+=hdr(p[0],p[1],loose?'#b8bdc8':'#e8c46a')+vlab(p[0]+3,p[1]+10,l,'end').replace('fill="#1f2430"','fill="#fff"')});
- h+=ttl(ax,ay+18*MM+22,'MAX98357A','amplificador I2S · 17,8 × 18 mm')+`</g>`;
+ h+=ttl(ax,344,'MAX98357A','amplificador I2S')+`</g>`;
  // alto-falante 40 mm
  h+=`<g data-c="spk"><rect x="664" y="72" width="216" height="216" rx="6" fill="#3a3d46" stroke="#1c1e24" stroke-width="2"/>`+[[676,84],[868,84],[676,276],[868,276]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4" fill="#eef0f3"/>`).join('')+`<circle cx="772" cy="180" r="${15*MM}" fill="#2a2a2e"/><circle cx="772" cy="180" r="${9*MM}" fill="#3a3a41"/><circle cx="772" cy="180" r="${7*MM}" fill="#202024"/><circle cx="772" cy="180" r="${3*MM}" fill="#55555c"/>`;
- h+=`<rect x="744" y="282" width="16" height="12" rx="2" fill="#c9c9c9"/><rect x="784" y="282" width="16" height="12" rx="2" fill="#c9c9c9"/>`+T(752,276,'−',`text-anchor="middle" font-size="12" font-weight="700" fill="#fff"`)+T(792,276,'+',`text-anchor="middle" font-size="12" font-weight="700" fill="#fff"`)+T(664,58,'alto-falante 4 Ω · base quadrada (medida a confirmar)',`font-size="10" fill="var(--mut)"`)+`</g>`;
+ h+=`<rect x="744" y="282" width="16" height="12" rx="2" fill="#c9c9c9"/><rect x="784" y="282" width="16" height="12" rx="2" fill="#c9c9c9"/>`+T(752,276,'−',`text-anchor="middle" font-size="12" font-weight="700" fill="#fff"`)+T(792,276,'+',`text-anchor="middle" font-size="12" font-weight="700" fill="#fff"`)+ttl(664,38,'Alto-falante','4 Ω · base quadrada')+`</g>`;
  // tela 2,4" SPI (vidro quase do tamanho da placa, como o módulo real): 72 × 43 mm deitada, 14 pinos à esquerda, 4 do SD à direita
  const tx=TFT.x,ty=TFT.y,tw=TFT.w,th=TFT.h,gx=tx+15*MM,gw=tw-21*MM,gy=ty+1.2*MM,gh=th-2.4*MM;
  h+=`<g data-c="tft"><rect x="${tx}" y="${ty}" width="${tw}" height="${th}" rx="5" fill="#d42a2a" stroke="#8f1414" stroke-width="1.5"/>`;
@@ -1050,15 +1050,16 @@ function comps(){let h='';
  h+=ttl(tx,ty-24,'Tela 2,4" ST7789 + touch','240 × 320 · 72 × 43 mm · 14 pinos à esquerda, SD à direita')+`</g>`;
  // microfone INMP441: placa redonda Ø 14 mm
  h+=`<g data-c="mic"><circle cx="${MIC.cx}" cy="${MIC.cy}" r="${MIC.r}" fill="#1f4fb8" stroke="#123579" stroke-width="1.5"/><rect x="${MIC.cx-34}" y="${MIC.cy-6}" width="12" height="12" rx="2" fill="#c3c7cf"/><circle cx="${MIC.cx-28}" cy="${MIC.cy}" r="2" fill="#555"/>`;
- MICP.forEach((l,i)=>{const p=cpin('mic',l),top=p[3]<0;h+=hdr(p[0],p[1],'#e8c46a')+(top?T(p[0],MIC.cy-MIC.r-6,l,`text-anchor="middle" font-size="9" font-weight="600" fill="#1f2430"`):T(p[0]+3,p[1]-8,l,`font-size="8" font-weight="700" fill="#fff" transform="rotate(-90 ${p[0]+3} ${p[1]-8})"`))});
- h+=ttl(MIC.cx-60,MIC.cy-MIC.r-44,'INMP441','microfone · Ø 14 mm')+`</g>`;
+ MICP.forEach((l,i)=>{const p=cpin('mic',l),top=p[3]<0;h+=hdr(p[0],p[1],'#e8c46a')+(top?T(p[0]+3,822,l,`font-size="9" font-weight="600" fill="#1f2430" transform="rotate(-90 ${p[0]+3} 822)"`):T(p[0]+3,p[1]-8,l,`font-size="8" font-weight="700" fill="#fff" transform="rotate(-90 ${p[0]+3} ${p[1]-8})"`))});
+ h+=ttl(MIC.cx-60,MIC.cy-MIC.r-44,'INMP441','microfone')+`</g>`;
  return h}
 function draw(){const use=USE[cur];
  let h=comps()+board('s3')+board('wr');
  let dim='',lit='',tags='';
  W.forEach((w,i)=>{const on=cur<0||w[0]===cur;const ks=CK(w[2])+' '+CK(w[3]);
   if(w[5]==='tin'){const p=pt(w[2]);tags+=`<g data-k="${ks}" data-wi="${i}">`+tagAt(w[3],'Tela SDO(MISO)',C[w[1]],on)+`</g>`;return}
-  if(w[5]==='t'){const nm=e=>e[0]==='p'&&e[1]==='bat'?`${BATP[e[2]]} · bateria`:lab(e).replace('ESP32-S3','S3');
+  if(w[5]==='t')return;
+  if(0){const nm=e=>e[0]==='p'&&e[1]==='bat'?`${BATP[e[2]]} · bateria`:lab(e).replace('ESP32-S3','S3');
    tags+=`<g data-k="${ks}" data-wi="${i}">`+tagAt(w[2],nm(w[3]),C[w[1]],on)+tagAt(w[3],nm(w[2]),C[w[1]],on)+`</g>`;return}
   const d=wpath(w,i),sw=on&&cur>=0?3:2.2,lt=['branco','amarelo','cinza'].includes(JCOL[i]),s=`<g data-k="${ks}" data-wi="${i}">`+(lt?`<path d="${d}" fill="none" stroke="#5b5670" stroke-width="${sw+1.6}" stroke-linecap="round" stroke-linejoin="round"/>`:'')+`<path d="${d}" fill="none" stroke="${wcol(w,i)}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"><title>${esc(lab(w[2])+' → '+lab(w[3]))}${JCOL[i]?' · fio '+JCOL[i]:''}</title></path></g>`;
   if(on)lit+=s;else dim+=s});
