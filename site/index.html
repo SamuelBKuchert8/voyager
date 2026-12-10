@@ -436,6 +436,10 @@ code,.chk code,.log,.mapc svg text{font-family:"Inter",sans-serif!important}.log
  .mbox .side{min-height:0;max-height:100%;overflow:auto;margin:0;position:static!important}
  #montagem>.wrap{max-width:1680px!important}
 }
+
+.jtag{display:flex;align-items:center;gap:6px;font-style:normal;margin-top:4px;font-size:12.5px;color:#ddd6fe}
+.jdot{width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 2px rgba(255,255,255,.25);flex:none}
+.jname{text-transform:capitalize}
 </style>
 <div class="ap">
 <nav class="topnav" aria-label="Seções"><div class="in"><b><i aria-hidden="true"></i>Voyager</b><span><a href="#privacidade">Privacidade</a><a href="#telas">Telas</a><a href="#clima">Clima</a><a href="#porque">Como funciona</a><a href="https://github.com/SamuelBKuchert8/voyager">GitHub</a><a class="cta" href="#montagem">Montar</a></span></div></nav>
@@ -873,6 +877,11 @@ const W=[
  [6,'pw',['p','term','+'],['p','spk','+'],'borne + no + do alto-falante',{spk:310}],
  [6,'gnd',['p','term','−'],['p','spk','−'],'borne − no − do alto-falante',{spk:320}]
 ];
+
+/* cores reais dos jumpers da montagem do Samuel, na ordem de W (null = cor não anotada) */
+const JCOL=[null, null, null, null, 'laranja', 'amarelo', 'vermelho', 'laranja', 'amarelo', 'verde', 'azul', 'roxo', 'cinza', 'amarelo', 'laranja', 'branco', 'cinza', 'roxo', 'azul', 'verde', 'vermelho', 'preto', 'branco', 'verde', 'marrom', 'roxo', 'vermelho', 'preto', 'azul', 'verde', 'roxo', null, null];
+const JHEX={vermelho:'#e5484d',preto:'#1f1d2b',laranja:'#f28c28',amarelo:'#f5c542',verde:'#30a46c',azul:'#3e82f7',roxo:'#8e4ec6',cinza:'#8b8d98',branco:'#f4f4f6',marrom:'#8d5a3b'};
+const jdot=i=>{const c=JCOL[i];return c?`<span class="jdot" style="background:${JHEX[c]}" title="fio ${c}"></span><span class="jname">${c}</span>`:''};
 const USE={1:['bat','s3','wr'],2:['s3','wr'],3:['tft','s3'],4:['tft','s3'],5:['mic','s3'],6:['amp','spk','wr','bat']};
 const STEPS=[
  {n:'Preparar o computador',t:'Preparar o computador',d:'Instale as ferramentas e crie as chaves gratuitas. Nada disso pede cartão de crédito.',how:['Instale o <b>VS Code</b> e a extensão <b>PlatformIO IDE</b>.','Baixe o repositório: são dois projetos, <code>firmware/s3</code> e <code>firmware/wroom</code>.','Crie a chave do Gemini em <b>aistudio.google.com</b> e a do Groq em <b>console.groq.com</b>.','Copie <code>include/secrets.example.h</code> para <code>include/secrets.h</code> e preencha o Wi-Fi e as chaves. Esse arquivo nunca vai para o GitHub.'],note:'O modelo da wake word “Voyager” já vem pronto em include/voyager_model.h.'},
@@ -1013,7 +1022,7 @@ const cnt=s=>{const l=wiresOf(s);return[l.filter(([,i])=>done[i]).length,l.lengt
 function side(){const el=document.getElementById('side');let h='';
  if(selPin){const[b,sd,i]=selPin.split(':'),B=BRD[b],l=B[sd][+i],u=PINUSE[selPin],av=AVOID[b]&&AVOID[b][l],bad=(BAD[b]||[]).includes(l);
   h+=`<button class="back" id="bk">← Voltar</button><p class="eyebrow">${esc(B.nome)} · ${sd==='L'?'fileira de baixo':'fileira de cima'}${B.hL?' ('+(sd==='L'?B.hL:B.hR)+')':''} · ${+i+1}º pino a partir da antena (esquerda) · impresso “${esc(l)}”</p><h3>${esc(gp(l))}</h3>`;
-  if(u!=null){const w=W[u];h+=`<span class="badge" style="background:color-mix(in srgb,${C[w[1]]} 18%,transparent);color:var(--ink)">em uso</span><p>Ligado a <b>${esc(lab(w[2][1]===b&&w[2][0]==='b'?w[3]:w[2]))}</b>, etapa ${w[0]}: ${esc(STEPS[w[0]].n)}.</p>${w[4]?`<p class="mut">${esc(w[4])}</p>`:''}`}
+  if(u!=null){const w=W[u];h+=`<span class="badge" style="background:color-mix(in srgb,${C[w[1]]} 18%,transparent);color:var(--ink)">em uso</span><p>Ligado a <b>${esc(lab(w[2][1]===b&&w[2][0]==='b'?w[3]:w[2]))}</b>, etapa ${w[0]}: ${esc(STEPS[w[0]].n)}.</p>${JCOL[u]?`<p class="jtag">Fio ${jdot(u)}</p>`:''}${w[4]?`<p class="mut">${esc(w[4])}</p>`:''}`}
   else if(bad)h+=`<span class="badge" style="background:#ef444422;color:#ef4444">não use</span><p>${esc(av)}.</p>`;
   else if(av)h+=`<span class="badge" style="background:#f59e0b22;color:#b45309">evite</span><p>${esc(av)}.</p>`;
   else h+=`<span class="badge" style="background:var(--line)">livre</span><p>Pino livre para expansões futuras.</p>`;
@@ -1024,7 +1033,7 @@ function side(){const el=document.getElementById('side');let h='';
  }else{const s=STEPS[cur],[a,b]=cnt(cur);
   h+=`<button class="back" id="bk">← Visão geral</button><p class="eyebrow">Etapa ${cur} de 6${b?` · ${a}/${b} ligações`:''}</p><h3>${s.t}</h3><p>${s.d}</p>`;
   if(s.how)h+=`<ol class="howto">${s.how.map(x=>`<li>${x}</li>`).join('')}</ol>`;
-  if(b){h+=`<p class="eyebrow" style="margin-top:14px">Fios desta etapa</p><ul class="chk schk">${wiresOf(cur).map(([w,i])=>`<li><label><input type="checkbox" data-i="${i}" ${done[i]?'checked':''}><span class="bar" style="background:${C[w[1]]}"></span><span><code>${esc(lab(w[2]))} → ${esc(lab(w[3]))}</code>${w[4]?`<small>${esc(w[4])}</small>`:''}</span></label></li>`).join('')}</ul>`}
+  if(b){h+=`<p class="eyebrow" style="margin-top:14px">Fios desta etapa</p><ul class="chk schk">${wiresOf(cur).map(([w,i])=>`<li><label><input type="checkbox" data-i="${i}" ${done[i]?'checked':''}><span class="bar" style="background:${C[w[1]]}"></span><span><code>${esc(lab(w[2]))} → ${esc(lab(w[3]))}</code>${JCOL[i]?`<em class="jtag">${jdot(i)}</em>`:''}${w[4]?`<small>${esc(w[4])}</small>`:''}</span></label></li>`).join('')}</ul>`}
   if(s.note)h+=`<p class="note">${s.note}</p>`;
   h+=`<div class="nav"><button id="pv" ${cur===1?'disabled':''}>← Anterior</button><button id="nx" ${cur===6?'disabled':''}>Próxima →</button></div>`}
  el.innerHTML=h;

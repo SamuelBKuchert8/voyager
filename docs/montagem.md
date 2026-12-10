@@ -8,6 +8,8 @@ Sem protoboard: cada fio vai **direto de um pino ao outro** (jumper fêmea-fême
 
 O Battery Shield tem mais de um pino de 5 V e de GND: use um par para cada placa e um para o amplificador (etapa 4). Se o seu tiver só um par, emende os fios.
 
+> **Cores dos fios:** a coluna "Cor do fio" é a cor dos jumpers do protótipo original, para conferir fio por fio. Você pode usar outras cores; o que vale é o pino.
+
 | De | Para | Observação |
 |---|---|---|
 | Bateria 5V (1) | S3 **5V** | |
@@ -17,57 +19,58 @@ O Battery Shield tem mais de um pino de 5 V e de GND: use um par para cada placa
 
 ## Etapa 2 — Ligação entre as placas (UART, 921600 baud)
 
-| ESP32-S3 | ESP32-WROOM | Observação |
-|---|---|---|
-| GPIO17 (TX) | GPIO16 (RX2) | cruzado: TX → RX |
-| GPIO18 (RX) | GPIO17 (TX2) | cruzado: RX ← TX |
+| ESP32-S3 | ESP32-WROOM | Cor do fio | Observação |
+|---|---|---|---|
+| GPIO17 (TX) | GPIO16 (RX2) | laranja | cruzado: TX → RX |
+| GPIO18 (RX) | GPIO17 (TX2) | amarelo | cruzado: RX ← TX |
+| GND | GND | preto | GND comum entre as placas |
 
 ## Etapa 3 — Microfone INMP441 (no S3)
 
-| INMP441 | ESP32-S3 |
-|---|---|
-| VDD | 3V3 (o 2º pino 3V3; nunca 5 V) |
-| GND | G (lado do GPIO21) |
-| L/R | G (outro G do mesmo lado = canal esquerdo) |
-| WS | GPIO10 |
-| SCK | GPIO11 |
-| SD | GPIO12 |
+| INMP441 | ESP32-S3 | Cor do fio |
+|---|---|---|
+| VDD | 3V3 (o 2º pino 3V3; nunca 5 V) | vermelho |
+| GND | G (lado do GPIO21) | preto |
+| L/R | G (outro G do mesmo lado = canal esquerdo) | branco |
+| WS | GPIO10 | verde |
+| SCK | GPIO11 | marrom |
+| SD | GPIO12 | roxo |
 
 ## Etapa 4 — Amplificador MAX98357A (no WROOM)
 
-| MAX98357A | ESP32-WROOM |
-|---|---|
-| VIN | Bateria 5V (3) |
-| GND | Bateria GND (3) |
-| BCLK | GPIO26 |
-| LRC | GPIO25 |
-| DIN | GPIO22 |
+| MAX98357A | ESP32-WROOM | Cor do fio |
+|---|---|---|
+| VIN | Bateria 5V (3) | vermelho |
+| GND | Bateria GND (3) | preto |
+| BCLK | GPIO26 | verde |
+| LRC | GPIO25 | azul |
+| DIN | GPIO22 | roxo |
 | SD, GAIN | soltos (liga, ganho de 9 dB) |
 | + / − | alto-falante |
 
 ## Etapa 5 — Tela 2,4" ST7789 (SPI2 do S3)
 
-| Tela | ESP32-S3 |
-|---|---|
-| VCC | 3V3 do **ESP32-WROOM** (no 3V3 do S3 a tela não ligou nos testes; o GND é comum) |
-| GND | G (lado do GPIO21) |
-| CS | GPIO15 |
-| RESET | GPIO4 |
-| DC | GPIO16 |
-| SDI (MOSI) | GPIO13 |
-| SCK | GPIO14 |
-| LED | ponte para o VCC na própria tela |
-| SDO (MISO) | GPIO21 |
+| Tela | ESP32-S3 | Cor do fio |
+|---|---|---|
+| VCC | 3V3 do **ESP32-WROOM** (no 3V3 do S3 a tela não ligou nos testes; o GND é comum) | vermelho |
+| GND | G (lado do GPIO21) | laranja |
+| CS | GPIO15 | amarelo |
+| RESET | GPIO4 | verde |
+| DC | GPIO16 | azul |
+| SDI (MOSI) | GPIO13 | roxo |
+| SCK | GPIO14 | cinza |
+| LED | 3V3 (ponte para o VCC na própria tela) | amarelo |
+| SDO (MISO) | GPIO21 | laranja |
 
 ## Etapa 6 — Touch XPT2046 (SPI3 próprio)
 
-| Touch | ESP32-S3 |
-|---|---|
-| T_CLK | GPIO7 |
-| T_CS | GPIO5 |
-| T_DIN | GPIO8 |
-| T_DO | GPIO9 |
-| T_IRQ | GPIO6 (com pull-up, ativado no firmware) |
+| Touch | ESP32-S3 | Cor do fio |
+|---|---|---|
+| T_CLK | GPIO7 | branco |
+| T_CS | GPIO5 | cinza |
+| T_DIN | GPIO8 | roxo |
+| T_DO | GPIO9 | azul |
+| T_IRQ | GPIO6 (com pull-up, ativado no firmware) | verde |
 
 A calibração fica em `firmware/s3/src/display.cpp` (`TOUCH_RAW_LEFT/RIGHT/TOP/BOTTOM`).
 
