@@ -224,9 +224,9 @@ const AMPP=['LRC','BCLK','DIN','GAIN','SD','GND','VIN'];
 const BATP=['5V','GND','5V','GND','5V','GND'];
 const CN={tft:'Tela 2,4"',mic:'INMP441',amp:'MAX98357A',term:'MAX98357A',spk:'Alto-falante',bat:'Bateria'};
 function bpin(b,s,k){const B=BRD[b],a=B[s],i=typeof k==='number'?k:a.indexOf(k);if(i<0)throw b+s+k;return[B.px+i*P,s==='L'?B.yL:B.yR,0,s==='L'?1:-1,i]}
-const MIC={cx:694,cy:858,r:7*MM};const TFT={x:120,y:466,w:86*MM,h:50*MM};
+const MIC={cx:694,cy:858,r:7*MM};const TFT={x:120,y:466,w:72*MM,h:43*MM};
 function cpin(c,l){
- if(c==='tft'){const i=TFTP.indexOf(l);return[TFT.x+10,TFT.y+42+i*P,-1,0]}
+ if(c==='tft'){const i=TFTP.indexOf(l);return[TFT.x+10,TFT.y+(TFT.h-13*P)/2+i*P,-1,0]}
  if(c==='mic'){const i=MICP.indexOf(l),top=i<3;return[MIC.cx+((i%3)-1)*P,MIC.cy+(top?-16:16),0,top?-1:1]}
  if(c==='amp'){const i=AMPP.indexOf(l);return[928+i*P,118,0,-1]}
  if(c==='term')return[l==='+'?950:986,226,0,1];
@@ -309,7 +309,8 @@ function rounded(pts){let d=`M${pts[0][0]} ${pts[0][1]}`;for(let i=1;i<pts.lengt
 const LANE0=968,LSTEP=9;
 const aroundX=w=>MIC.cx+MIC.r+12+(w[2][2]==='SCK'?8:0);
 const chX=w=>TFT.x-16-(13-TFTP.indexOf(w[2][2]))*7;
-const BUS=W.map((w,i)=>[w,i]).filter(([w])=>w[5]==='bus'||w[5]==='around'||w[5]==='left').map(([w,i])=>{const a=pt(w[2]),b=pt(w[3]),ax=w[5]==='around'?aroundX(w):w[5]==='left'?chX(w):a[0];return{i,l:Math.min(ax,b[0]),r:Math.max(ax,b[0])}});
+const SIDEX=1240,SIDEY=612,aroundS3=w=>w[5]==='left'&&w[3][0]==='b'&&w[3][1]==='wr';
+const BUS=W.map((w,i)=>[w,i]).filter(([w])=>w[5]==='bus'||w[5]==='around'||w[5]==='left').map(([w,i])=>{const a=pt(w[2]),b=pt(w[3]),ax=w[5]==='around'?aroundX(w):w[5]==='left'?chX(w):a[0];const bx=aroundS3(w)?SIDEX:b[0];return{i,l:Math.min(ax,bx),r:Math.max(ax,bx)}});
 function crossings(ord){let n=0;for(let p=0;p<ord.length;p++)for(let q=p+1;q<ord.length;q++){const A=BUS[ord[p]],B=BUS[ord[q]];for(const x of[B.l,B.r])if(x>A.l&&x<A.r)n++}return n}
 const LANE={};{let ord=BUS.map((_,k)=>k).sort((a,b)=>(BUS[a].r-BUS[a].l)-(BUS[b].r-BUS[b].l)),best=crossings(ord),seed=7;
  const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
@@ -318,8 +319,9 @@ const LANE={};{let ord=BUS.map((_,k)=>k).sort((a,b)=>(BUS[a].r-BUS[a].l)-(BUS[b]
 function wpath(w,i){const a=pt(w[2]),b=pt(w[3]),f=w[5];
  if(f==='bus')return rounded([[a[0],a[1]],[a[0],LANE[i]],[b[0],LANE[i]],[b[0],b[1]]]);
  if(f==='around'){const x=aroundX(w),y=a[1]-10-(w[2][2]==='SCK'?6:0);return rounded([[a[0],a[1]],[a[0],y],[x,y],[x,LANE[i]],[b[0],LANE[i]],[b[0],b[1]]])}
+ if(f==='left'&&aroundS3(w)){const x=chX(w);return rounded([[a[0],a[1]],[x,a[1]],[x,LANE[i]],[SIDEX,LANE[i]],[SIDEX,SIDEY],[b[0],SIDEY],[b[0],b[1]]])}
  if(f==='left'){const x=chX(w);return rounded([[a[0],a[1]],[x,a[1]],[x,LANE[i]],[b[0],LANE[i]],[b[0],b[1]]])}
- if(f==='ui'){const x0=TFT.x+80,x=TFT.x+96;return rounded([[x0,a[1]],[x,a[1]],[x,b[1]],[x0,b[1]]])}
+ if(f==='ui'){const x0=TFT.x+76,x=TFT.x+84;return rounded([[x0,a[1]],[x,a[1]],[x,b[1]],[x0,b[1]]])}
  if(f==='s')return `M${a[0]} ${a[1]}L${b[0]} ${b[1]}`;
  if(f.over!=null){const gx=a[0]+P/2,jy=a[1]-14;return rounded([[a[0],a[1]],[a[0],jy],[gx,jy],[gx,f.over],[b[0],f.over],[b[0],b[1]]])}
  if(f.spk!=null)return rounded([[a[0],a[1]],[a[0],f.spk],[b[0],f.spk],[b[0],b[1]]]);
@@ -374,16 +376,19 @@ function comps(){let h='';
  // alto-falante 40 mm
  h+=`<g data-c="spk"><rect x="664" y="72" width="216" height="216" rx="6" fill="#3a3d46" stroke="#1c1e24" stroke-width="2"/>`+[[676,84],[868,84],[676,276],[868,276]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4" fill="#eef0f3"/>`).join('')+`<circle cx="772" cy="180" r="${15*MM}" fill="#2a2a2e"/><circle cx="772" cy="180" r="${9*MM}" fill="#3a3a41"/><circle cx="772" cy="180" r="${7*MM}" fill="#202024"/><circle cx="772" cy="180" r="${3*MM}" fill="#55555c"/>`;
  h+=`<rect x="744" y="282" width="16" height="12" rx="2" fill="#c9c9c9"/><rect x="784" y="282" width="16" height="12" rx="2" fill="#c9c9c9"/>`+T(752,276,'−',`text-anchor="middle" font-size="12" font-weight="700" fill="#fff"`)+T(792,276,'+',`text-anchor="middle" font-size="12" font-weight="700" fill="#fff"`)+T(664,58,'alto-falante 4 Ω · base quadrada (medida a confirmar)',`font-size="10" fill="var(--mut)"`)+`</g>`;
- // tela 2,8" TPM408: placa 86 × 50 mm deitada, conector de 14 pinos à esquerda
- const tx=TFT.x,ty=TFT.y,tw=TFT.w,th=TFT.h,gx=tx+17*MM,gw=69*MM;
- h+=`<g data-c="tft"><rect x="${tx}" y="${ty}" width="${tw}" height="${th}" rx="5" fill="#b3202c" stroke="#7d121b" stroke-width="1.5"/>`;
- h+=`<rect x="${gx}" y="${ty+4}" width="${gw-4}" height="${th-8}" rx="3" fill="#eef0f3" stroke="#c9ccd3"/>`;
- const ax0=gx+(gw-57.6*MM)/2,ay0=ty+(th-43.2*MM)/2;
- h+=`<rect x="${ax0}" y="${ay0}" width="${57.6*MM}" height="${43.2*MM}" fill="#0f1530"/><path d="M${ax0} ${ay0+43.2*MM}a${57.6*MM/2} 60 0 0 1 ${57.6*MM} 0z" fill="#1e4f9a"/>`;
- h+=T(ax0+18,ay0+46,'18:05',`font-size="34" font-weight="700" fill="#fff"`)+T(ax0+20,ay0+64,'quarta, 9 de dezembro',`font-size="10" fill="#c7cbe6"`)+T(ax0+57.6*MM-12,ay0+43.2*MM-12,'21° · Nublado',`text-anchor="end" font-size="10" fill="#fff"`);
- h+=T(tx+12,ty+th-10,'2.4" SPI',`font-size="8" font-weight="700" fill="#ffe1e4"`);h+=`<rect x="${tx+tw-74}" y="${ty+6}" width="62" height="16" rx="2" fill="#c9ccd3" stroke="#6b6f76"/>`+T(tx+tw-43,ty+18,'slot SD',`text-anchor="middle" font-size="8" fill="#1f2430"`);
- TFTP.forEach((l,i)=>{const p=cpin('tft',l),mi=l==='SDO(MISO)';h+=hdr(p[0],p[1],'#e8c46a')+T(p[0]+12,p[1]+3.5,mi?'MISO → S3 21':l,`font-size="${mi?8.5:9}" font-weight="${mi?700:600}" fill="${mi?'#ffe08a':'#fff'}"`)});
- h+=ttl(tx,ty-24,'Tela 2,4" ST7789','240 × 320 · conector à esquerda (medidas a confirmar)')+`</g>`;
+ // tela 2,4" SPI (vidro quase do tamanho da placa, como o módulo real): 72 × 43 mm deitada, 14 pinos à esquerda, 4 do SD à direita
+ const tx=TFT.x,ty=TFT.y,tw=TFT.w,th=TFT.h,gx=tx+15*MM,gw=tw-21*MM,gy=ty+1.2*MM,gh=th-2.4*MM;
+ h+=`<g data-c="tft"><rect x="${tx}" y="${ty}" width="${tw}" height="${th}" rx="5" fill="#d42a2a" stroke="#8f1414" stroke-width="1.5"/>`;
+ for(const[x,y]of[[tx+58,ty+12],[tx+58,ty+th-12],[tx+tw-19,ty+12],[tx+tw-19,ty+th-12]])h+=`<circle cx="${x}" cy="${y}" r="7" fill="#fff" stroke="#e9b9b9" stroke-width="3"/>`;
+ h+=`<rect x="${gx}" y="${gy}" width="${gw}" height="${gh}" rx="2" fill="#c9ccd2" stroke="#9aa0a8"/>`;           // película do touch
+ h+=`<rect x="${gx+5}" y="${gy+5}" width="${gw-10}" height="${gh-10}" rx="1" fill="#2a2f38"/>`;                  // vidro
+ const aw=48.96*MM,ah=36.72*MM,ax0=gx+(gw-aw)/2,ay0=gy+(gh-ah)/2;
+ h+=`<rect x="${ax0}" y="${ay0}" width="${aw}" height="${ah}" fill="#0f1530"/><path d="M${ax0} ${ay0+ah}a${aw/2} 58 0 0 1 ${aw} 0z" fill="#1e4f9a"/>`;
+ h+=T(ax0+16,ay0+44,'18:05',`font-size="32" font-weight="700" fill="#fff"`)+T(ax0+18,ay0+61,'quarta, 9 de dezembro',`font-size="10" fill="#c7cbe6"`)+T(ax0+aw-10,ay0+ah-10,'21° · Nublado',`text-anchor="end" font-size="10" fill="#fff"`);
+ for(let k=0;k<4;k++)h+=hdr(tx+tw-19,ty+th/2+(k-1.5)*P,'#e8c46a');                                                  // 4 pinos do cartão SD
+ h+=T(tx+tw-19,ty+th/2-2.4*P,'SD',`text-anchor="middle" font-size="8" font-weight="700" fill="#ffe1e4"`);
+ TFTP.forEach((l,i)=>{const p=cpin('tft',l),mi=l==='SDO(MISO)';h+=hdr(p[0],p[1],'#e8c46a')+T(p[0]+12,p[1]+3.5,mi?'MISO→S3 21':l,`font-size="${mi?8:8.5}" font-weight="${mi?700:600}" fill="${mi?'#ffe08a':'#fff'}"`)});
+ h+=ttl(tx,ty-24,'Tela 2,4" ST7789 + touch','240 × 320 · 72 × 43 mm · 14 pinos à esquerda, SD à direita')+`</g>`;
  // microfone INMP441: placa redonda Ø 14 mm
  h+=`<g data-c="mic"><circle cx="${MIC.cx}" cy="${MIC.cy}" r="${MIC.r}" fill="#1f4fb8" stroke="#123579" stroke-width="1.5"/><rect x="${MIC.cx-34}" y="${MIC.cy-6}" width="12" height="12" rx="2" fill="#c3c7cf"/><circle cx="${MIC.cx-28}" cy="${MIC.cy}" r="2" fill="#555"/>`;
  MICP.forEach((l,i)=>{const p=cpin('mic',l),top=p[3]<0;h+=hdr(p[0],p[1],'#e8c46a')+(top?T(p[0],MIC.cy-MIC.r-6,l,`text-anchor="middle" font-size="9" font-weight="600" fill="#1f2430"`):T(p[0]+3,p[1]-8,l,`font-size="8" font-weight="700" fill="#fff" transform="rotate(-90 ${p[0]+3} ${p[1]-8})"`))});
