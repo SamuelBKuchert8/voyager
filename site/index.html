@@ -478,17 +478,29 @@ code,.chk code,.log,.mapc svg text{font-family:"Inter",sans-serif!important}.log
 .foot .flogo{height:28px;width:auto;display:block;margin:56px 0 0;opacity:.92}
 .foot .flogo+.cred{margin-top:18px}
 @media(max-width:760px){.hero h1 .hlogo{width:min(88vw,520px)}.topnav b .nlogo{height:14px}}
+/* v2000: o topo é a própria tela de abertura da placa — céu escuro, logo branco, sonda rosa */
+.hero{background:radial-gradient(90% 110% at 82% 50%,#22124f 0%,#0f0828 48%,#05020f 100%);color:#f3efff}
+.hero h1 .hlogo{filter:drop-shadow(0 0 34px rgba(139,92,246,.38))}
+.hero .h2s{color:#fff}.hero .lead{color:#b9aee0}
+.hero h1 .hlogo{animation:boot 1.4s cubic-bezier(.2,.7,.2,1) both}
+@keyframes boot{from{opacity:0;transform:scale(.97);filter:blur(6px) drop-shadow(0 0 0 transparent)}}
+@media(prefers-reduced-motion:reduce){.hero h1 .hlogo{animation:none}}
+.hero .btn.g{color:#ede9fe}
+/* barra do topo no mesmo céu escuro, com o logo branco */
+.topnav{background:rgba(12,6,32,.74);box-shadow:0 1px 0 rgba(196,181,253,.10) inset,0 18px 40px -22px rgba(5,2,15,.7)}
+.topnav a{color:#c9c0e8}.topnav a:hover{color:#fff;background:rgba(139,92,246,.22)}
+.topnav a.cta{background:#fff!important;color:var(--ink)!important;box-shadow:none!important}.topnav a.cta:hover{background:#ede9fe!important}
 </style>
 <div class="ap">
-<nav class="topnav" aria-label="Seções"><div class="in"><b><img class="nlogo" src="img/logo-ink.svg" alt="Voyager"></b><span><a href="#privacidade">Privacidade</a><a href="#telas">Telas</a><a href="#clima">Clima</a><a href="#porque">Como funciona</a><a href="https://github.com/SamuelBKuchert8/voyager">GitHub</a><a class="cta" href="#montagem">Montar</a></span></div></nav>
+<nav class="topnav" aria-label="Seções"><div class="in"><b><img class="nlogo" src="img/logo-branco.svg" alt="Voyager"></b><span><a href="#privacidade">Privacidade</a><a href="#telas">Telas</a><a href="#clima">Clima</a><a href="#porque">Como funciona</a><a href="https://github.com/SamuelBKuchert8/voyager">GitHub</a><a class="cta" href="#montagem">Montar</a></span></div></nav>
 
 <header class="pn hero">
  <canvas id="cv" aria-hidden="true"></canvas>
  <div class="in2">
-  <h1><img class="hlogo" src="img/logo-ink.svg" alt="Voyager"></h1>
+  <h1><img class="hlogo" src="img/logo-branco.svg" alt="Voyager"></h1>
   <p class="h2s">A assistente de voz que não escuta você.</p>
   <p class="lead">Reconhece o próprio nome dentro da placa. Só depois disso se conecta. Código aberto, do fio ao firmware.</p>
-  <div class="btns"><a class="btn k" href="#montagem">Montar a minha</a><a class="btn o" href="#telas">Ver as telas</a></div>
+  <div class="btns"><a class="btn w" href="#montagem">Montar a minha</a><a class="btn g" href="#telas">Ver as telas</a></div>
  </div>
  <p class="say2" id="say">“Voyager”</p>
 </header>
@@ -542,7 +554,7 @@ code,.chk code,.log,.mapc svg text{font-family:"Inter",sans-serif!important}.log
    <div><p class="chip"><i></i>Telas reais</p><h2 class="big">Capturadas do próprio firmware.</h2></div>
   </div>
   <div class="gal" id="gal">
-   <figure><p class="lb">Abertura</p><p class="tt">O logo e o cometinha enquanto ela liga tudo.</p><div class="fr"><img src="telas/abertura.webp?v=1900" alt="Tela de abertura da Voyager: logo no céu estrelado" loading="lazy"></div></figure>
+   <figure><p class="lb">Abertura</p><p class="tt">O logo e o cometinha enquanto ela liga tudo.</p><div class="fr"><img src="telas/abertura.webp?v=2000" alt="Tela de abertura da Voyager: logo no céu estrelado" loading="lazy"></div></figure>
    <figure><p class="lb">Repouso</p><p class="tt">Hora, clima e o próximo compromisso.</p><div class="fr"><img src="telas/idle.webp?v=1746" alt="Tela repouso da Voyager" loading="lazy"></div></figure>
    <figure><p class="lb">Ouvindo</p><p class="tt">Só aparece depois do nome.</p><div class="fr"><img src="telas/listen.webp?v=1746" alt="Tela ouvindo da Voyager" loading="lazy"></div></figure>
    <figure><p class="lb">Pensando</p><p class="tt">0,65 s de silêncio fecha a sua fala.</p><div class="fr"><img src="telas/think.webp?v=1746" alt="Tela pensando da Voyager" loading="lazy"></div></figure>
@@ -618,11 +630,11 @@ const red=false; /* movimento lento e suave: roda mesmo com 'reduzir movimento' 
 let W,H,D=1,stars=[];
 function size(){const r=cv.getBoundingClientRect();D=Math.min(2.5,devicePixelRatio||1);W=r.width;H=r.height;cv.width=W*D;cv.height=H*D;cx.setTransform(D,0,0,D,0,0);
  let s=11;const rn=()=>(s=(s*16807)%2147483647)/2147483647;
- stars=Array.from({length:70},()=>({x:.45+rn()*.55,y:rn(),r:.6+rn()*1.6,p:rn()*6.28,sp:.6+rn()*1.4,c:rn()<.12}))}
+ stars=Array.from({length:140},()=>({x:rn(),y:rn(),r:.6+rn()*1.6,p:rn()*6.28,sp:.6+rn()*1.4,c:rn()<.12}))}
 size();addEventListener('resize',size);
 let call=-1e9;const T0=performance.now();
 function geo(){const m=W<760;return{ox:m?W*.78:W*.9,oy:m?H-W*.18:H*.5,R:m?W*.42:Math.min(H*.44,W*.3)}}
-function spark(x,y,s,a){cx.save();cx.globalAlpha=a;cx.fillStyle='#8b7fb0';cx.beginPath();cx.moveTo(x,y-s);cx.quadraticCurveTo(x,y,x+s,y);cx.quadraticCurveTo(x,y,x,y+s);cx.quadraticCurveTo(x,y,x-s,y);cx.quadraticCurveTo(x,y,x,y-s);cx.fill();cx.restore()}
+function spark(x,y,s,a){cx.save();cx.globalAlpha=a;cx.fillStyle='#e9e4ff';cx.beginPath();cx.moveTo(x,y-s);cx.quadraticCurveTo(x,y,x+s,y);cx.quadraticCurveTo(x,y,x,y+s);cx.quadraticCurveTo(x,y,x-s,y);cx.quadraticCurveTo(x,y,x,y-s);cx.fill();cx.restore()}
 /* mesma animação do display.cpp (orb_night): tempo em unidades de 40 ms, cores PALS[0] */
 const C1=[143,124,255],C2=[255,111,174],mixW=(c,f)=>c.map(v=>Math.round(v+(255-v)*f)),rgba=(c,a)=>`rgba(${c[0]},${c[1]},${c[2]},${a})`;
 function disc(x,y,r,c,a){if(a<=0||r<=0)return;cx.fillStyle=rgba(c,a);cx.beginPath();cx.arc(x,y,r,0,7);cx.fill()}
@@ -630,10 +642,10 @@ function draw(now){const T=(now-T0)/40;cx.clearRect(0,0,W,H);
  const{ox,oy,R}=geo(),k=R/19,since=(now-call)/1000,wake=since<2.6?Math.max(0,1-since/2.6):0;
  /* estrelas */
  for(const s of stars){const a=.25+.45*(.5+.5*Math.sin(T*.04*s.sp+s.p));const x=s.x*W,y=s.y*H;if(Math.hypot(x-ox,y-oy)<R*1.6)continue;
-  if(s.c)spark(x,y,5+s.r*2,a);else{cx.globalAlpha=a*.8;cx.fillStyle='#a8a0c4';cx.beginPath();cx.arc(x,y,s.r,0,7);cx.fill()}}
+  const f=s.x<.5?.45:1;if(s.c)spark(x,y,4+s.r*2,a*f);else{cx.globalAlpha=a*.85*f;cx.fillStyle='#fff';cx.beginPath();cx.arc(x,y,s.r,0,7);cx.fill()}}
  cx.globalAlpha=1;
- /* órbita: elipse inclinada -12°, mesma proporção do display (84 x 24) */
- const rx=R*1.85,ry=rx*24/84,tl=-12*Math.PI/180,ct=Math.cos(tl),st=Math.sin(tl);
+ /* órbita: elipse inclinada -12°, mesma proporção do display (66 x 19, v3214) */
+ const rx=R*1.85*66/84,ry=rx*19/66,tl=-12*Math.PI/180,ct=Math.cos(tl),st=Math.sin(tl);
  const pt=a=>{const x0=Math.cos(a)*rx,y0=Math.sin(a)*ry;return[ox+x0*ct-y0*st,oy+x0*st+y0*ct,Math.sin(a)>0]};
  /* brilho (glow 52 px, alfa .42, queda quadrática) */
  let g=cx.createRadialGradient(ox,oy,0,ox,oy,52*k);[[0,.42],[.25,.42*.5625],[.5,.42*.25],[.75,.42*.0625],[1,0]].forEach(([o,a])=>g.addColorStop(o,rgba(C1,a)));
