@@ -1,22 +1,56 @@
-# VOYAGER 🪐 — assistente virtual de mesa
+<p align="center">
+  <img src="docs/img/banner.png" alt="Voyager" width="100%">
+</p>
 
-> **Uma assistente de voz que não escuta você.**
+<h3 align="center">A assistente de voz que só ouve quando você chama.</h3>
 
-A **Voyager** é uma assistente de voz de mesa, de código aberto, criada como Trabalho de Conclusão de Curso de Engenharia da Computação na FSG (Caxias do Sul, RS). A tese do trabalho: dá para ter uma assistente útil, com voz natural, música e agenda, **sem deixar um microfone da casa ligado à internet**. Ela só se conecta quando ouve o próprio nome, e cada passo desse caminho pode ser conferido neste repositório. Roda em duas placas ESP32 e usa apenas serviços gratuitos.
+<p align="center">
+  Assistente de mesa de código aberto com duas placas ESP32.<br>
+  Ela reconhece o próprio nome na placa, sem internet, e só depois se conecta.
+</p>
 
-- **Wake word local:** reconhece “Voyager” na própria placa (microWakeWord + TensorFlow Lite Micro). Nenhum áudio sai do aparelho antes disso.
-- **Conversa por voz:** usa o Gemini Live com áudio nativo (voz Kore), e a sua fala é enviada enquanto você ainda está falando.
-- **Respostas atualizadas:** pesquisa no Google quando precisa (notícias, jogos, preços, outras cidades).
-- **Música por Bluetooth:** aparece no celular como a caixa de som “Voyager”. A música pausa quando ela fala e volta sozinha depois.
-- **Tela touch de 2,4":** mostra os estados da assistente (repouso, ouvindo, pensando, falando), o clima com animação e a capa do álbum com controles. Também traz agenda, configurações, Wi-Fi com teclado e diagnóstico.
-- **Google Agenda, Tarefas e Gmail:** funcionam por voz através de uma ponte Google Apps Script na sua própria conta. Ações que mudam algo sempre pedem “confirma?” antes.
-- **Clima de agora medido de verdade:** vem da estação de aeroporto mais próxima (METAR). A previsão de 16 dias vem da Open-Meteo.
+<p align="center">
+  <a href="https://samuelbkuchert8.github.io/voyager/site/"><b>Site e guia de montagem</b></a> ·
+  <a href="docs/hardware.md"><b>Peças</b></a> ·
+  <a href="docs/configuracao.md"><b>Configuração</b></a> ·
+  <a href="docs/software.md"><b>Arquitetura</b></a>
+</p>
 
-### 🔧 [Abrir o guia interativo de montagem →](https://samuelbkuchert8.github.io/voyager/site/)
+<p align="center">
+  <img alt="Licença MIT" src="https://img.shields.io/badge/licen%C3%A7a-MIT-8f7cff?style=flat-square">
+  <img alt="ESP32-S3 + ESP32-WROOM" src="https://img.shields.io/badge/placas-ESP32--S3%20%2B%20WROOM-160b36?style=flat-square">
+  <img alt="PlatformIO" src="https://img.shields.io/badge/PlatformIO-Arduino-160b36?style=flat-square">
+  <img alt="Wake word local" src="https://img.shields.io/badge/wake%20word-local%20%C2%B7%2061%20kB-ff6fae?style=flat-square">
+  <img alt="Custo mensal R$ 0" src="https://img.shields.io/badge/custo%20mensal-R%24%200-160b36?style=flat-square">
+</p>
 
----
+<p align="center">
+  <img src="docs/img/telas.png" alt="Telas reais da Voyager: repouso, ouvindo, clima e música" width="100%">
+</p>
 
-## Por que a Voyager existe: privacidade por projeto
+## O que ela faz
+
+| Recurso | Como funciona |
+|---|---|
+| **Wake word local** | Reconhece “Voyager” dentro do ESP32-S3 (microWakeWord + TensorFlow Lite Micro). Nenhum áudio sai do aparelho antes disso. |
+| **Conversa por voz** | Gemini Live com áudio nativo. A sua fala vai enquanto você ainda está falando. |
+| **Respostas atualizadas** | Pesquisa no Google quando precisa: notícias, jogos, preços, outras cidades. |
+| **Música por Bluetooth** | Aparece no celular como a caixa “Voyager”. A música pausa quando ela fala e volta sozinha. |
+| **Tela touch de 2,4"** | Repouso, ouvindo, pensando e falando, clima animado, capa do álbum, agenda, Wi-Fi e diagnóstico. |
+| **Agenda, Tarefas e Gmail** | Por voz, com uma ponte Google Apps Script na sua própria conta. Ações que mudam algo sempre pedem “confirma?”. |
+| **Clima medido de verdade** | Agora: estação de aeroporto mais próxima (METAR). Previsão de 16 dias: Open-Meteo. |
+
+## Sumário
+
+- [Privacidade por projeto](#privacidade-por-projeto)
+- [Arquitetura](#arquitetura)
+- [Estrutura do repositório](#estrutura-do-repositório)
+- [Começar](#começar)
+- [Serviços usados](#serviços-usados-todos-gratuitos)
+- [Documentação](#documentação)
+- [Licença](#licença)
+
+## Privacidade por projeto
 
 Assistentes comerciais pedem uma troca difícil: um microfone ligado o tempo todo, dentro de casa, falando com servidores que você não controla. A Voyager parte da premissa contrária. **O aparelho só fala com a internet quando você chama, e todo o caminho do seu áudio pode ser lido neste repositório.**
 
@@ -35,8 +69,8 @@ Assistentes comerciais pedem uma troca difícil: um microfone ligado o tempo tod
 
 ```mermaid
 flowchart TB
-  MIC["🎙️ INMP441<br/>microfone I2S"]
-  TFT["🖥️ Tela 2,4 pol. ST7789<br/>touch XPT2046"]
+  MIC["INMP441<br/>microfone I2S"]
+  TFT["Tela 2,4 pol. ST7789<br/>touch XPT2046"]
 
   subgraph S3["ESP32-S3 N16R8 · cérebro"]
     WW["Wake word local<br/>microWakeWord + TFLite Micro"]
@@ -49,8 +83,8 @@ flowchart TB
     BT["Bluetooth A2DP + AVRCP"]
   end
 
-  AMP["🔊 MAX98357A + alto-falante 4 Ω"]
-  PHONE["📱 Celular"]
+  AMP["MAX98357A + alto-falante 4 Ω"]
+  PHONE["Celular"]
 
   subgraph CLOUD["Internet · TLS · só quando necessário"]
     GEM["Gemini Live<br/>voz ↔ voz"]
@@ -74,7 +108,7 @@ flowchart TB
   CORE -.->|"TOKEN"| GAS
 ```
 
-### Caminho de uma pergunta
+### Uma conversa, do silêncio ao “sim”
 
 ```mermaid
 sequenceDiagram
@@ -110,7 +144,7 @@ Detalhes em [`docs/software.md`](docs/software.md).
 | `site/` | [Guia de montagem interativo](https://samuelbkuchert8.github.io/voyager/site/) (GitHub Pages) |
 | `docs/` | Documentação: hardware, montagem, software, configuração, problemas |
 
-## Começo rápido
+## Começar
 
 1. Monte o hardware pelo [guia interativo de montagem](https://samuelbkuchert8.github.io/voyager/site/).
 2. Instale o **VS Code** e a extensão **PlatformIO**.
@@ -145,4 +179,7 @@ Código aberto sob a licença MIT ([`LICENSE`](LICENSE)). Os modelos e serviços
 
 ---
 
-Projeto de TCC de **Samuel Bado Kuchert**, Engenharia da Computação, FSG, 2026.
+<p align="center">
+  <img src="site/img/favicon.svg" width="28" alt=""><br>
+  Projeto de TCC de <b>Samuel Bado Kuchert</b> · Engenharia da Computação · FSG, Caxias do Sul · 2026
+</p>

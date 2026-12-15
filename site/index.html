@@ -492,76 +492,49 @@ code,.chk code,.log,.mapc svg text{font-family:"Inter",sans-serif!important}.log
 .topnav a.cta{background:#fff!important;color:var(--ink)!important;box-shadow:none!important}.topnav a.cta:hover{background:#ede9fe!important}
 </style>
 <div class="ap">
-<nav class="topnav" aria-label="Seções"><div class="in"><b><img class="nlogo" src="img/logo-branco.svg?v=2001" alt="Voyager"></b><span><a href="#privacidade">Privacidade</a><a href="#telas">Telas</a><a href="#clima">Clima</a><a href="#porque">Como funciona</a><a href="https://github.com/SamuelBKuchert8/voyager">GitHub</a><a class="cta" href="#montagem">Montar</a></span></div></nav>
+<nav class="topnav" aria-label="Seções"><div class="in"><b><img class="nlogo" src="img/logo-branco.svg?v=2001" alt="Voyager"></b><span><a href="#conversa">Como funciona</a><a href="#confianca">Privacidade</a><a href="#telas">Telas</a><a href="#clima">Clima</a><a href="https://github.com/SamuelBKuchert8/voyager">GitHub</a><a class="cta" href="#montagem">Montar</a></span></div></nav>
 
 <header class="pn hero">
  <canvas id="cv" aria-hidden="true"></canvas>
  <div class="in2">
   <h1><img class="hlogo" src="img/logo-branco.svg?v=2001" alt="Voyager"></h1>
-  <p class="h2s">A assistente de voz que não escuta você.</p>
-  <p class="lead">Reconhece o próprio nome dentro da placa. Só depois disso se conecta. Código aberto, do fio ao firmware.</p>
-  <div class="btns"><a class="btn w" href="#montagem">Montar a minha</a><a class="btn g" href="#telas">Ver as telas</a></div>
+  <p class="h2s">A assistente de voz que só ouve quando você chama.</p>
+  <p class="lead">Ela reconhece o próprio nome na placa, sem internet. Só depois do “Voyager” ela se conecta. Código aberto, do fio ao firmware.</p>
+  <div class="btns"><a class="btn w" href="#montagem">Montar a minha</a><a class="btn g" href="#conversa">Ver como funciona</a></div>
  </div>
  <p class="say2" id="say">“Voyager”</p>
 </header>
 
-<section class="pn d mesa">
- <img class="st" src="img/desktop.png?v=1746" alt="" aria-hidden="true">
- <div class="in2">
-  <h2 class="big">Uma tela que mostra quem está ouvindo.</h2>
-  <p class="lead">Repouso, ouvindo, falando. A tela de 2,4" muda no instante em que ela ouve o nome.</p>
-  <div class="dv" aria-label="A tela da Voyager"><div class="sc" id="hxS">
-   <img class="on" src="telas/idle_noite.webp?v=1746" alt="Tela de repouso à noite: hora, a Voyager em órbita e a Terra">
-   <img src="telas/listen.webp?v=1746" alt="Tela ouvindo, depois de ouvir Voyager">
-   <img src="telas/speak.webp?v=1746" alt="Tela falando, com as ondas da resposta">
-   <img src="telas/idle.webp?v=1746" alt="Tela de repouso de dia">
-  </div></div>
-  <div class="dots3" id="hxL" aria-hidden="true"><span class="on">Repouso</span><span>Ouvindo</span><span>Falando</span><span>Dia</span></div>
+<section class="cv" id="conversa">
+ <div class="cv-hd"><h2 class="big">Uma conversa, do silêncio ao “sim”.</h2><p class="lead">Role a página: a tela e o monitor serial mostram cada momento, um passo por vez.</p></div>
+ <div class="cv-run" id="cvRun">
+  <div class="cv-stage">
+   <figure class="cv-dev" aria-hidden="true"><div class="cv-case"><div class="cv-scr" id="cvScr"><img class="on" src="telas/idle_noite.webp?v=1746" alt=""><img src="telas/listen.webp?v=1746" alt=""><img src="telas/listen.webp?v=1746" alt=""><img src="telas/think.webp?v=1746" alt=""><img src="telas/speak.webp?v=1746" alt=""><img src="telas/agenda.webp?v=1746" alt=""></div></div><figcaption>Telas reais do firmware, na tela de 2,4"</figcaption></figure>
+   <div class="cv-side">
+    <ol class="cv-rail" aria-label="Passos da conversa"><li><button type="button" data-go="0" aria-current="true"><i>1</i>Silêncio</button></li><li><button type="button" data-go="1"><i>2</i>O nome</button></li><li><button type="button" data-go="2"><i>3</i>Você fala</button></li><li><button type="button" data-go="3"><i>4</i>Pensando</button></li><li><button type="button" data-go="4"><i>5</i>Falando</button></li><li><button type="button" data-go="5"><i>6</i>O seu “sim”</button></li></ol>
+    <div class="cv-steps"><article class="cv-step on" data-s="0"><img class="cv-mini" src="telas/idle_noite.webp?v=1746" alt="" loading="lazy"><p class="cv-n"><i>1</i>Silêncio</p><h3>Nada sai da placa.</h3><p class="cv-p">Conversa na sala, TV ligada, música tocando. O microfone analisa o som em pedaços de 30 ms e descarta na hora.</p><div class="cv-log"><span class="x">… nenhuma linha, nenhuma conexão</span></div></article><article class="cv-step" data-s="1"><img class="cv-mini" src="telas/listen.webp?v=1746" alt="" loading="lazy"><p class="cv-n"><i>2</i>O nome</p><h3>Ela reconhece o “Voyager”.</h3><p class="cv-p">Um modelo de 61 kB, dentro do ESP32-S3, confirma a palavra. Só agora a conexão com o Gemini abre.</p><div class="cv-log"><span class="t">19:02:11</span> <span class="w">[WAKE]</span> "Voyager" detectada localmente (prob=0.81)</div></article><article class="cv-step" data-s="2"><img class="cv-mini" src="telas/listen.webp?v=1746" alt="" loading="lazy"><p class="cv-n"><i>3</i>Você fala</p><h3>A voz vai enquanto você fala.</h3><p class="cv-p">O pedido segue em tempo real, sem esperar você terminar a frase.</p><div class="cv-log"><span class="t">19:02:15</span> [S3] Comando: "Marca dentista sexta às dez."</div></article><article class="cv-step" data-s="3"><img class="cv-mini" src="telas/think.webp?v=1746" alt="" loading="lazy"><p class="cv-n"><i>4</i>Pensando</p><h3>0,65 s de silêncio e ela responde.</h3><p class="cv-p">Ela entende que você terminou e prepara a resposta.</p><div class="cv-log"><span class="t">19:02:16</span> [Live] fim da fala, aguardando resposta</div></article><article class="cv-step" data-s="4"><img class="cv-mini" src="telas/speak.webp?v=1746" alt="" loading="lazy"><p class="cv-n"><i>5</i>Falando</p><h3>Ela lê o pedido antes de agir.</h3><p class="cv-p">A resposta sai pelo alto-falante. Se tinha música, ela pausa e volta sozinha depois.</p><div class="cv-log"><span class="t">19:02:17</span> Voyager: Criar "Dentista" na sexta, 10h, confirma?</div></article><article class="cv-step" data-s="5"><img class="cv-mini" src="telas/agenda.webp?v=1746" alt="" loading="lazy"><p class="cv-n"><i>6</i>O seu “sim”</p><h3>Só então acontece.</h3><p class="cv-p">Criar, apagar ou enviar e-mail depende do seu “sim”. Depois disso, a conexão fecha.</p><div class="cv-log"><span class="t">19:02:19</span> [S3] Comando: "Sim."
+<span class="t">19:02:22</span> <span class="v">[AGENDA]</span> acao=evento_criar (HTTP 200): criado
+<span class="t">19:02:23</span> Voyager: Pronto, está na sua agenda.</div></article></div>
+   </div>
+  </div>
  </div>
-</section>
-
-<section class="pn d priv" id="privacidade">
- <div class="glow" aria-hidden="true"></div>
- <div class="in2">
-  <h2 class="big">0 bytes antes do nome.</h2>
-  <p class="lead">Uma rede neural de 61 kB escuta “Voyager” dentro do ESP32-S3. O som é analisado e descartado. A internet só entra na conversa depois da palavra.</p>
-  <div class="logs3" aria-label="Exemplos de conversa no monitor serial da Voyager"><div class="log"><div class="bar3"><i></i><i></i><i></i><b>Tarefa</b></div><div class="ln"><span class="x">… conversa na sala, TV ligada: nenhuma linha, nenhuma conexão</span>
-<span class="t">19:02:11</span> <span class="w">[WAKE] "Voyager" detectada localmente (prob=0.81)</span>
-<span class="t">19:02:15</span> [S3] Comando: <span class="q">"Cria uma tarefa pra comprar pilhas amanhã."</span>
-<span class="t">19:02:16</span> Voyager: Criar tarefa "Comprar pilhas" para amanhã, confirma?
-<span class="t">19:02:19</span> [S3] Comando: <span class="q">"Sim."</span>
-<span class="t">19:02:22</span> [AGENDA] acao=tarefa_criar em 2980 ms (HTTP 200): Tarefa criada
-<span class="t">19:02:23</span> Voyager: Pronto, está na sua lista para amanhã.</div></div><div class="log"><div class="bar3"><i></i><i></i><i></i><b>Agenda</b></div><div class="ln"><span class="x">… silêncio: nenhuma linha, nenhuma conexão</span>
-<span class="t">07:41:05</span> <span class="w">[WAKE] "Voyager" detectada localmente (prob=0.74)</span>
-<span class="t">07:41:08</span> [S3] Comando: <span class="q">"O que eu tenho hoje?"</span>
-<span class="t">07:41:10</span> [AGENDA] acao=agenda em 1840 ms (HTTP 200): 2 compromissos
-<span class="t">07:41:11</span> Voyager: Às 14h, reunião de equipe. Às 19h30, aula de inglês.
-<span class="t">07:41:16</span> [S3] Comando: <span class="q">"Marca dentista sexta às dez."</span>
-<span class="t">07:41:17</span> Voyager: Criar "Dentista" na sexta, 10h, confirma?</div></div><div class="log"><div class="bar3"><i></i><i></i><i></i><b>Clima e música</b></div><div class="ln"><span class="x">… música tocando pelo Bluetooth: a placa só escuta o nome</span>
-<span class="t">21:15:40</span> <span class="w">[WAKE] "Voyager" detectada localmente (prob=0.66)</span>
-<span class="t">21:15:43</span> [S3] Comando: <span class="q">"Vai chover amanhã de manhã?"</span>
-<span class="t">21:15:44</span> Voyager: Sim, chuva fraca até umas 10h, 14 graus. Leve guarda-chuva.
-<span class="t">21:15:49</span> [S3] Comando: <span class="q">"Pula essa música."</span>
-<span class="t">21:15:49</span> [TOQUE] -&gt; WROOM next
-<span class="t">21:15:50</span> Voyager: Pulei.</div></div></div>
-  <p class="logc">Exemplos de uso no formato do monitor serial da placa. Toda conversa começa com <code>[WAKE]</code>.</p>
- </div>
+ <p class="cv-note"><b>Limite honesto.</b> Depois do “Voyager”, a fala vai para o Gemini, do Google. Na cota gratuita, os termos permitem usar o conteúdo para melhorar produtos, inclusive com revisão humana. Clima e capas de álbum são buscados na internet, sem áudio.</p>
 </section>
 
 <section class="pn telas" id="telas">
  <div class="in2">
   <div class="hd">
-   <div><p class="chip"><i></i>Telas reais</p><h2 class="big">Capturadas do próprio firmware.</h2></div>
+   <div><p class="chip"><i></i>Telas reais</p><h2 class="big">Do jeito que aparecem na placa.</h2></div>
   </div>
   <div class="gal" id="gal">
-   <figure><p class="lb">Abertura</p><p class="tt">O logo e o cometinha enquanto ela liga tudo.</p><div class="fr"><img src="telas/abertura.webp?v=2001" alt="Tela de abertura da Voyager: logo no céu estrelado" loading="lazy"></div></figure>
+   <figure><p class="lb">Abertura</p><p class="tt">O logo enquanto ela conecta Wi-Fi, clima e agenda.</p><div class="fr"><img src="telas/abertura.webp?v=2001" alt="Tela de abertura da Voyager: logo no céu estrelado" loading="lazy"></div></figure>
    <figure><p class="lb">Repouso</p><p class="tt">Hora, clima e o próximo compromisso.</p><div class="fr"><img src="telas/idle.webp?v=1746" alt="Tela repouso da Voyager" loading="lazy"></div></figure>
    <figure><p class="lb">Ouvindo</p><p class="tt">Só aparece depois do nome.</p><div class="fr"><img src="telas/listen.webp?v=1746" alt="Tela ouvindo da Voyager" loading="lazy"></div></figure>
-   <figure><p class="lb">Pensando</p><p class="tt">0,65 s de silêncio fecha a sua fala.</p><div class="fr"><img src="telas/think.webp?v=1746" alt="Tela pensando da Voyager" loading="lazy"></div></figure>
+   <figure><p class="lb">Pensando</p><p class="tt">Depois de 0,65 s de silêncio, ela entende que você terminou.</p><div class="fr"><img src="telas/think.webp?v=1746" alt="Tela pensando da Voyager" loading="lazy"></div></figure>
    <figure><p class="lb">Falando</p><p class="tt">As ondas seguem a voz da resposta.</p><div class="fr"><img src="telas/speak.webp?v=1746" alt="Tela falando da Voyager" loading="lazy"></div></figure>
    <figure><p class="lb">Clima</p><p class="tt">O céu de agora e as próximas horas.</p><div class="fr"><img src="telas/weather.webp?v=1746" alt="Tela clima da Voyager" loading="lazy"></div></figure>
    <figure><p class="lb">Agenda</p><p class="tt">Seu Google Agenda, por categoria.</p><div class="fr"><img src="telas/agenda.webp?v=1746" alt="Tela agenda da Voyager" loading="lazy"></div></figure>
-   <figure><p class="lb">Música</p><p class="tt">O celular toca pela Voyager.</p><div class="fr"><img src="telas/music.webp?v=1746" alt="Tela música da Voyager" loading="lazy"></div></figure>
+   <figure><p class="lb">Música</p><p class="tt">Seu celular toca música pela caixa da Voyager.</p><div class="fr"><img src="telas/music.webp?v=1746" alt="Tela música da Voyager" loading="lazy"></div></figure>
   </div>
   <div class="gbar"><button type="button" class="gar" id="gP" aria-label="Tela anterior">‹</button><div class="gdots" id="gD" role="tablist" aria-label="Telas"></div><button type="button" class="gar" id="gN" aria-label="Próxima tela">›</button><button type="button" class="gplay" id="gPl" aria-label="Pausar">❚❚</button></div>
   <p class="logc gcap">Clique e arraste para o lado. Música, capa, clima e agenda com dados de exemplo.</p>
@@ -574,7 +547,7 @@ code,.chk code,.log,.mapc svg text{font-family:"Inter",sans-serif!important}.log
   <div class="cl">
    <div class="ct">
     <h2 class="big">Um dia inteiro no céu da tela.</h2>
-    <p class="lead">O fundo do repouso segue a hora e o tempo da sua cidade: o sol nasce, as nuvens passam, a chuva cai e, à noite, a Voyager vira a estrela do céu.</p>
+    <p class="lead">O fundo do repouso segue a hora e o tempo da sua cidade: o sol nasce, as nuvens passam, a chuva cai e, à noite, o planeta com a sonda rosa aparece no céu.</p>
     <div class="tlc" id="tlc" role="group" aria-label="Horário do dia"><button type="button" data-i="0" aria-pressed="true"><b>05:40</b><span>Madrugada</span></button><button type="button" data-i="1" aria-pressed="false"><b>06:35</b><span>Nascer do sol</span></button><button type="button" data-i="2" aria-pressed="false"><b>09:10</b><span>Manhã</span></button><button type="button" data-i="3" aria-pressed="false"><b>12:30</b><span>Meio-dia</span></button><button type="button" data-i="4" aria-pressed="false"><b>15:20</b><span>Nublado</span></button><button type="button" data-i="5" aria-pressed="false"><b>16:40</b><span>Chuva</span></button><button type="button" data-i="6" aria-pressed="false"><b>18:55</b><span>Pôr do sol</span></button><button type="button" data-i="7" aria-pressed="false"><b>19:45</b><span>Anoitecer</span></button><button type="button" data-i="8" aria-pressed="false"><b>22:40</b><span>Noite</span></button></div>
     <button type="button" class="btn g tlp" id="tlp" aria-pressed="true">Pausar</button>
    </div>
@@ -586,7 +559,7 @@ code,.chk code,.log,.mapc svg text{font-family:"Inter",sans-serif!important}.log
  <div class="in2">
   <div class="row">
    <div><p class="chip"><i></i>Por dentro</p><h2 class="big">Duas placas. Um cérebro e uma voz.</h2><p class="lead">O ESP32-S3 escuta, pensa e desenha a tela. O ESP32-WROOM cuida do som e do Bluetooth.</p></div>
-   <img class="cubes" src="img/boards.png?v=1746" alt="" aria-hidden="true">
+   <svg class="brd" viewBox="0 0 260 150" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="20" width="96" height="110" rx="8"/><rect x="26" y="40" width="60" height="44" rx="4"/><path d="M8 34h-4M8 48h-4M8 62h-4M8 76h-4M8 90h-4M8 104h-4M104 34h4M104 48h4M104 62h4M104 76h4M104 90h4M104 104h4"/><text x="56" y="112" fill="currentColor" stroke="none" font-size="12" text-anchor="middle" font-family="Inter,sans-serif">ESP32-S3</text><rect x="156" y="20" width="96" height="110" rx="8"/><rect x="174" y="40" width="60" height="44" rx="4"/><path d="M152 34h4M152 48h4M152 62h4M152 76h4M152 90h4M152 104h4M252 34h4M252 48h4M252 62h4M252 76h4M252 90h4M252 104h4"/><text x="204" y="112" fill="currentColor" stroke="none" font-size="12" text-anchor="middle" font-family="Inter,sans-serif">WROOM</text><path class="w" d="M112 56h36M112 66h36M112 76h36"/><circle class="p" cx="130" cy="56" r="3"/></svg>
   </div>
   <div class="tbl">
    <div><small>Wake word</small><b>61 kB</b><span>de rede neural para a palavra “Voyager”, rodando na placa</span></div>
@@ -597,24 +570,12 @@ code,.chk code,.log,.mapc svg text{font-family:"Inter",sans-serif!important}.log
  </div>
 </section>
 
-<section class="pn porque" id="porque">
- <div class="in2">
-  <p class="chip"><i></i>Por que funciona</p>
-  <h2 class="big">A IA sugere. A placa autoriza.</h2>
-  <div class="pts">
-   <div><div class="ob"><img src="img/gear.png?v=1746" alt="" aria-hidden="true"></div><h3>Cabe no microcontrolador.</h3><p>O modelo da wake word tem 61 kB e roda em tempo real. Não é preciso mandar som para fora para saber se alguém chamou.</p></div>
-   <div><div class="ob"><img src="img/switch.png?v=1746" alt="" aria-hidden="true"></div><h3>O código mostra a ordem.</h3><p>A conexão com o Gemini (<code>live_pre_start</code>) só é chamada depois da detecção. Antes disso, não existe caminho de rede para o áudio.</p></div>
-   <div><div class="ob"><img src="img/message.png?v=1746" alt="" aria-hidden="true"></div><h3>O “sim” é da placa.</h3><p>Enviar e-mail, apagar ou criar só acontece com a mesma ação da prévia e um “sim” curto, dito depois dela. Um e-mail malicioso não fala pelo seu microfone.</p></div>
-   <div><div class="ob"><img src="img/bookmark.png?v=1746" alt="" aria-hidden="true"></div><h3>Seus dados, sua conta.</h3><p>Sem servidor intermediário. Agenda, Tarefas e Gmail passam por um script na conta Google de quem montou.</p></div>
-  </div>
-  <p class="honest2"><b>Limites.</b> Depois do “Voyager”, a fala vai para o Gemini, do Google. Na cota gratuita, os termos permitem usar o conteúdo para melhorar produtos, inclusive com revisão humana. Quando a própria Voyager faz uma pergunta, ela espera a resposta por alguns segundos sem pedir o nome de novo. Clima e capas são buscados na internet, sem áudio.</p>
- </div>
-</section>
+<section class="pr4" id="confianca"><div class="in2"><h2 class="big">A IA sugere. A placa autoriza.</h2><div class="pr4-g"><div><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="12" y="12" width="24" height="24" rx="4"/><path d="M18 12V6M24 12V6M30 12V6M18 42v-6M24 42v-6M30 42v-6M12 18H6M12 24H6M12 30H6M42 18h-6M42 24h-6M42 30h-6"/><path d="M17 24h2.5l2-4 3 8 2-4H31"/><circle class="p" cx="31" cy="17" r="2.2"/></svg><h3>Cabe no microcontrolador.</h3><p>O modelo da wake word tem 61 kB e roda em tempo real. Não precisa mandar som para fora para saber se alguém chamou.</p></div><div><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 24h3M12 18v12M17 14v20M22 20v8"/><path d="M30 24h4"/><path d="M38 20.5a6 6 0 0 1 0 7M41.5 17a11 11 0 0 1 0 14"/><circle class="p" cx="27" cy="24" r="2.4"/></svg><h3>Primeiro o nome, depois a internet.</h3><p>A conexão com o Gemini só abre depois que a placa reconhece o “Voyager”. Antes disso, o áudio não tem caminho para a rede.</p></div><div><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 12a4 4 0 0 1 4-4h24a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4H22l-8 7v-7h-2a4 4 0 0 1-4-4z"/><path d="M17 20l5 5 9-9"/><circle class="p" cx="38" cy="8" r="2.4"/></svg><h3>Ações só com o seu “sim”.</h3><p>Antes de enviar um e-mail, apagar ou criar algo, ela lê o pedido em voz alta. Um e-mail com instruções escondidas não consegue agir sozinho.</p></div><div><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="17" cy="24" r="8"/><path d="M25 24h17M36 24v6M41 24v4"/><circle class="p" cx="17" cy="24" r="2.4"/></svg><h3>Seus dados, sua conta.</h3><p>Sem servidor no meio. Agenda, Tarefas e Gmail passam por um script na conta Google de quem montou.</p></div></div></div></section>
 
 <section class="pn cta">
  <div class="in2 cta2">
-  <h2 class="big">Monte a sua com jumpers e uma tarde.</h2>
-  <p class="lead">Seis etapas, um fio por vez. O guia marca o que já foi ligado e guarda no seu navegador.</p>
+  <h2 class="big">Monte a sua em uma tarde, só com jumpers.</h2>
+  <p class="lead">Seis etapas, um fio por vez. O guia marca cada fio ligado e lembra onde você parou.</p>
   <ol class="jmp" aria-label="Etapas da montagem"><li style="--c:#e0a33f"><i aria-hidden="true"></i><b>Placas</b><span data-st="1">4 fios</span></li><li style="--c:#d0678f"><i aria-hidden="true"></i><b>S3 ↔ WROOM</b><span data-st="2">3 fios</span></li><li style="--c:#5b84d6"><i aria-hidden="true"></i><b>Tela 2,4"</b><span data-st="3">9 fios</span></li><li style="--c:#3aa7a9"><i aria-hidden="true"></i><b>Touch</b><span data-st="4">5 fios</span></li><li style="--c:#43b07c"><i aria-hidden="true"></i><b>Microfone</b><span data-st="5">6 fios</span></li><li style="--c:#9177d6"><i aria-hidden="true"></i><b>Som</b><span data-st="6">7 fios</span></li></ol>
   <div class="btns"><a class="btn w" href="#montagem">Começar a montagem</a><a class="btn g" href="https://github.com/SamuelBKuchert8/voyager">Ver o código</a></div>
  </div>
@@ -716,8 +677,6 @@ addEventListener('pointerup',()=>{drag=null;sv.classList.remove('panning')});
 sv.addEventListener('click',e=>{if(moved){e.stopPropagation();e.preventDefault();moved=false}},true);
 let pd=0;sv.addEventListener('touchmove',e=>{if(e.touches.length!==2)return;e.preventDefault();const d=Math.hypot(e.touches[0].clientX-e.touches[1].clientX,e.touches[0].clientY-e.touches[1].clientY);if(pd)zoom(pd/d,(e.touches[0].clientX+e.touches[1].clientX)/2,(e.touches[0].clientY+e.touches[1].clientY)/2);pd=d},{passive:false});sv.addEventListener('touchend',()=>pd=0);
 });
-const imgs=[...document.querySelectorAll('#hxS img')];let k=0;
-const lbs=[...document.querySelectorAll('#hxL span')];setInterval(()=>{imgs[k].classList.remove('on');lbs[k]&&lbs[k].classList.remove('on');k=(k+1)%imgs.length;imgs[k].classList.add('on');lbs[k]&&lbs[k].classList.add('on')},3200);
 }
 </script>
 
@@ -827,7 +786,7 @@ const lbs=[...document.querySelectorAll('#hxL span')];setInterval(()=>{imgs[k].c
     <h2 class="big">Montagem</h2>
     <p class="lead">Sem protoboard: cada fio vai direto de um pino ao outro, com jumper fêmea-fêmea. Escolha uma etapa nas abas ou passe o mouse num componente do desenho: só os fios dele ficam acesos. Clique num pino para ver os detalhes.</p>
    </div>
-   <img class="mico" src="img/boards.png?v=1810" alt="" aria-hidden="true">
+   <svg class="brd mico" viewBox="0 0 260 150" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="20" width="96" height="110" rx="8"/><rect x="26" y="40" width="60" height="44" rx="4"/><path d="M8 34h-4M8 48h-4M8 62h-4M8 76h-4M8 90h-4M8 104h-4M104 34h4M104 48h4M104 62h4M104 76h4M104 90h4M104 104h4"/><text x="56" y="112" fill="currentColor" stroke="none" font-size="12" text-anchor="middle" font-family="Inter,sans-serif">ESP32-S3</text><rect x="156" y="20" width="96" height="110" rx="8"/><rect x="174" y="40" width="60" height="44" rx="4"/><path d="M152 34h4M152 48h4M152 62h4M152 76h4M152 90h4M152 104h4M252 34h4M252 48h4M252 62h4M252 76h4M252 90h4M252 104h4"/><text x="204" y="112" fill="currentColor" stroke="none" font-size="12" text-anchor="middle" font-family="Inter,sans-serif">WROOM</text><path class="w" d="M112 56h36M112 66h36M112 76h36"/><circle class="p" cx="130" cy="56" r="3"/></svg>
   </div>
   <div class="prep2" id="preparar">
    <h3>Antes dos fios: prepare o computador</h3>
@@ -863,11 +822,11 @@ const lbs=[...document.querySelectorAll('#hxL span')];setInterval(()=>{imgs[k].c
 <footer class="pn foot">
  <div class="in2">
   <div class="row">
-   <div><h2 class="big">Código aberto. R$ 0 por mês.</h2><p class="lead">Firmware, documentação, arquitetura e privacidade estão no repositório.</p><div class="btns"><a class="btn k" href="https://github.com/SamuelBKuchert8/voyager">Abrir no GitHub</a></div></div>
-   <img class="st2" src="img/code.png?v=1858" alt="" aria-hidden="true">
+   <div><h2 class="big">Código aberto. R$ 0 por mês.</h2><p class="lead">Firmware, documentação, arquitetura e privacidade estão no repositório.</p><div class="btns"><a class="btn w" href="https://github.com/SamuelBKuchert8/voyager">Abrir no GitHub</a></div></div>
+   
   </div>
-  <img class="flogo" src="img/logo-ink.svg?v=2001" alt="Voyager">
-  <p class="cred">Voyager, projeto de TCC de Engenharia da Computação (FSG, Caxias do Sul), por Samuel Bado Kuchert. Ícones 3D: Cedro, da comunidade Figma, baseados no Bootstrap Icons.</p>
+  <img class="flogo" src="img/logo-branco.svg?v=2001" alt="Voyager">
+  <p class="cred">Voyager, projeto de TCC de Engenharia da Computação (FSG, Caxias do Sul), por Samuel Bado Kuchert.</p>
  </div>
 </footer>
 </div>
@@ -1178,6 +1137,115 @@ const FAQ=[
 go(-1);
 }
 
+</script>
+<style>
+/* ===== v2100: a página inteira no céu da tela da placa ===== */
+html{scroll-snap-type:none!important}
+:root{--void:#05020f;--pink:#ff6fae;--vio3:#8f7cff;--mut2:#a99fcc;--line2:rgba(196,181,253,.14)}
+html,body{background:var(--void)!important}
+body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+ radial-gradient(1px 1px at 12% 18%,#fff9 50%,transparent 51%),radial-gradient(1px 1px at 74% 9%,#fff8 50%,transparent 51%),
+ radial-gradient(1.4px 1.4px at 33% 62%,#fff7 50%,transparent 51%),radial-gradient(1px 1px at 88% 44%,#fff6 50%,transparent 51%),
+ radial-gradient(1px 1px at 55% 83%,#fff6 50%,transparent 51%),radial-gradient(1.2px 1.2px at 7% 76%,#fff7 50%,transparent 51%),
+ radial-gradient(1px 1px at 46% 31%,#fff5 50%,transparent 51%),radial-gradient(1px 1px at 92% 87%,#fff6 50%,transparent 51%),
+ radial-gradient(1px 1px at 22% 92%,#fff5 50%,transparent 51%),radial-gradient(1px 1px at 64% 52%,#fff4 50%,transparent 51%),
+ radial-gradient(70% 50% at 85% 0%,rgba(91,56,200,.20),transparent 70%),radial-gradient(60% 40% at 0% 100%,rgba(255,111,174,.06),transparent 70%),var(--void)}
+.pn.d,.pn.telas,.pn.cta,.pn.foot,.pn.dentro,.pn.clima{background:transparent!important;color:#f3efff}
+.pn.d::before{display:none}
+.pn.hero{border-radius:0}
+.pn.telas .big,.pn.foot .big,.pn.cta .big{color:#fff}
+.pn .lead{color:var(--mut2)}
+/* separador em forma de órbita entre as seções */
+.pn.telas,.pn.clima,.pn.dentro,.pr4,.pn.cta,.pn.foot,.cv{position:relative}
+.pn.telas::after,.pn.clima::after,.pn.dentro::after,.pr4::after,.cv::after{content:"";position:absolute;left:8%;right:8%;bottom:0;height:1px;background:linear-gradient(90deg,transparent,rgba(196,181,253,.25) 30%,rgba(255,111,174,.45) 50%,rgba(196,181,253,.25) 70%,transparent)}
+.chip{background:rgba(143,124,255,.14)!important;color:#ddd6fe!important;box-shadow:inset 0 0 0 1px rgba(196,181,253,.22)}
+
+/* conversa: palco fixo, um passo por vez */
+.cv{padding:clamp(100px,12vw,160px) 0 clamp(70px,8vw,110px)}
+.cv-hd{max-width:1240px;margin:0 auto;padding:0 clamp(22px,4vw,48px)}
+.cv-hd .big{color:#fff;max-width:16ch}
+.cv-run{position:relative;height:calc(6 * 75vh + 100vh);margin-top:clamp(20px,4vh,40px)}
+.cv-stage{position:sticky;top:0;height:100vh;height:100svh;max-width:1240px;margin:0 auto;padding:90px clamp(22px,4vw,48px) 30px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(32px,5vw,80px);align-items:center}
+.cv-case{position:relative;border-radius:30px;padding:18px 18px 26px;background:linear-gradient(160deg,#241a47,#120a2b 60%,#0b0620);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),inset 0 0 0 1px rgba(196,181,253,.12),0 40px 80px -30px rgba(91,56,200,.55)}
+.cv-case::after{content:"";position:absolute;left:50%;bottom:10px;width:34px;height:4px;margin-left:-17px;border-radius:4px;background:rgba(196,181,253,.18)}
+.cv-scr{position:relative;aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:#000}
+.cv-scr img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .5s}
+.cv-scr img.on{opacity:1}
+.cv-dev{margin:0}.cv-dev figcaption{margin-top:14px;color:var(--mut2);font-size:14px;text-align:center}
+.cv-side{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:center}
+.cv-rail{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;position:relative}
+.cv-rail::before{content:"";position:absolute;left:14px;top:16px;bottom:16px;width:1.5px;background:var(--line2)}
+.cv-rail button{display:flex;align-items:center;gap:10px;background:none;border:0;color:#7d73a5;font:600 13.5px "Inter",sans-serif;padding:5px 0;cursor:pointer;text-align:left;white-space:nowrap}
+.cv-rail i{position:relative;width:29px;height:29px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:13px;background:var(--void);box-shadow:inset 0 0 0 1.5px rgba(196,181,253,.3);transition:.3s}
+.cv-rail button.done i{color:#ddd6fe;box-shadow:inset 0 0 0 1.5px rgba(255,111,174,.5)}
+.cv-rail button[aria-current=true]{color:#fff}
+.cv-rail button[aria-current=true] i{background:var(--pink);color:#fff;box-shadow:0 0 18px rgba(255,111,174,.6)}
+.cv-steps{position:relative;min-height:380px}
+.cv-step{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;opacity:0;transform:translateY(18px);transition:opacity .45s,transform .45s;pointer-events:none}
+.cv-step.on{opacity:1;transform:none;pointer-events:auto}
+.cv-mini{display:none}
+.cv-n{display:flex;align-items:center;gap:10px;font:600 15px "Space Grotesk",sans-serif;color:var(--pink);margin:0 0 12px}
+.cv-n i{display:none}
+.cv-step h3{font-size:clamp(30px,3.2vw,44px);letter-spacing:-.02em;color:#fff;line-height:1.05}
+.cv-p{color:var(--mut2);margin:14px 0 0;max-width:36ch;font-size:clamp(17px,1.4vw,19px)}
+.cv-log{margin-top:22px;border-radius:14px;padding:14px 16px;background:rgba(5,2,15,.75);box-shadow:inset 0 0 0 1px var(--line2);font:13.5px/1.7 ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;color:#d9d2f5;white-space:pre-wrap;overflow-wrap:anywhere}
+.cv-log .t{color:#6f6596}.cv-log .w{color:var(--pink)}.cv-log .v{color:#9be7c4}.cv-log .x{color:#6f6596;font-style:italic}
+.cv-note{max-width:1144px;margin:clamp(30px,5vw,60px) auto 0;padding:22px 24px;border-radius:18px;background:rgba(143,124,255,.07);box-shadow:inset 0 0 0 1px var(--line2);color:var(--mut2);font-size:15.5px}
+@media(max-width:1240px){.cv-note{margin-left:clamp(22px,4vw,48px);margin-right:clamp(22px,4vw,48px)}}
+@media(max-width:900px){
+ .cv-run{height:auto}.cv-stage{position:static;height:auto;display:block;padding:10px clamp(22px,4vw,48px) 0}
+ .cv-dev,.cv-rail{display:none}.cv-side{display:block}
+ .cv-steps{min-height:0}.cv-step{position:static;opacity:1;transform:none;padding:34px 0;pointer-events:auto}
+ .cv-mini{display:block;width:100%;max-width:440px;aspect-ratio:4/3;object-fit:cover;border-radius:12px;margin:0 0 22px;box-shadow:0 0 0 8px #1b1238,0 0 0 9px rgba(196,181,253,.16)}
+ .cv-n i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:var(--pink);color:#fff;font-style:normal;font-size:13px}}
+
+/* princípios com ícones de traço */
+.pr4 .big{color:#fff}
+.pr4-g{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(24px,3vw,40px);margin-top:clamp(44px,6vw,80px)}
+.pr4-g>div{padding-top:26px;border-top:1px solid var(--line2)}
+.pr4 svg{width:46px;height:46px;display:block;color:#c4b5fd;margin-bottom:22px}
+.pr4 svg .p,.brd .p{fill:var(--pink);stroke:none}
+.pr4 h3{font-size:21px;color:#fff}
+.pr4 p{color:var(--mut2);font-size:15.5px;margin:10px 0 0}
+@media(max-width:980px){.pr4-g{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.pr4-g{grid-template-columns:1fr}}
+
+/* por dentro: ficha técnica com as placas em traço */
+.dentro .brd{width:clamp(220px,26vw,380px);color:#c4b5fd;justify-self:center}
+.dentro .brd .w{stroke:var(--pink)}
+.dentro .tbl>div{background:rgba(143,124,255,.06)!important;box-shadow:inset 0 0 0 1px var(--line2)!important}
+
+/* telas: galeria no escuro */
+.gal figure{background:rgba(143,124,255,.06)!important;box-shadow:inset 0 0 0 1px var(--line2)!important}
+.gal .tt{color:#fff!important}
+.gal .lb{background:rgba(143,124,255,.18)!important;color:#ddd6fe!important}
+.pn .logc,.gcap{color:var(--mut2)!important}
+.gdots{background:rgba(143,124,255,.12)!important;box-shadow:inset 0 0 0 1px var(--line2)!important}
+.gdots button{background:#5d5288!important}.gdots button[aria-current=true]{background:#fff!important}
+
+/* montagem: folha clara de manual, solta no céu */
+.pn.mt,.pn.guia{margin:0 12px 12px!important;border-radius:28px!important;max-width:none}
+/* rodapé */
+.pn.mt .lead{color:#625a7c}
+.pn.mt .brd{filter:none!important;color:#4c1d95;width:clamp(160px,16vw,240px)}
+.pn.mt .brd .p{fill:#db2777}.pn.mt .brd .w{stroke:#db2777}
+.foot .cred{color:var(--mut2);border-top-color:var(--line2)!important}.foot .cred a{color:#fff}
+.foot .flogo{height:auto!important;width:min(520px,80%)!important;margin:64px 0 0!important}
+</style>
+<script>
+/* conversa: o passo muda conforme a rolagem dentro do palco fixo; só um texto aparece por vez */
+{
+const run=document.getElementById('cvRun');
+if(run){
+const st=[...run.querySelectorAll('.cv-step')],im=[...run.querySelectorAll('.cv-scr img')],bt=[...run.querySelectorAll('.cv-rail button')],N=st.length;
+let cur=-1;
+const show=n=>{if(n===cur)return;cur=n;st.forEach((s,i)=>s.classList.toggle('on',i===n));im.forEach((m,i)=>m.classList.toggle('on',i===n));
+ bt.forEach((b,i)=>{b.setAttribute('aria-current',i===n);b.classList.toggle('done',i<n)})};
+const pin=()=>matchMedia('(min-width:901px)').matches;
+const upd=()=>{if(!pin())return;const r=run.getBoundingClientRect(),span=r.height-innerHeight;const p=Math.min(.9999,Math.max(0,-r.top/span));show(Math.floor(p*N))};
+addEventListener('scroll',upd,{passive:true});addEventListener('resize',upd);upd();if(cur<0)show(0);
+bt.forEach((b,i)=>b.onclick=()=>{const top=run.getBoundingClientRect().top+scrollY,span=run.offsetHeight-innerHeight;scrollTo({top:top+span*(i+.5)/N,behavior:'smooth'})});
+}}
 </script>
 </body>
 </html>
