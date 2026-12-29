@@ -141,12 +141,12 @@ Detalhes em [`docs/software.md`](docs/software.md).
 | `firmware/s3/` | Projeto PlatformIO do ESP32-S3 (assistente, tela, wake word) |
 | `firmware/wroom/` | Projeto PlatformIO do ESP32-WROOM (áudio e Bluetooth) |
 | `ponte_agenda/` | Script do Google Apps Script (Agenda, Tarefas, Gmail) |
-| `site/` | [Guia de montagem interativo](https://samuelbkuchert8.github.io/voyager/site/) (GitHub Pages) |
+| `site/` | [Guia de montagem interativo](https://samuelbkuchert8.github.io/voyager/site/montagem.html) (GitHub Pages) |
 | `docs/` | Documentação: hardware, montagem, software, configuração, problemas |
 
 ## Começar
 
-1. Monte o hardware pelo [guia interativo de montagem](https://samuelbkuchert8.github.io/voyager/site/).
+1. Monte o hardware pelo [guia interativo de montagem](https://samuelbkuchert8.github.io/voyager/site/montagem.html).
 2. Instale o **VS Code** e a extensão **PlatformIO**.
 3. Em `firmware/s3/include/`, copie `secrets.example.h` para `secrets.h` e preencha o Wi-Fi e as chaves (o passo a passo está em [`docs/configuracao.md`](docs/configuracao.md)).
 4. Grave primeiro o `firmware/wroom` e depois o `firmware/s3`.

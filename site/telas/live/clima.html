@@ -1,0 +1,258 @@
+<!doctype html><html><head><script>/* no site, as telas da placa sempre animam */(()=>{const m=window.matchMedia.bind(window);window.matchMedia=q=>/reduced-motion/.test(q)?m('not all'):m(q)})()</script><meta charset="utf-8">
+<style>@font-face{font-family:"Space Grotesk";src:url(../../fonts/space-grotesk.woff2) format("woff2");font-weight:300 700}
+@font-face{font-family:"Inter";src:url(../../fonts/inter.woff2) format("woff2");font-weight:100 900}
+@font-face{font-family:"Sora";src:url(../../fonts/inter.woff2) format("woff2");font-weight:100 900}
+[data-ref=prevRef]{display:none!important}</style>
+
+
+<style>
+body{margin:0;background:#020103}
+a{color:#E4DEF6}a:hover{color:#FFFFFF}
+</style>
+<script>
+class DCLogic{constructor(){this.props={};this.state={};}setState(s,cb){Object.assign(this.state,s);cb&&cb();}forceUpdate(){}}
+</script></head><body>
+<template id="T">
+<div style="width: 640px; height: 480px; position: relative; overflow: hidden; background: #020103; font-family: Inter, system-ui, sans-serif; color: #F3EEFB">
+<canvas data-ref="cvRef" width="640" height="480" style="position: absolute; inset: 0; width: 640px; height: 480px" role="img" aria-label="Esfera de vidro com a cor do tempo e um arco de néon da mínima até a máxima do dia, aceso até a temperatura de agora"></canvas>
+<div style="position: absolute; left: 12px; top: 12px; display: flex; align-items: center; gap: 6px">
+<a href="EcoInicio9Dia.dc.html" aria-label="Voltar" style="width: 44px; height: 44px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(201, 192, 230, 0.35); border-radius: 22px; color: #E4DEF6">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg>
+</a>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#C9C0E6" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-left: 8px"><path d="M12 21s-6.5-6.2-6.5-11a6.5 6.5 0 0 1 13 0c0 4.8-6.5 11-6.5 11z"></path><circle cx="12" cy="10" r="2.3"></circle></svg>
+<span style="font-size: 18px; font-weight: 500; color: #E4DEF6">Caxias do Sul</span>
+</div>
+<span style="position: absolute; left: 47px; top: 262px; width: 60px; text-align: center; font-size: 17px; font-weight: 500; color: #9FC4FF">{{minTxt}}</span>
+<span style="position: absolute; left: 233px; top: 262px; width: 60px; text-align: center; font-size: 17px; font-weight: 500; color: #FFB27A">{{maxTxt}}</span>
+<div style="position: absolute; left: 318px; top: 76px; width: 310px; display: flex; flex-direction: column; gap: 6px">
+<p style="margin: 0; font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 112px; line-height: 1; font-weight: 500; letter-spacing: -0.03em; color: #F6F2FF">{{atualTxt}}</p>
+<p style="margin: 0; font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 26px; line-height: 1.25; font-weight: 500; color: #F3EEFB">{{cond}}</p>
+<p style="margin: 0; font-size: 17px; line-height: 1.4; color: #B9B0D6">Sensação {{sensTxt}}</p>
+</div>
+<div style="position: absolute; left: 32px; right: 32px; top: 304px; height: 44px; display: flex; justify-content: space-between; align-items: center">
+<span style="font-size: 16px; color: #CFC7E8">{{resumo}}</span>
+<a href="#" style="height: 44px; display: flex; align-items: center; gap: 4px; font-size: 16px; font-weight: 500; text-decoration: none">Próximos dias<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"></path></svg></a>
+</div>
+<div style="position: absolute; left: 32px; right: 32px; top: 350px; height: 1px; background: linear-gradient(90deg, rgba(123, 77, 255, 0), rgba(170, 140, 255, 0.55), rgba(255, 95, 208, 0))"></div>
+<div style="position: absolute; left: 32px; right: 32px; top: 362px; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 0; text-align: center">
+<sc-for list="{{ horas }}" as="h" hint-placeholder-count="6">
+<div style="display: flex; flex-direction: column; align-items: center; gap: 4px">
+<span style="font-size: 14px; line-height: 18px; color: #B3AACF">{{ h.lb }}</span>
+<sc-if value="{{ h.sol }}" hint-placeholder-val="{{ false }}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFC27A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"></circle><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"></path></svg></sc-if>
+<sc-if value="{{ h.parcial }}" hint-placeholder-val="{{ false }}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#E4DEF6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3v1.5M3 8h1.5M4.5 4.5l1 1M11.5 4.5l-1 1"></path><path d="M5.6 10.5A3.2 3.2 0 0 1 11 7.2"></path><path d="M8.5 19h9a3.3 3.3 0 0 0 .4-6.6 5 5 0 0 0-9.6 1.3A2.7 2.7 0 0 0 8.5 19z"></path></svg></sc-if>
+<sc-if value="{{ h.nuvem }}" hint-placeholder-val="{{ true }}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#E4DEF6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10.5a4,4 0 0,0 .5-8 6,6 0 0,0-11.6 1.5A3.3 3.3 0 0 0 7 18z"></path></svg></sc-if>
+<sc-if value="{{ h.chuva }}" hint-placeholder-val="{{ false }}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#E4DEF6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 15h10.5a4,4 0 0,0 .5-8 6,6 0 0,0-11.6 1.5A3.3 3.3 0 0 0 7 15z"></path><path d="M9 18l-1 2.5M13 18l-1 2.5M17 18l-1 2.5"></path></svg></sc-if>
+<sc-if value="{{ h.raio }}" hint-placeholder-val="{{ false }}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#E4DEF6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 15h10.5a4,4 0 0,0 .5-8 6,6 0 0,0-11.6 1.5A3.3 3.3 0 0 0 7 15z"></path><path d="M12.5 16l-2 3.5h3l-2 3.5"></path></svg></sc-if>
+<sc-if value="{{ h.lua }}" hint-placeholder-val="{{ false }}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#E4DEF6" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 14.5A8 8 0 1 1 9.5 4.5a6.5 6.5 0 0 0 10 10z"></path></svg></sc-if>
+<sc-if value="{{ h.por }}" hint-placeholder-val="{{ false }}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFC27A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18h18M7 18a5 5 0 0 1 10 0M12 6v3M4.9 10.9l1.6 1.6M19.1 10.9l-1.6 1.6M9.5 21.5L12 19l2.5 2.5"></path></svg></sc-if>
+<sc-if value="{{ h.nasc }}" hint-placeholder-val="{{ false }}"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#FFC27A" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18h18M7 18a5 5 0 0 1 10 0M12 6v3M4.9 10.9l1.6 1.6M19.1 10.9l-1.6 1.6M9.5 19.5L12 22l2.5-2.5"></path></svg></sc-if>
+<span style="font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 19px; line-height: 24px; font-weight: 500; color: #F6F2FF">{{ h.t }}</span>
+<span style="font-size: 13px; line-height: 17px; color: {{ h.popCor }}">{{ h.pop }}</span>
+</div>
+</sc-for>
+</div>
+</div>
+</template><div id="R"></div>
+<script>
+class Component extends DCLogic {
+  // PADRÃO ECO v3 — CLIMA (layout da v1: esfera à esquerda, temperatura grande à direita); arco de 240°
+  // da mínima (embaixo à esquerda) à máxima (embaixo à direita), aceso até agora. A cor da esfera vem do tempo,
+  // sempre com o mesmo nome padrão: Ensolarado, Parcialmente nublado, Nublado, Chuva, Tempestade, Céu limpo.
+  parado() { return (this.props.movimento ?? 'sempre') === 'sistema' && this.mq && this.mq.matches; }
+  start() {
+    if (this.running) return;
+    this.running = true;
+    if (this.t0 == null) this.t0 = performance.now();
+    this.mq = this.mq || window.matchMedia('(prefers-reduced-motion: reduce)');
+    const loop = () => { this.draw(); if (!this.parado()) this.raf = requestAnimationFrame(loop); else this.running = false; };
+    loop();
+  }
+  componentDidMount() { this.start(); }
+  componentDidUpdate() { if (!this.running) this.start(); }
+  componentWillUnmount() { cancelAnimationFrame(this.raf); this.running = false; }
+  tempo() { return this.props.tempo ?? 'Ensolarado'; }
+  // exemplo de dados por tempo: [agora, mínima, máxima]
+  dados(tp) {
+    return {
+      'Ensolarado': [26, 15, 28], 'Parcialmente nublado': [24, 15, 27], 'Nublado': [23, 14, 27],
+      'Chuva': [18, 15, 22], 'Tempestade': [19, 16, 25], 'Céu limpo (noite)': [17, 12, 26],
+    }[tp] || [23, 14, 27];
+  }
+  pal(tp) {
+    return {
+      'Ensolarado': { lg: ['#140602', '#3a1204', '#8a2e0a', '#e2621c', '#ffa640', '#ffd98a', '#fff1c9'],
+                 bl: [['255,255,255', 0.55], ['255,120,40', 0.45], ['255,80,120', 0.25], ['255,210,90', 0.35]], halo: '190,95,40' },
+      'Parcialmente nublado': { lg: ['#080605', '#1a130e', '#3d3330', '#8a6a55', '#d9a070', '#e8d6c0', '#f4efe8'],
+                 bl: [['255,255,255', 0.50], ['255,170,70', 0.35], ['140,150,185', 0.30], ['220,205,200', 0.15]], halo: '150,110,90' },
+      'Nublado': { lg: ['#050608', '#0f1218', '#252b38', '#4d5568', '#8f98aa', '#c8ced9', '#eceff4'],
+                 bl: [['255,255,255', 0.45], ['110,130,175', 0.35], ['165,145,200', 0.18], ['210,200,215', 0.15]], halo: '95,95,130' },
+      'Chuva':   { lg: ['#01030a', '#03102a', '#0a2f7a', '#1c6ad8', '#4fb2f0', '#9fd8ff', '#d8f1ff'],
+                 bl: [['255,255,255', 0.40], ['40,80,255', 0.50], ['60,200,255', 0.40], ['140,120,255', 0.20]], halo: '40,90,210' },
+      'Tempestade': { lg: ['#020106', '#07051a', '#16103a', '#2c2470', '#4a3f9e', '#7c6fc4', '#b3a8e0'],
+                 bl: [['255,255,255', 0.25], ['90,60,220', 0.45], ['160,70,220', 0.30], ['80,110,255', 0.20]], halo: '70,45,150' },
+      'Céu limpo (noite)': { lg: ['#010006', '#05031a', '#140c4a', '#2b2a8a', '#5560c8', '#9a8fe0', '#d0c4f5'],
+                 bl: [['255,255,255', 0.35], ['70,60,220', 0.50], ['190,90,230', 0.28], ['120,150,255', 0.18]], halo: '80,55,170' },
+    }[tp] || null;
+  }
+  build(tp) {
+    const W = 640, H = 480, cx = 170, cy = 196, R = 78, TAU = Math.PI * 2;
+    const P = this.pal(tp) || this.pal('Nublado');
+    let s = 23; const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+    const bg = document.createElement('canvas'); bg.width = W; bg.height = H;
+    const b = bg.getContext('2d');
+    b.fillStyle = '#020103'; b.fillRect(0, 0, W, H);
+    const luz = (x, y, r, cor, a) => {
+      const g = b.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, `rgba(${cor},${a})`); g.addColorStop(1, `rgba(${cor},0)`);
+      b.fillStyle = g; b.fillRect(0, 0, W, H);
+    };
+    luz(cx, cy, 300, P.halo, 0.30);
+    luz(470, 150, 300, '80,55,170', 0.14);    // o violeta do Eco atrás do texto           // halo atrás da esfera, na cor do tempo
+        luz(90, 70, 260, '40,70,200', 0.13);      // canto azul
+    luz(580, 420, 300, '160,60,150', 0.11);   // canto magenta
+    const v = b.createRadialGradient(320, 240, 180, 320, 240, 430);
+    v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,0.6)');
+    b.fillStyle = v; b.fillRect(0, 0, W, H);
+    const e = document.createElement('canvas'); e.width = W; e.height = H;
+    const o = e.getContext('2d');
+    const blob = (x, y, r, cor, a) => {
+      const g = o.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, `rgba(${cor},${a})`); g.addColorStop(1, `rgba(${cor},0)`);
+      o.fillStyle = g; o.fillRect(x - r, y - r, r * 2, r * 2);
+    };
+    o.save(); o.beginPath(); o.arc(cx, cy, R, 0, TAU); o.clip();
+    const lg = o.createLinearGradient(cx, cy - R, cx, cy + R);
+    [0, 0.28, 0.45, 0.58, 0.7, 0.82, 1].forEach((p, i) => lg.addColorStop(p, P.lg[i]));
+    o.fillStyle = lg; o.fillRect(0, 0, W, H);
+    o.globalCompositeOperation = 'lighter';
+    blob(cx + R * 0.42, cy - R * 0.25, R * 0.55, P.bl[0][0], P.bl[0][1]);
+    blob(cx - R * 0.45, cy - R * 0.05, R * 0.55, P.bl[1][0], P.bl[1][1]);
+    blob(cx - R * 0.2, cy + R * 0.45, R * 0.5, P.bl[2][0], P.bl[2][1]);
+    blob(cx + R * 0.35, cy + R * 0.5, R * 0.45, P.bl[3][0], P.bl[3][1]);
+    o.globalCompositeOperation = 'source-over';
+    const eg = o.createRadialGradient(cx - R * 0.05, cy - R * 0.22, 0, cx, cy - R * 0.2, R * 0.6);
+    eg.addColorStop(0, 'rgba(3,2,8,0.65)'); eg.addColorStop(1, 'rgba(3,2,8,0)');
+    o.fillStyle = eg; o.fillRect(0, 0, W, H);
+    o.restore();
+    const e2 = document.createElement('canvas'); e2.width = W; e2.height = H;
+    const o2 = e2.getContext('2d'); o2.filter = 'blur(6px)'; o2.drawImage(e, 0, 0);
+    const g = document.createElement('canvas'); g.width = W; g.height = H;
+    const gc = g.getContext('2d'), d = gc.createImageData(W, H);
+    for (let i = 0; i < d.data.length; i += 4) { const q = rnd() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = q; d.data[i + 3] = 14; }
+    gc.putImageData(d, 0, 0);
+    // gotas (chuva) e estrelas (noite) dentro da esfera: posições fixas, só a animação muda
+    const pts = Array.from({ length: 26 }, () => { const a = rnd() * TAU, r = Math.sqrt(rnd()) * R * 0.88; return [cx + Math.cos(a) * r, cy + Math.sin(a) * r, rnd()]; });
+    this.cache = { tp, bg, esf: e2, gr: g, pts };
+  }
+  draw() {
+    const el = this.el; if (!el) return;
+    if (this.t0 == null) this.t0 = performance.now();
+    const tp = this.tempo();
+    if (!this.cache || this.cache.tp !== tp) { this.build(tp); this.tIn = (performance.now() - this.t0) / 1000; }
+    const C = this.cache;
+    const t = this.parado() ? 10 : (performance.now() - this.t0) / 1000;
+    const cx = 170, cy = 196, R = 78, RA = 96, TAU = Math.PI * 2;
+    const ctx = el.getContext('2d');
+    ctx.globalCompositeOperation = 'source-over'; ctx.filter = 'none'; ctx.globalAlpha = 1;
+    ctx.drawImage(C.bg, 0, 0);
+    ctx.drawImage(C.esf, 0, 0);
+    ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, R - 4, 0, TAU); ctx.clip();
+    ctx.globalCompositeOperation = 'lighter';
+    const chuva = tp === 'Chuva' || tp === 'Tempestade';
+    if (chuva) {
+      ctx.strokeStyle = '#CFEFFF'; ctx.lineWidth = 1.2;
+      C.pts.forEach(([x, y, q]) => {
+        const yy = cy - R + ((y - (cy - R) + t * (70 + 40 * q)) % (2 * R));
+        ctx.globalAlpha = 0.3 + 0.3 * q;
+        ctx.beginPath(); ctx.moveTo(x, yy); ctx.lineTo(x - 2, yy + 8); ctx.stroke();
+      });
+    }
+    if (tp === 'Tempestade') {                                  // relâmpago a cada 4,5 s
+      const u = (t % 4.5), fl = u < 0.12 ? 1 : (u > 0.22 && u < 0.3 ? 0.6 : 0);
+      if (fl) {
+        ctx.globalAlpha = 0.35 * fl; ctx.fillStyle = '#E8E0FF'; ctx.fillRect(cx - R, cy - R, 2 * R, 2 * R);
+        ctx.globalAlpha = 0.9 * fl; ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(cx + 10, cy - R); ctx.lineTo(cx - 4, cy - 18); ctx.lineTo(cx + 8, cy - 14); ctx.lineTo(cx - 10, cy + 20); ctx.stroke();
+      }
+    } else if (tp === 'Céu limpo (noite)') {
+      ctx.fillStyle = '#FFFFFF';
+      C.pts.slice(0, 16).forEach(([x, y, q]) => {
+        if (y > cy + R * 0.2) return;
+        ctx.globalAlpha = 0.25 + 0.6 * (0.5 + 0.5 * Math.sin(t * (1.2 + q * 1.6) + q * 9));
+        ctx.fillRect(x - 0.9, y - 0.9, 1.8, 1.8);
+      });
+    } else if (!chuva) {
+      const quente = tp !== 'Nublado';
+      const a = t * (quente ? 0.35 : 0.12), hx = cx + Math.cos(a) * R * 0.38, hy = cy - R * 0.1 + Math.sin(a * 1.3) * R * 0.2;
+      const sg = ctx.createRadialGradient(hx, hy, 0, hx, hy, R * 0.7);
+      const cor = quente ? '255,220,140' : '230,235,245';
+      sg.addColorStop(0, `rgba(${cor},${quente ? 0.22 : 0.14})`); sg.addColorStop(1, `rgba(${cor},0)`);
+      ctx.globalAlpha = 1; ctx.fillStyle = sg; ctx.fillRect(cx - R, cy - R, 2 * R, 2 * R);
+    }
+    ctx.restore();
+    const [at, mn, mx] = this.dados(tp);
+    const fr = Math.max(0, Math.min(1, (at - mn) / Math.max(1, mx - mn)));
+    const ent = Math.min(1, (t - (this.tIn || 0)) / 1.4), ease = this.parado() ? 1 : 1 - Math.pow(1 - Math.max(0, ent), 3);
+    const a0 = Math.PI * 5 / 6, SW = Math.PI * 4 / 3, a1 = a0 + SW * fr * ease;
+    ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 1;
+    ctx.save(); ctx.beginPath(); ctx.arc(cx, cy, RA, a0, a0 + SW);
+    ctx.strokeStyle = 'rgba(255,255,255,0.13)'; ctx.lineWidth = 2.5; ctx.lineCap = 'round'; ctx.stroke(); ctx.restore();
+    let cg = '#B04DFF';
+    if (ctx.createConicGradient) {
+      cg = ctx.createConicGradient(a0, cx, cy);
+      cg.addColorStop(0, '#4F8BFF'); cg.addColorStop(0.22, '#9A5BFF'); cg.addColorStop(0.45, '#FF5FB0');
+      cg.addColorStop(0.667, '#FF9A3D'); cg.addColorStop(0.8, '#FF9A3D'); cg.addColorStop(1, '#4F8BFF');
+    }
+    const arco = (cor, w, a, blur) => {
+      ctx.save(); ctx.filter = `blur(${blur}px)`; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.arc(cx, cy, RA, a0, Math.max(a0 + 0.001, a1)); ctx.strokeStyle = cor; ctx.lineWidth = w; ctx.globalAlpha = a; ctx.stroke();
+      ctx.restore();
+    };
+    const pul = 0.5 + 0.5 * Math.sin(t * 1.6);
+    arco(cg, 18, 0.30 + 0.08 * pul, 12);
+    arco(cg, 7, 0.60, 3);
+    arco('#FFF6EE', 2.4, 0.9, 1);
+    const hx = cx + Math.cos(a1) * RA, hy = cy + Math.sin(a1) * RA;
+    const dg = ctx.createRadialGradient(hx, hy, 0, hx, hy, 20);
+    dg.addColorStop(0, 'rgba(255,255,255,.95)'); dg.addColorStop(0.3, `rgba(255,170,220,${0.45 + 0.2 * pul})`); dg.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = dg; ctx.beginPath(); ctx.arc(hx, hy, 20, 0, TAU); ctx.fill();
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(hx, hy, 3.5, 0, TAU); ctx.fill();
+    ctx.drawImage(C.gr, 0, 0);
+  }
+  renderVals() {
+    const tp = this.tempo();
+    const [at, mn, mx] = this.dados(tp);
+    const nome = tp === 'Céu limpo (noite)' ? 'Céu limpo' : tp;
+    const H = (lb, ic, t, pop) => ({ lb, t: ic === 'por' ? 'Pôr' : ic === 'nasc' ? 'Nasc.' : `${t}°`, pop: (ic === 'por' || ic === 'nasc') ? '·' : `${pop}%`,
+      popCor: (ic === 'por' || ic === 'nasc') ? 'transparent' : '#8FBEFF',
+      sol: ic === 'sol', parcial: ic === 'parcial', nuvem: ic === 'nuvem', chuva: ic === 'chuva', raio: ic === 'raio', lua: ic === 'lua', por: ic === 'por', nasc: ic === 'nasc' });
+    const horas = {
+      'Ensolarado': [H('Agora', 'sol', 26, 0), H('15h', 'sol', 27, 0), H('16h', 'sol', 28, 0), H('17h', 'parcial', 27, 5), H('18h', 'parcial', 25, 5), H('20h21', 'por')],
+      'Parcialmente nublado': [H('Agora', 'parcial', 24, 5), H('16h', 'parcial', 25, 5), H('17h', 'nuvem', 24, 10), H('18h', 'parcial', 23, 10), H('19h', 'parcial', 22, 5), H('20h21', 'por')],
+      'Nublado': [H('Agora', 'nuvem', 23, 10), H('19h', 'nuvem', 22, 15), H('20h21', 'por'), H('21h', 'chuva', 20, 40), H('22h', 'chuva', 19, 60), H('23h', 'chuva', 18, 55)],
+      'Chuva': [H('Agora', 'chuva', 18, 80), H('19h', 'chuva', 18, 85), H('20h21', 'por'), H('21h', 'chuva', 17, 70), H('22h', 'nuvem', 16, 40), H('23h', 'nuvem', 16, 30)],
+      'Tempestade': [H('Agora', 'raio', 19, 90), H('19h', 'raio', 18, 90), H('20h21', 'por'), H('21h', 'chuva', 17, 75), H('22h', 'chuva', 17, 60), H('23h', 'nuvem', 16, 30)],
+      'Céu limpo (noite)': [H('Agora', 'lua', 17, 0), H('23h', 'lua', 16, 0), H('0h', 'lua', 15, 0), H('1h', 'lua', 15, 0), H('2h', 'lua', 14, 0), H('5h52', 'nasc')],
+    }[tp] || [];
+    return {
+      cvRef: (el) => { this.el = el; if (el) { this.draw(); this.start(); } },
+      atualTxt: `${at}°`, minTxt: `${mn}°`, maxTxt: `${mx}°`, sensTxt: `${at - 1}°`, cond: nome, horas,
+      resumo: ({ 'Ensolarado': 'Sol até o fim da tarde', 'Parcialmente nublado': 'Sol entre nuvens à tarde', 'Nublado': 'Garoa fraca a partir das 21h', 'Chuva': 'Chuva até as 21h', 'Tempestade': 'Raios até as 20h, depois chuva', 'Céu limpo (noite)': 'Noite fresca e sem chuva' })[tp] || '',
+    };
+  }
+}
+
+function ev(e,s){try{return Function(...Object.keys(s),'return ('+e+')')(...Object.values(s));}catch(x){return '';}}
+function rnd(t,s){
+ t=t.replace(/<sc-for list="\{\{\s*([^}]+?)\s*\}\}" as="(\w+)"[^>]*>([\s\S]*?)<\/sc-for>/g,(m,l,a,inner)=>(ev(l,s)||[]).map(it=>rnd(inner,Object.assign({},s,{[a]:it}))).join(''));
+ t=t.replace(/<sc-if value="\{\{\s*([^}]+?)\s*\}\}"[^>]*>([\s\S]*?)<\/sc-if>/g,(m,e,inner)=>ev(e,s)?inner:'');
+ return t.replace(/\{\{\s*([^}]+?)\s*\}\}/g,(m,e)=>{const v=ev(e,s);return v==null?'':(typeof v==='object'||typeof v==='function')?'':v;});
+}
+const P={"tempo": {"editor": "enum", "options": ["Ensolarado", "Parcialmente nublado", "Nublado", "Chuva", "Tempestade", "Céu limpo (noite)"], "default": "Ensolarado", "section": "Tempo"}, "movimento": {"editor": "enum", "options": ["sempre", "sistema"], "default": "sempre", "section": "Simulação"}, "$preview": {"width": 640, "height": 480}};const props={};for(const k in P){if(k[0]!=='$')props[k]=P[k].default;}
+const q=new URLSearchParams(location.search);for(const [k,v] of q)props[k]=isNaN(+v)?v:+v;
+const c=new Component();c.props=props;const vals=c.renderVals?c.renderVals():{};
+document.getElementById('R').innerHTML=rnd(document.getElementById('T').innerHTML,vals);
+document.querySelectorAll('[data-ref]').forEach(el=>{const f=vals[el.dataset.ref];f&&f(el);});
+c.componentDidMount&&c.componentDidMount();window.__c=c;
+</script></body></html>

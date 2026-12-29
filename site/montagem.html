@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voyager · Guia de montagem</title>
+<meta name="description" content="Guia interativo de montagem da Voyager: ESP32-S3, ESP32-WROOM, tela touch de 2,4 polegadas, microfone INMP441 e amplificador MAX98357A, em 6 etapas e 34 ligações.">
+<meta name="theme-color" content="#070914">
+<meta property="og:title" content="Voyager · Guia de montagem">
+<meta property="og:image" content="https://samuelbkuchert8.github.io/voyager/site/img/og.jpg">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<style>
+@font-face{font-family:"Space Grotesk";src:url(fonts/space-grotesk.woff2) format("woff2");font-weight:300 700;font-display:swap}
+@font-face{font-family:"Inter";src:url(fonts/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{color-scheme:dark;--bg:#070914;--ink:#F3EEFB;--mut:#B8B0D4;--mut2:#8F87AB;--line:rgba(201,192,230,.16);--glass:rgba(255,255,255,.05);--hd:"Space Grotesk",system-ui,sans-serif;--ease:cubic-bezier(.23,1,.32,1);--pink:#FF5FD0;--lil:#C7ADFA}
+*{box-sizing:border-box;min-width:0}
+html{scrollbar-color:#3d3566 #070914;accent-color:#A950B7}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Inter",system-ui,sans-serif;overflow-x:clip}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.05;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+h1,h2,h3,h4{font-family:var(--hd);font-weight:600;letter-spacing:-.03em;line-height:1.05;margin:0;text-wrap:balance}
+p{margin:0;text-wrap:pretty}
+a{color:inherit}
+::selection{background:#7B4DFF;color:#fff}
+:focus-visible{outline:2px solid var(--lil);outline-offset:3px;border-radius:8px}
+code{font:.88em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:rgba(199,173,250,.12);padding:.1em .38em;border-radius:6px;color:#E4DBFF}
+.w{max-width:1280px;margin:0 auto;padding:0 clamp(20px,4vw,56px)}
+.lead{font-size:clamp(17px,1.35vw,20px);color:var(--mut);max-width:50ch;margin-top:18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 24px;border-radius:999px;font:600 15px var(--hd);text-decoration:none;border:0;cursor:pointer;color:var(--ink);background:var(--glass);box-shadow:inset 0 0 0 1px var(--line);transition:transform .16s var(--ease),background .2s}
+@media(hover:hover) and (pointer:fine){.btn:hover{transform:translateY(-2px);background:rgba(255,255,255,.1)}.btn.pr:hover{background:#fff}}
+.btn:active{transform:scale(.97)}
+.btn.pr{background:#F3EEFB;color:#120e1f;box-shadow:0 10px 40px -12px rgba(199,173,250,.9)}
+.btn.sm{min-height:40px;padding:0 16px;font-size:14px}
+.btn:disabled{opacity:.4;cursor:default;transform:none}
+.skip{position:absolute;left:12px;top:-60px;z-index:60;padding:13px 18px;border-radius:12px;background:#F3EEFB;color:#120e1f;font:600 15px var(--hd);text-decoration:none}
+.skip:focus{top:12px}
+
+/* navegação: a mesma do site */
+nav.top{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:40;width:min(1240px,calc(100% - 24px));display:flex;align-items:center;gap:8px;padding:6px 6px 6px 18px;border-radius:999px;background:rgba(8,9,20,.6);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);box-shadow:inset 0 0 0 1px var(--line)}
+nav.top>a:first-child{display:inline-flex;align-items:center;min-height:44px;padding-right:8px}
+nav.top img{height:16px;display:block}
+.ln{display:flex;gap:2px;margin-left:auto}
+.ln a{font:500 14px "Inter";text-decoration:none;color:var(--mut);padding:0 13px;min-height:44px;display:inline-flex;align-items:center;border-radius:999px;transition:color .2s,background .2s}
+.ln a:hover,.ln a.on{color:var(--ink);background:rgba(255,255,255,.08)}
+nav.top .btn{min-height:44px;padding:0 18px;font-size:14px}
+.mb{display:none;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:var(--ink);cursor:pointer;place-items:center}
+.mm{position:fixed;top:72px;left:12px;right:12px;z-index:39;display:grid;gap:2px;padding:10px;border-radius:24px;background:rgba(8,9,20,.95);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:inset 0 0 0 1px var(--line)}
+.mm[hidden]{display:none}
+.mm a{padding:14px 16px;border-radius:14px;text-decoration:none;font:600 18px var(--hd)}
+@media(max-width:960px){.ln{display:none}nav.top .btn{margin-left:auto}.mb{display:grid}}
+
+section{scroll-margin-top:84px}
+.sec{padding:clamp(80px,11vh,130px) 0}
+.sec h2{font-size:clamp(34px,min(4.6vw,7.4vh),64px);max-width:20ch}
+
+/* abertura: kit sobre a bancada */
+.intro{position:relative;isolation:isolate;padding:clamp(130px,17vh,180px) 0 clamp(70px,9vh,110px);overflow:hidden}
+.intro::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(70% 60% at 85% 0%,rgba(123,77,255,.22),transparent 70%),radial-gradient(50% 40% at 0% 100%,rgba(255,95,208,.08),transparent 70%)}
+.intro .g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(36px,6vw,96px);align-items:start}
+.intro h1{font-size:clamp(46px,min(6.4vw,10vh),92px);letter-spacing:-.045em;max-width:11ch}
+.facts{display:flex;gap:clamp(22px,3vw,40px);margin:34px 0 0;padding:0;list-style:none}
+.facts b{display:block;font:600 clamp(30px,3vw,42px)/1 var(--hd);letter-spacing:-.03em}
+.facts span{font-size:14px;color:var(--mut2)}
+.intro .row{display:flex;flex-wrap:wrap;gap:12px;margin-top:36px}
+.kit{border-radius:26px;padding:clamp(22px,2.4vw,32px);background:linear-gradient(170deg,rgba(255,255,255,.055),rgba(255,255,255,.015));box-shadow:inset 0 0 0 1px var(--line)}
+.kit h2{font-size:22px;letter-spacing:-.02em;margin-bottom:6px}
+.kit>p{color:var(--mut2);font-size:15px}
+#parts{list-style:none;margin:16px 0 0;padding:0}
+#parts li{display:flex;align-items:flex-start;gap:14px;padding:13px 0;border-top:1px solid var(--line)}
+#parts li>div{flex:1}
+#parts h3{font:600 16px/1.3 var(--hd);letter-spacing:-.01em}
+#parts p{font-size:14px;color:var(--mut);margin-top:3px;line-height:1.5}
+.opt{flex:none;font-size:12.5px;font-weight:600;color:#E4DBFF;padding:3px 10px;border-radius:999px;background:rgba(199,173,250,.12);margin-top:2px}
+@media(max-width:900px){.intro .g{grid-template-columns:1fr}}
+
+/* preparar */
+.prep .hd{display:flex;justify-content:space-between;align-items:end;gap:30px;flex-wrap:wrap}
+.prep .hd p{color:var(--mut);max-width:36ch}
+.pgrid{list-style:none;margin:clamp(34px,5vh,56px) 0 0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:16px;counter-reset:p}
+.pgrid li{position:relative;padding:24px 22px 26px;border-radius:22px;background:var(--glass);box-shadow:inset 0 0 0 1px var(--line)}
+.pgrid li::before{counter-increment:p;content:counter(p);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;font:600 15px var(--hd);color:#120e1f;background:#E4DBFF;margin-bottom:22px}
+.pgrid h3{font-size:19px;letter-spacing:-.02em}
+.pgrid p{color:var(--mut);font-size:15px;margin-top:8px}
+.prep .tip{margin-top:20px;color:var(--mut2);font-size:15px}
+@media(max-width:980px){.pgrid{grid-template-columns:1fr 1fr}}
+@media(max-width:560px){.pgrid{grid-template-columns:1fr}}
+
+/* bancada: o desenho e a lista de fios */
+.guia{scroll-margin-top:0;padding:84px 12px 12px;height:100svh;min-height:640px}
+.bench{height:100%;max-width:1680px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) clamp(330px,26vw,410px);grid-template-rows:auto minmax(0,1fr);gap:12px}
+#tabs{grid-column:1/-1;display:flex;gap:6px;padding:6px;border-radius:20px;background:rgba(255,255,255,.035);box-shadow:inset 0 0 0 1px var(--line);overflow-x:auto;scrollbar-width:none}
+#tabs button{flex:1 0 auto;display:flex;align-items:center;justify-content:center;gap:10px;min-height:50px;padding:0 14px;border:0;border-radius:14px;background:none;color:var(--mut);cursor:pointer;font:600 14.5px var(--hd);transition:background .2s,color .2s}
+#tabs button:hover{background:rgba(255,255,255,.06);color:var(--ink)}
+#tabs button span{display:flex;flex-direction:column;align-items:flex-start;line-height:1.15}
+#tabs small{font:500 12px "Inter";color:var(--mut2)}
+#tabs i{position:relative;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;font-style:normal;font-size:13px;background:conic-gradient(var(--pink) var(--p,0%),rgba(201,192,230,.18) 0)}
+#tabs i::before{content:"";position:absolute;inset:2.5px;border-radius:50%;background:#0d0f1e}
+#tabs i{isolation:isolate}#tabs i::before{z-index:-1}
+#tabs button.ok i{background:#7fe0b0;color:#08130e}#tabs button.ok i::before{display:none}
+#tabs button[aria-pressed=true]{background:#F3EEFB;color:#120e1f}
+#tabs button[aria-pressed=true] small{color:#5a5275}
+#tabs button[aria-pressed=true] i::before{background:#F3EEFB}
+#tabs button.all{flex:0 0 auto;padding:0 18px}
+
+.mapc{position:relative;border-radius:24px;overflow:hidden;background:#0a0c19;box-shadow:inset 0 0 0 1px var(--line);
+ background-image:radial-gradient(rgba(201,192,230,.13) 1px,transparent 1.3px);background-size:24px 24px;background-position:12px 12px}
+#map{display:block;width:100%;height:100%;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+#map.pan{cursor:grabbing}
+#map text{pointer-events:none}
+#map .pin{cursor:pointer}
+#map .pin:hover rect:nth-child(2),#map .pin:focus-visible rect:nth-child(2){stroke:#fff;stroke-width:2}
+#map [data-c]>*{transition:opacity .25s}
+#map.hov [data-k]:not(.on){opacity:.12}
+#map.hov [data-c]:not(.on)>*{opacity:.45}
+#map [data-k].on path{filter:drop-shadow(0 0 5px rgba(255,255,255,.35))}
+#map .wa{stroke-dasharray:1;stroke-dashoffset:1;animation:wd .9s var(--ease) forwards;animation-delay:calc(var(--k)*45ms)}
+@keyframes wd{to{stroke-dashoffset:0}}
+.zbar{position:absolute;top:14px;left:14px;z-index:2;display:flex;align-items:center;gap:6px}
+.zbar button{width:40px;height:40px;border-radius:12px;border:0;cursor:pointer;background:rgba(14,16,32,.85);color:var(--ink);font:600 18px var(--hd);box-shadow:inset 0 0 0 1px var(--line);backdrop-filter:blur(8px);transition:background .2s}
+.zbar button:hover{background:rgba(40,38,70,.95)}
+.zbar #zFit{width:auto;padding:0 14px;font-size:14px}
+.zbar span{font-size:13px;color:var(--mut2);margin-left:6px;padding:6px 10px;border-radius:10px;background:rgba(10,12,25,.7)}
+#leg{position:absolute;left:14px;right:14px;bottom:12px;z-index:2;display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;font-size:13px;color:var(--mut);pointer-events:none}
+#leg span{display:inline-flex;align-items:center;gap:7px;padding:5px 10px;border-radius:10px;background:rgba(10,12,25,.75)}
+.lp{width:10px;height:10px;border-radius:2px;display:inline-block}
+.lp.free{background:#d6b04c}.lp.av{background:#5b6170}.lp.bad{background:#3a2a2e;outline:1.5px solid #ff5a5f}
+
+#side{display:flex;flex-direction:column;border-radius:24px;background:linear-gradient(175deg,rgba(255,255,255,.06),rgba(255,255,255,.02));box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
+#side .sc{flex:1;overflow-y:auto;padding:24px 22px 18px;scrollbar-width:thin}
+#side .k{font:600 14px var(--hd);color:var(--pink);margin-bottom:8px}
+#side h3{font-size:clamp(24px,1.9vw,30px);letter-spacing:-.03em}
+#side .m{color:var(--mut);font-size:15px;margin-top:10px;line-height:1.55}
+#side .back{border:0;background:none;color:var(--mut);font:600 14px var(--hd);cursor:pointer;padding:6px 0;margin:-6px 0 12px;display:inline-flex;gap:6px;align-items:center}
+#side .back::before{content:"";width:8px;height:8px;border-left:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg)}
+#side .back:hover{color:var(--ink)}
+.bar{height:6px;border-radius:6px;background:rgba(201,192,230,.14);margin-top:20px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:6px;background:linear-gradient(90deg,#7B4DFF,var(--pink));transition:width .5s var(--ease)}
+.bc{font-size:13.5px;color:var(--mut2);margin-top:8px}
+.wl{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:8px}
+.wl label{display:flex;gap:12px;align-items:flex-start;padding:12px 12px 12px 12px;border-radius:16px;cursor:pointer;background:rgba(255,255,255,.035);box-shadow:inset 0 0 0 1px transparent;transition:background .2s,box-shadow .2s}
+.wl li.on label,.wl label:hover{background:rgba(255,255,255,.075);box-shadow:inset 0 0 0 1px rgba(199,173,250,.3)}
+.wl input{position:absolute;opacity:0;width:1px;height:1px}
+.ck{flex:none;width:22px;height:22px;border-radius:7px;margin-top:1px;box-shadow:inset 0 0 0 1.5px rgba(201,192,230,.45);display:grid;place-items:center;transition:background .2s,box-shadow .2s}
+.ck::after{content:"";width:10px;height:5px;border-left:2px solid #08130e;border-bottom:2px solid #08130e;transform:rotate(-45deg) translate(1px,-1px);opacity:0}
+.wl input:checked+.ck{background:#7fe0b0;box-shadow:none}
+.wl input:checked+.ck::after{opacity:1}
+.wl input:focus-visible+.ck{outline:2px solid var(--lil);outline-offset:2px}
+.wl input:checked~.tx .ends{opacity:.55}
+.tx{display:flex;flex-direction:column;gap:5px;flex:1}
+.ends{display:flex;flex-direction:column;gap:3px;font-size:14.5px;line-height:1.3}
+.ends b{font-weight:600}
+.ar{position:relative;display:block;width:2px;height:14px;margin:1px 0 1px 4px;border-radius:2px;background:var(--c);box-shadow:0 0 0 1px rgba(255,255,255,.2)}
+.jt{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--mut)}
+.jt i{width:11px;height:11px;border-radius:50%;box-shadow:0 0 0 1.5px rgba(255,255,255,.25)}
+.tx small{font-size:13px;color:var(--mut2);line-height:1.45}
+.note{margin-top:16px;padding:14px 16px;border-radius:16px;background:rgba(255,95,208,.07);box-shadow:inset 0 0 0 1px rgba(255,95,208,.2);font-size:14px;color:#E9DDF5;line-height:1.5}
+.snav{display:flex;gap:8px;padding:14px 16px;border-top:1px solid var(--line);background:rgba(7,9,20,.4)}
+.snav .btn{flex:1;min-height:46px;padding:0 14px;font-size:14.5px}
+.tot{display:flex;align-items:center;gap:16px;margin-top:20px;padding:16px;border-radius:18px;background:rgba(255,255,255,.035)}
+.tot p{font-size:14px;color:var(--mut)}
+.ring{flex:none;position:relative;width:64px;height:64px;border-radius:50%;display:grid;place-items:center;background:conic-gradient(var(--pink) var(--p),rgba(201,192,230,.16) 0);isolation:isolate}
+.ring::before{content:"";position:absolute;inset:5px;border-radius:50%;background:#11132a;z-index:-1}
+.ring b{font:600 22px var(--hd)}
+.slist{list-style:none;margin:14px 0 0;padding:0;display:grid;gap:4px}
+.slist button{width:100%;display:flex;align-items:center;gap:12px;padding:10px 10px;border:0;border-radius:14px;background:none;color:var(--ink);cursor:pointer;text-align:left;font:600 15px var(--hd);transition:background .2s}
+.slist button:hover{background:rgba(255,255,255,.06)}
+.slist i{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;font-style:normal;font-size:13px;box-shadow:inset 0 0 0 1.5px rgba(201,192,230,.3)}
+.slist .ok i{background:#7fe0b0;color:#08130e;box-shadow:none}
+.slist span{flex:1;display:flex;flex-direction:column;line-height:1.2}
+.slist small{font:500 12.5px "Inter";color:var(--mut2);margin-top:2px}
+.slist em{flex:none;width:54px;height:5px;border-radius:5px;background:rgba(201,192,230,.14);overflow:hidden}
+.slist u{display:block;height:100%;background:var(--pink);border-radius:5px}
+.pre{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.pre h4{font-size:16px;letter-spacing:-.01em}
+.pre ul{margin:10px 0 0;padding-left:18px;color:var(--mut);font-size:14.5px;display:grid;gap:6px}
+.bd{display:inline-block;margin-top:16px;padding:4px 12px;border-radius:999px;font-size:13px;font-weight:600}
+.bd.use{background:rgba(127,224,176,.14);color:#9be7c4}.bd.bad{background:rgba(255,90,95,.14);color:#ff8a8e}.bd.av{background:rgba(245,158,11,.14);color:#fbbf5c}.bd.free{background:rgba(214,176,76,.14);color:#e9c86e}
+.pinbox{margin:12px 0 16px;padding:14px;border-radius:16px;background:rgba(255,255,255,.04);display:grid;gap:8px;font-size:15px}
+.pinbox small{color:var(--mut2);font-size:13.5px}
+@media(max-width:960px){
+ .guia{height:auto;min-height:0;padding:84px 10px 10px}
+ .bench{grid-template-columns:1fr;grid-template-rows:auto}
+ .mapc{height:66svh}
+ #side{max-height:none}#side .sc{overflow:visible}
+ .zbar span{display:none}
+}
+
+/* gravar */
+.grav .g{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(36px,6vw,90px);align-items:start;margin-top:clamp(30px,5vh,50px)}
+.grav .ul{margin:0;padding-left:20px;color:var(--mut);display:grid;gap:10px}
+.grav .note{margin-top:22px}
+#cmds{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+#cmds li{border-radius:20px;padding:18px;background:var(--glass);box-shadow:inset 0 0 0 1px var(--line)}
+.ch{display:flex;gap:14px;align-items:flex-start}
+.ch>div{flex:1}
+.ch>b{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;font:600 14px var(--hd);background:rgba(199,173,250,.16);color:#E4DBFF}
+.ch h3{font-size:18px;letter-spacing:-.02em}
+.ch p{font-size:14.5px;color:var(--mut);margin-top:3px}
+.code{position:relative;margin-top:14px}
+.code pre{margin:0;padding:14px 16px;border-radius:14px;background:#04050c;box-shadow:inset 0 0 0 1px var(--line);overflow-x:auto}
+.code code{background:none;padding:0;color:#d9d2f5;font-size:13.5px;line-height:1.7}
+.cp{flex:none;margin-left:auto;min-height:36px;padding:0 14px;border-radius:10px;border:0;cursor:pointer;background:rgba(255,255,255,.08);color:var(--ink);font:600 13px var(--hd)}
+.cp:hover{background:rgba(255,255,255,.16)}
+.gg{margin-top:clamp(40px,6vh,64px);border-radius:24px;padding:clamp(22px,3vw,34px);background:linear-gradient(160deg,rgba(123,77,255,.12),rgba(255,255,255,.02));box-shadow:inset 0 0 0 1px var(--line);display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(24px,4vw,60px)}
+.gg h3{font-size:24px;letter-spacing:-.02em}
+.gg>div>p{color:var(--mut);font-size:15.5px;margin-top:10px}
+.gg ol{margin:0;padding-left:20px;color:var(--mut);display:grid;gap:9px;font-size:15.5px}
+.gg .opt{display:inline-block;margin-bottom:14px}
+@media(max-width:900px){.grav .g,.gg{grid-template-columns:1fr}}
+
+/* problemas */
+#faq{margin-top:clamp(30px,5vh,50px);display:grid;grid-template-columns:1fr 1fr;gap:10px 16px}
+#faq details{border-radius:18px;background:var(--glass);box-shadow:inset 0 0 0 1px var(--line);align-self:start}
+#faq summary{list-style:none;cursor:pointer;padding:18px 52px 18px 20px;font:600 17px var(--hd);letter-spacing:-.01em;position:relative}
+#faq summary::-webkit-details-marker{display:none}
+#faq summary::after{content:"";position:absolute;right:22px;top:50%;width:9px;height:9px;margin-top:-7px;border-right:2px solid var(--mut);border-bottom:2px solid var(--mut);transform:rotate(45deg);transition:transform .25s var(--ease)}
+#faq details[open] summary::after{transform:rotate(225deg);margin-top:-2px}
+#faq p{padding:0 20px 18px;color:var(--mut);font-size:15.5px}
+@media(max-width:800px){#faq{grid-template-columns:1fr}}
+
+footer{padding:clamp(60px,9vh,100px) 0 40px;border-top:1px solid var(--line)}
+footer .row{display:flex;justify-content:space-between;align-items:end;gap:30px;flex-wrap:wrap}
+footer h2{font-size:clamp(30px,3.6vw,48px)}
+footer .btns{display:flex;gap:10px;flex-wrap:wrap}
+footer .cred{margin-top:48px;font-size:14px;color:var(--mut2)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}#map .wa{stroke-dashoffset:0}}
+</style>
+</head>
+<body>
+<a class="skip" href="#guia">Pular para o guia</a>
+<nav class="top" aria-label="Principal">
+ <a href="index.html" aria-label="Voyager, voltar ao site"><img src="img/logo-branco.svg" alt="Voyager"></a>
+ <div class="ln"><a href="index.html">Voltar ao site</a><a href="#preparar">Primeiros passos</a><a href="#guia">Montagem</a><a href="#gravar">Gravar</a><a href="#problemas">Problemas</a></div>
+ <a class="btn pr" href="https://github.com/SamuelBKuchert8/voyager">GitHub</a>
+ <button class="mb" id="mb" aria-expanded="false" aria-controls="mm" aria-label="Abrir menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+</nav>
+<div class="mm" id="mm" hidden><a href="index.html">Voltar ao site</a><a href="#preparar">Primeiros passos</a><a href="#guia">Montagem</a><a href="#gravar">Gravar</a><a href="#problemas">Problemas</a></div>
+
+<main>
+<section class="intro" id="montagem">
+ <div class="w g">
+  <div>
+   <h1>Monte a sua Voyager.</h1>
+   <p class="lead">Você liga cada fio direto de um pino ao outro com jumper fêmea-fêmea, sem protoboard e sem solda. O guia acende só os fios da etapa em que você está e guarda onde você parou.</p>
+   <ul class="facts"><li><b>6</b><span>etapas</span></li><li><b>34</b><span>ligações</span></li><li><b>2</b><span>placas ESP32</span></li></ul>
+   <div class="row"><a class="btn pr" href="#guia">Começar a montagem</a><a class="btn" href="#preparar">Preparar o computador</a></div>
+  </div>
+  <div class="kit">
+   <h2>O que você precisa</h2>
+   <p>Estas são as peças que o protótipo usa.</p>
+   <ul id="parts"></ul>
+  </div>
+ </div>
+</section>
+
+<section class="sec prep" id="preparar">
+ <div class="w">
+  <div class="hd"><h2>Prepare o computador antes dos fios.</h2><p>Você não paga nada, e nenhuma ferramenta pede cartão de crédito.</p></div>
+  <ol class="pgrid">
+   <li><h3>VS Code e PlatformIO</h3><p>Instale o VS Code e a extensão PlatformIO IDE.</p></li>
+   <li><h3>Baixe o código</h3><p>O <a href="https://github.com/SamuelBKuchert8/voyager">repositório</a> tem dois projetos: <code>firmware/s3</code> e <code>firmware/wroom</code>.</p></li>
+   <li><h3>Crie as chaves</h3><p>Gere a do Gemini em aistudio.google.com e a do Groq em console.groq.com.</p></li>
+   <li><h3>Preencha o secrets.h</h3><p>Copie <code>secrets.example.h</code> para <code>secrets.h</code> com o Wi-Fi e as chaves. Esse arquivo fica fora do GitHub.</p></li>
+  </ol>
+  <p class="tip">O modelo da palavra “Voyager” já vem pronto em <code>include/voyager_model.h</code>.</p>
+ </div>
+</section>
+
+<section class="guia" id="guia" aria-label="Guia de montagem">
+ <div class="bench">
+  <div id="tabs" role="group" aria-label="Etapas" hidden></div>
+  <div class="mapc">
+   <div class="zbar" role="group" aria-label="Zoom do desenho"><button type="button" id="zIn" aria-label="Aproximar">+</button><button type="button" id="zOut" aria-label="Afastar">−</button><button type="button" id="zFit">Ajustar</button></div>
+   <svg id="map" viewBox="0 0 1290 1190" font-family="Inter, sans-serif" role="img" aria-label="Diagrama de ligações da Voyager"></svg>
+   <div id="leg"></div>
+  </div>
+  <aside id="side" aria-live="polite"></aside>
+ </div>
+</section>
+
+<section class="sec grav" id="gravar">
+ <div class="w">
+  <h2>Grave o firmware nas duas placas.</h2>
+  <div class="g">
+   <div><ul class="ul" id="fwhow"></ul><p class="note" id="fwn"></p></div>
+   <ol id="cmds"></ol>
+  </div>
+  <div class="gg">
+   <div><span class="opt">opcional</span><h3 id="ggt"></h3><p id="ggd"></p></div>
+   <div><ol id="gghow"></ol><p class="note" id="ggn"></p></div>
+  </div>
+ </div>
+</section>
+
+<section class="sec" id="problemas">
+ <div class="w">
+  <h2>Veja o que fazer se algo não funcionar.</h2>
+  <p class="lead">Estes problemas apareceram nos testes do protótipo, cada um com o que resolveu.</p>
+  <div id="faq"></div>
+ </div>
+</section>
+</main>
+
+<footer>
+ <div class="w">
+  <div class="row"><div><h2>O código é aberto e não custa nada por mês.</h2><p class="lead">No repositório você encontra o firmware, a documentação, a arquitetura e a política de privacidade.</p></div><div class="btns"><a class="btn pr" href="https://github.com/SamuelBKuchert8/voyager">Abrir no GitHub</a><a class="btn" href="index.html">Voltar ao site</a></div></div>
+  <p class="cred">Voyager, projeto de TCC de Engenharia da Computação (FSG, Caxias do Sul), por Samuel Bado Kuchert.</p>
+ </div>
+</footer>
+
+<script>
+{
+/* ================= dados ================= */
+const C={pw:'#c98a3a',gnd:'#3f4451',v3:'#c0504d',tft:'#4f70b8',tch:'#3d8d8f',mic:'#3e9a6e',snd:'#7b5fb3',lnk:'#b0617f'};
+const FILL={mic:['#eef7f1','#8cc3a5'],tft:['#eef3fb','#8ea6d6'],amp:['#f3eefb','#9c86cc'],bat:['#fbf7e8','#c9ad55']};
+const LEG=[['tft','Tela'],['tch','Touch'],['mic','Microfone'],['snd','Amplificador'],['lnk','Ligação S3 ↔ WROOM'],['v3','3V3'],['gnd','GND'],['pw','5V']];
+// escala real: 6 px por mm (passo dos pinos 2,54 mm = 15,24 px). Placas deitadas, antena à esquerda.
+const MM=6,P=2.54*MM;
+const S3L=['3V3','3V3','RST','4','5','6','7','15','16','17','18','8','3','46','9','10','11','12','13','14','5V','G'];
+const S3R=['G','TX','RX','1','2','42','41','40','39','38','37','36','35','0','45','48','47','21','20','19','G','G'];
+const WRL=['23','22','TX0','RX0','21','19','18','5','TX2','RX2','4','2','15','GND','3V3'];
+const WRR=['EN','VP','VN','34','35','32','33','25','26','27','14','12','13','GND','VIN'];
+const BRD={ // DevKitC-1: 69 × 25,4 mm · DevKit 30 pinos: 51,5 × 28,3 mm
+ s3:{nome:'ESP32-S3',x0:760,y0:760,w:69*MM,h:25.4*MM,px:836,yR:768,yL:904,L:S3L,R:S3R,hL:'J1',hR:'J3'},
+ wr:{nome:'WROOM',x0:860,y0:420,w:51.5*MM,h:28.3*MM,px:926,yR:430,yL:582,L:WRL,R:WRR,hL:'',hR:''}};
+const AVOID={s3:{'35':'memória octal (PSRAM) da N16R8: não use','36':'memória octal (PSRAM) da N16R8: não use','37':'memória octal (PSRAM) da N16R8: não use',
+ 'TX':'porta serial do monitor (UART0)','RX':'porta serial do monitor (UART0)','19':'USB nativo (D−)','20':'USB nativo (D+)',
+ '0':'pino de boot (botão BOOT): evite','3':'pino de boot: evite','45':'pino de boot: evite','46':'pino de boot: evite','RST':'reset da placa'},
+ wr:{'VP':'só entrada','VN':'só entrada','34':'só entrada','35':'só entrada','TX0':'porta serial do monitor','RX0':'porta serial do monitor',
+ '2':'pino de boot: evite','12':'pino de boot: evite','15':'pino de boot: evite','5':'pino de boot: evite','EN':'reset da placa'}};
+const BAD={s3:['35','36','37']};
+const TFTP=['VCC','GND','CS','RESET','DC','SDI(MOSI)','SCK','LED','SDO(MISO)','T_CLK','T_CS','T_DIN','T_DO','T_IRQ'];
+const MICP=['SCK','WS','L/R','SD','VDD','GND'];
+const AMPP=['LRC','BCLK','DIN','GAIN','SD','GND','VIN'];
+const BATP=['5V','GND','5V','GND','5V','GND'];
+const CN={tft:'Tela 2,4"',mic:'INMP441',amp:'MAX98357A',term:'MAX98357A',spk:'Alto-falante',bat:'Bateria'};
+function bpin(b,s,k){const B=BRD[b],a=B[s],i=typeof k==='number'?k:a.indexOf(k);if(i<0)throw b+s+k;return[B.px+i*P,s==='L'?B.yL:B.yR,0,s==='L'?1:-1,i]}
+const MIC={cx:694,cy:858,r:7*MM};const TFT={x:120,y:466,w:72*MM,h:43*MM};
+function cpin(c,l){
+ if(c==='tft'){const i=TFTP.indexOf(l);return[TFT.x+10,TFT.y+(TFT.h-13*P)/2+i*P,-1,0]}
+ if(c==='mic'){const i=MICP.indexOf(l),top=i<3;return[MIC.cx+((i%3)-1)*P,MIC.cy+(top?-16:16),0,top?-1:1]}
+ if(c==='amp'){const i=AMPP.indexOf(l);return[928+i*P,118,0,-1]}
+ if(c==='term')return[l==='+'?950:986,226,0,1];
+ if(c==='spk')return[l==='+'?792:752,292,0,1];
+ if(c==='bat')return[480+l*P,332,0,1];
+ throw c+l}
+const pt=e=>e[0]==='b'?bpin(e[1],e[2],e[3]):cpin(e[1],e[2]);
+const gp=l=>/^\d+$/.test(l)?'GPIO'+l:l==='TX2'?'GPIO17 (TX2)':l==='RX2'?'GPIO16 (RX2)':l;
+const lab=e=>e[0]==='b'?`${BRD[e[1]].nome} ${gp(typeof e[3]==='number'?BRD[e[1]][e[2]][e[3]]:e[3])}`:e[1]==='bat'?`Bateria ${BATP[e[2]]}`:`${CN[e[1]]} ${e[2]}`;
+/* ligações: [etapa, cor, de, para, observação, forma]
+   forma: 'bus' fio reto por baixo (faixa automática) | 't' etiqueta nas duas pontas | 'u' ponte curta | 's' reto | {up:y} por cima | 'din' rota do DIN */
+const W=[
+ [1,'pw',['p','bat',0],['b','s3','L','5V'],'5 V da bateria no pino 5V do S3','t'],
+ [1,'gnd',['p','bat',1],['b','s3','R',21],'GND da bateria no G do fim do J3','t'],
+ [1,'pw',['p','bat',2],['b','wr','R','VIN'],'5 V da bateria no VIN do WROOM','t'],
+ [1,'gnd',['p','bat',3],['b','wr','R','GND'],'GND comum entre as placas','t'],
+ [2,'lnk',['b','s3','L','17'],['b','wr','L','RX2'],'TX do S3 no RX2 do WROOM (cruzado)',{over:704}],
+ [2,'lnk',['b','s3','L','18'],['b','wr','L','TX2'],'RX do S3 no TX2 do WROOM (cruzado)',{over:716}],
+ [3,'v3',['p','tft','VCC'],['b','wr','L','3V3'],'3,3 V vindo do 3V3 do WROOM (no 3V3 do S3 não funcionou nos testes)','left'],
+ [3,'gnd',['p','tft','GND'],['b','s3','L',21],'G do fim do J1','left'],
+ [3,'tft',['p','tft','CS'],['b','s3','L','15'],'seleção do chip','left'],
+ [3,'tft',['p','tft','RESET'],['b','s3','L','4'],'reset da tela','left'],
+ [3,'tft',['p','tft','DC'],['b','s3','L','16'],'dado ou comando','left'],
+ [3,'tft',['p','tft','SDI(MOSI)'],['b','s3','L','13'],'dados para a tela','left'],
+ [3,'tft',['p','tft','SCK'],['b','s3','L','14'],'clock do SPI (40 MHz)','left'],
+ [3,'v3',['p','tft','LED'],['b','s3','L',0],'1º pino 3V3 do S3: luz de fundo sempre ligada','left'],
+ [3,'tft',['p','tft','SDO(MISO)'],['b','s3','R','21'],'o GPIO21 fica no J3, na fileira de cima',{rs3:'left',x:1262,top:640}],
+ [4,'tch',['p','tft','T_CLK'],['b','s3','L','7'],'o touch tem barramento SPI próprio','left'],
+ [4,'tch',['p','tft','T_CS'],['b','s3','L','5'],'','left'],
+ [4,'tch',['p','tft','T_DIN'],['b','s3','L','8'],'','left'],
+ [4,'tch',['p','tft','T_DO'],['b','s3','L','9'],'','left'],
+ [4,'tch',['p','tft','T_IRQ'],['b','s3','L','6'],'o firmware liga o pull-up; sem ele, aparece toque fantasma','left'],
+ [5,'v3',['p','mic','VDD'],['b','s3','L',1],'3,3 V, nunca 5 V','bus'],
+ [5,'gnd',['p','mic','GND'],['b','s3','R',20],'G do fim do J3',{rs3:'bus',x:1248,top:652}],
+ [5,'gnd',['p','mic','L/R'],['b','s3','R',0],'outro G do J3 (o do começo, perto do TX): L/R no GND = canal esquerdo',{lr:1}],
+ [5,'mic',['p','mic','WS'],['b','s3','L','10'],'seleção de canal','around'],
+ [5,'mic',['p','mic','SCK'],['b','s3','L','11'],'clock do I2S','around'],
+ [5,'mic',['p','mic','SD'],['b','s3','L','12'],'áudio do microfone','bus'],
+ [6,'pw',['p','amp','VIN'],['b','wr','R','VIN'],'no VIN do WROOM (5 V: mais volume que 3,3 V)',{up:64}],
+ [6,'gnd',['p','amp','GND'],['b','wr','R','GND'],'no GND do WROOM',{up:74}],
+ [6,'snd',['p','amp','LRC'],['b','wr','R','25'],'seleção de canal (LRCLK)',{up:84}],
+ [6,'snd',['p','amp','BCLK'],['b','wr','R','26'],'clock do I2S',{up:94}],
+ [6,'snd',['p','amp','DIN'],['b','wr','L','22'],'áudio para o amplificador (fica na outra fileira do WROOM)',{din:1}],
+ [6,'pw',['p','term','+'],['p','spk','+'],'borne + no + do alto-falante',{spk:310}],
+ [6,'gnd',['p','term','−'],['p','spk','−'],'borne − no − do alto-falante',{spk:320}],
+ [2,'gnd',['b','s3','R',21],['b','wr','L','GND'],'GND comum entre as duas placas',{gg:1}]
+];
+
+/* cores reais dos jumpers da montagem do Samuel, na ordem de W (null = cor não anotada) */
+const JCOL=[null, null, null, null, 'laranja', 'amarelo', 'vermelho', 'laranja', 'amarelo', 'verde', 'azul', 'roxo', 'cinza', 'amarelo', 'laranja', 'branco', 'cinza', 'roxo', 'azul', 'verde', 'vermelho', 'preto', 'branco', 'verde', 'marrom', 'roxo', 'vermelho', 'preto', 'azul', 'verde', 'roxo', null, null, 'preto'];
+document.querySelectorAll('[data-st]').forEach(e=>{const n=W.filter(w=>w[0]===+e.dataset.st).length;e.textContent=n+(n===1?' fio':' fios')});
+const JHEX={vermelho:'#e5484d',preto:'#1f1d2b',laranja:'#f28c28',amarelo:'#f5c542',verde:'#30a46c',azul:'#3e82f7',roxo:'#8e4ec6',cinza:'#8b8d98',branco:'#f4f4f6',marrom:'#8d5a3b'};
+const wcol=(w,i)=>JCOL[i]?JHEX[JCOL[i]]:C[w[1]];
+const jdot=i=>{const c=JCOL[i];return c?`<span class="jdot" style="background:${JHEX[c]}" title="fio ${c}"></span><span class="jname">${c}</span>`:''};
+const USE={1:['bat','s3','wr'],2:['s3','wr'],3:['tft','s3'],4:['tft','s3'],5:['mic','s3'],6:['amp','spk','wr']};
+const STEPS=[
+ {n:'Preparar o computador',t:'Preparar o computador',d:'Instale as ferramentas e crie as chaves gratuitas. Nada disso pede cartão de crédito.',how:['Instale o <b>VS Code</b> e a extensão <b>PlatformIO IDE</b>.','Baixe o repositório: são dois projetos, <code>firmware/s3</code> e <code>firmware/wroom</code>.','Crie a chave do Gemini em <b>aistudio.google.com</b> e a do Groq em <b>console.groq.com</b>.','Copie <code>include/secrets.example.h</code> para <code>include/secrets.h</code> e preencha o Wi-Fi e as chaves. Esse arquivo nunca vai para o GitHub.'],note:'O modelo da wake word “Voyager” já vem pronto em include/voyager_model.h.'},
+ {n:'Só as placas',t:'As duas placas e a energia',d:'O Battery Shield tem mais de um pino de 5 V e de GND: um par para cada placa e um para o amplificador (etapa 6). Se o seu tiver só um par, emende os fios.',note:'Com o Wi-Fi forte, o S3 puxa picos de corrente. Se a fonte ou o cabo for fraco, a placa reinicia por queda de tensão (brownout).'},
+ {n:'Ligação S3 ↔ WROOM',t:'Ligação entre as placas',d:'A UART a 921600 baud leva a voz do S3 ao WROOM e traz os dados da música de volta. Os fios são cruzados: TX no RX.',note:'Se a voz não tocar, troque esses dois fios de lugar: é o erro mais comum.'},
+ {n:'Tela 2,4"',t:'Tela 2,4" ST7789',d:'A tela usa o SPI2 do S3 a 40 MHz. Use fios curtos: nos testes com fios longos a 80 MHz, a imagem saía com riscos.',note:'Esta ST7789 já vem com as cores certas (TFT_INVERT 0) e fica deitada com rotação 3.'},
+ {n:'Touch',t:'Touch resistivo XPT2046',d:'Os pinos T_ ficam na mesma barra da tela, mas usam outro barramento SPI. Assim, a tela e o toque não disputam os mesmos fios.',note:'A calibração fica em display.cpp (TOUCH_RAW_*). Se o toque sair espelhado, troque esses valores.'},
+ {n:'Microfone INMP441',t:'Microfone INMP441',d:'O microfone fica no S3, que escuta a palavra “Voyager” o tempo todo, sem internet.',note:'Deixe o microfone longe do alto-falante, com o furo virado para fora da caixa.'},
+ {n:'Som',t:'Amplificador e alto-falante',d:'O WROOM recebe o áudio e toca no MAX98357A. Deixe GAIN e SD soltos: o ganho fica em 9 dB.',note:'Use um alto-falante de 4 a 8 Ω e até 3 W.'},
+ {n:'Gravar o firmware',t:'Gravar o firmware',d:'Grave cada placa pelo seu próprio projeto. Os comandos estão na seção “Gravar o firmware”, abaixo.',how:['Grave primeiro o <code>firmware/wroom</code> e depois o <code>firmware/s3</code>.','Feche o Monitor antes do Upload: ele prende a porta COM.','No Monitor deve aparecer <code>Pronto … Diga "voyager"</code>.','No celular, pareie o Bluetooth <b>Voyager</b> para tocar música.'],note:'Se o S3 não entrar em gravação: segure BOOT, aperte RST, solte BOOT e grave de novo.'},
+ {n:'Google (opcional)',t:'Ponte Google Agenda, Tarefas e Gmail',d:'Você roda um Google Apps Script na sua própria conta para fazer a ponte. Ele é gratuito, fica sempre ligado e dispensa servidor.',how:['Em <b>script.google.com</b>, crie um projeto e cole <code>ponte_agenda/voyager_ponte.gs</code>.','Em Propriedades do script, crie <code>TOKEN</code> com uma senha longa.','Ative os serviços Google Calendar API e Tasks API.','Implante como App da Web e ponha a URL com <code>?token=…</code> em <code>include/agenda_secret.h</code>.'],note:'A Voyager pergunta “confirma?” antes de criar, editar ou apagar um evento e antes de enviar um e-mail.'}
+];
+const CMDS=[
+ ['Baixar o projeto','Clone o repositório.','git clone https://github.com/SamuelBKuchert8/voyager.git\ncd voyager'],
+ ['Criar o arquivo de chaves','Depois abra o secrets.h e preencha Wi-Fi, Gemini e Groq.','copy firmware\\s3\\include\\secrets.example.h firmware\\s3\\include\\secrets.h'],
+ ['Gravar o WROOM','Conecte só o WROOM no USB.','cd firmware/wroom\npio run -t upload'],
+ ['Gravar o S3','Conecte o S3 pela porta USB/UART e feche o monitor antes.','cd firmware/s3\npio run -t upload'],
+ ['Abrir o monitor','A primeira linha mostra a versão e, logo depois, aparece “Diga voyager”.','pio device monitor -b 115200']
+];
+/* ================= desenho ================= */
+const svg=document.getElementById('map');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const T=(x,y,t,o='')=>`<text x="${x}" y="${y}" ${o}>${esc(t)}</text>`;
+let cur=-1,selPin=null;
+let done={};try{done=JSON.parse(localStorage.getItem('voyager-fios2')||'{}')}catch(e){}
+const save=()=>{try{localStorage.setItem('voyager-fios2',JSON.stringify(done))}catch(e){}};
+// qual ligação usa cada pino de placa
+const PINUSE={};W.forEach((w,i)=>[w[2],w[3]].forEach(e=>{if(e[0]==='b'){const p=bpin(e[1],e[2],e[3]);PINUSE[`${e[1]}:${e[2]}:${p[4]}`]=i}}));
+function rounded(pts){let d=`M${pts[0][0]} ${pts[0][1]}`;for(let i=1;i<pts.length-1;i++){const[p,q,r]=[pts[i-1],pts[i],pts[i+1]];
+ const r1=Math.min(6,Math.hypot(q[0]-p[0],q[1]-p[1])/2),r2=Math.min(6,Math.hypot(r[0]-q[0],r[1]-q[1])/2);
+ const a=[q[0]-Math.sign(q[0]-p[0])*r1,q[1]-Math.sign(q[1]-p[1])*r1],b=[q[0]+Math.sign(r[0]-q[0])*r2,q[1]+Math.sign(r[1]-q[1])*r2];
+ d+=`L${a[0]} ${a[1]}Q${q[0]} ${q[1]} ${b[0]} ${b[1]}`}const z=pts[pts.length-1];return d+`L${z[0]} ${z[1]}`}
+/* faixas dos fios de baixo: escolhe a ordem que deixa menos cruzamentos */
+const LANE0=968,LSTEP=9;
+const aroundX=w=>MIC.cx+MIC.r+12+(w[2][2]==='SCK'?8:0);
+const chX=w=>TFT.x-16-(13-TFTP.indexOf(w[2][2]))*7;
+const SIDEX=1276,SIDEY=612,aroundS3=w=>w[5]==='left'&&w[3][0]==='b'&&w[3][1]==='wr';
+const BUS=W.map((w,i)=>[w,i]).filter(([w])=>w[5]==='bus'||w[5]==='around'||w[5]==='left'||w[5].rs3).map(([w,i])=>{const a=pt(w[2]),b=pt(w[3]),ax=w[5]==='around'?aroundX(w):(w[5]==='left'||w[5].rs3==='left')?chX(w):a[0];const bx=aroundS3(w)?SIDEX:w[5].rs3?w[5].x:b[0];return{i,l:Math.min(ax,bx),r:Math.max(ax,bx)}});
+function crossings(ord){let n=0;for(let p=0;p<ord.length;p++)for(let q=p+1;q<ord.length;q++){const A=BUS[ord[p]],B=BUS[ord[q]];for(const x of[B.l,B.r])if(x>A.l&&x<A.r)n++}return n}
+const LANE={};{let ord=BUS.map((_,k)=>k).sort((a,b)=>(BUS[a].r-BUS[a].l)-(BUS[b].r-BUS[b].l)),best=crossings(ord),seed=7;
+ const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+ for(let it=0;it<5000;it++){const a=Math.floor(rnd()*ord.length),b=Math.floor(rnd()*ord.length);if(a===b)continue;[ord[a],ord[b]]=[ord[b],ord[a]];const c=crossings(ord);if(c<=best)best=c;else[ord[a],ord[b]]=[ord[b],ord[a]]}
+ ord.forEach((k,depth)=>LANE[BUS[k].i]=LANE0+depth*LSTEP)}
+function wpath(w,i){const a=pt(w[2]),b=pt(w[3]),f=w[5];
+ if(f==='bus')return rounded([[a[0],a[1]],[a[0],LANE[i]],[b[0],LANE[i]],[b[0],b[1]]]);
+ if(f==='around'){const x=aroundX(w),y=a[1]-10-(w[2][2]==='SCK'?6:0);return rounded([[a[0],a[1]],[a[0],y],[x,y],[x,LANE[i]],[b[0],LANE[i]],[b[0],b[1]]])}
+ if(f==='left'&&aroundS3(w)){const x=chX(w);return rounded([[a[0],a[1]],[x,a[1]],[x,LANE[i]],[SIDEX,LANE[i]],[SIDEX,SIDEY],[b[0],SIDEY],[b[0],b[1]]])}
+ if(f==='left'){const x=chX(w);return rounded([[a[0],a[1]],[x,a[1]],[x,LANE[i]],[b[0],LANE[i]],[b[0],b[1]]])}
+ if(f==='ui'){const x0=TFT.x+76,x=TFT.x+84;return rounded([[x0,a[1]],[x,a[1]],[x,b[1]],[x0,b[1]]])}
+ if(f.rs3){const L=LANE[i],st=f.rs3==='left'?[[a[0],a[1]],[chX(w),a[1]],[chX(w),L]]:[[a[0],a[1]],[a[0],L]];return rounded([...st,[f.x,L],[f.x,f.top],[b[0],f.top],[b[0],b[1]]])}
+ if(f.lr)return rounded([[a[0],a[1]],[a[0],837],[742,837],[742,750],[b[0],750],[b[0],b[1]]]);
+ if(f.gg)return rounded([[a[0],a[1]],[a[0],676],[b[0],676],[b[0],b[1]]]);
+ if(f.din)return rounded([[a[0],a[1]],[a[0],102],[898,102],[898,372],[846,372],[846,604],[b[0],604],[b[0],b[1]]]);
+ if(f==='s')return `M${a[0]} ${a[1]}L${b[0]} ${b[1]}`;
+ if(f.over!=null){const gx=a[0]+P/2,jy=a[1]-14;return rounded([[a[0],a[1]],[a[0],jy],[gx,jy],[gx,f.over],[b[0],f.over],[b[0],b[1]]])}
+ if(f.spk!=null)return rounded([[a[0],a[1]],[a[0],f.spk],[b[0],f.spk],[b[0],b[1]]]);
+ if(f.up!=null)return rounded([[a[0],a[1]],[a[0],f.up],[b[0],f.up],[b[0],b[1]]]);
+ return `M${a[0]} ${a[1]}L${b[0]} ${b[1]}`}
+function tagAt(e,txt,col,lit){const p=pt(e),w=txt.length*6.2+16;
+ if(p[2]){const x=p[2]<0?p[0]-12-w:p[0]+12;return `<g opacity="${lit?1:.25}"><line x1="${p[0]}" y1="${p[1]}" x2="${p[2]<0?x+w:x}" y2="${p[1]}" stroke="${col}" stroke-width="2"/><rect x="${x}" y="${p[1]-8.5}" width="${w}" height="17" rx="8.5" fill="#fff" stroke="${col}" stroke-width="1.4"/>`+T(x+w/2,p[1]+3.5,txt,`text-anchor="middle" font-size="10" font-weight="500" fill="#1f2430"`)+`</g>`}
+ const y0=p[1]+p[3]*10,yc=y0+p[3]*w/2;
+ return `<g opacity="${lit?1:.25}"><line x1="${p[0]}" y1="${p[1]}" x2="${p[0]}" y2="${y0}" stroke="${col}" stroke-width="2"/><rect x="${p[0]-8.5}" y="${Math.min(y0,y0+p[3]*w)}" width="17" height="${w}" rx="8.5" fill="#fff" stroke="${col}" stroke-width="1.4"/>`+T(p[0],yc+3.5,txt,`text-anchor="middle" font-size="10" font-weight="500" fill="#1f2430" transform="rotate(-90 ${p[0]} ${yc})"`)+`</g>`}
+const hdr=(x,y,col,o=1)=>`<rect x="${x-5.5}" y="${y-5.5}" width="11" height="11" rx="2" fill="${col}" opacity="${o}"/>`;
+function board(b){const B=BRD[b],s3=b==='s3',x0=B.x0,y0=B.y0,w=B.w,h=B.h,cy=y0+h/2;
+ // módulo ESP32: 18 × 25,5 mm, antena (6 mm) na ponta esquerda, deitado
+ const mw=25.5*MM,mh=18*MM,mx=x0+(s3?4:6),my=cy-mh/2;
+ let o=`<g data-c="${b}"><rect x="${x0}" y="${y0}" width="${w}" height="${h}" rx="7" fill="#1d2333" stroke="#3b4a75" stroke-width="2"/>`;
+ o+=`<rect x="${mx}" y="${my}" width="${mw}" height="${mh}" rx="2" fill="#20263a" stroke="#56607e"/>`;
+ o+=`<path d="M${mx+8} ${my+12}h20v10h-14v10h14v10h-14v10h14v10h-14v10h14v10h-14v10h14" fill="none" stroke="#c9a54a" stroke-width="2"/>`;
+ o+=`<rect x="${mx+6*MM}" y="${my+4}" width="${mw-6*MM-4}" height="${mh-8}" rx="2" fill="#c7cad0" stroke="#8a8f97"/>`;
+ const tx=mx+6*MM+(mw-6*MM)/2;
+ o+=T(tx,cy-10,s3?'ESP32-S3':'ESP32',`text-anchor="middle" font-size="11" font-weight="700" fill="#2f3238"`)+T(tx,cy+4,s3?'WROOM-1':'WROOM-32',`text-anchor="middle" font-size="9" fill="#4b4f57"`)+(s3?T(tx,cy+17,'N16R8',`text-anchor="middle" font-size="9" fill="#4b4f57"`):'');
+ o+=T(mx+mw+(s3?82:14),cy-4,s3?'ESP32-S3-DevKitC-1':'ESP32 DevKit V1',`font-size="${s3?11.5:13}" font-weight="700" fill="#e9ecf3"`)+T(mx+mw+(s3?86:14),cy+11,s3?'16 MB flash · 8 MB PSRAM':'30 pinos · Bluetooth',`font-size="9.5" fill="#9aa1b5"`);
+ if(B.hL)o+=T(x0+B.px-x0-24,B.yL+4,B.hL,`font-size="9" fill="#9aa1b5"`)+T(B.px-24,B.yR+4,B.hR,`font-size="9" fill="#9aa1b5"`);
+ // conectores e botões na ponta direita
+ const ux=x0+w;
+ if(s3){for(const[n,y]of[['USB',cy-26],['UART',cy+26]])o+=`<rect x="${ux-8}" y="${y-9}" width="${7.5*MM/2+8}" height="18" rx="5" fill="#b3b7bf" stroke="#6b6f76"/>`+T(ux+26,y+4,n,`font-size="9.5" font-weight="700" fill="#4f70b8"`);
+  o+=`<rect x="${ux-44}" y="${cy-42}" width="14" height="10" rx="2" fill="#e2e4e8"/><rect x="${ux-44}" y="${cy+32}" width="14" height="10" rx="2" fill="#e2e4e8"/>`+T(ux-37,cy-46,'RST',`text-anchor="middle" font-size="7.5" fill="#9aa1b5"`)+T(ux-37,cy+52,'BOOT',`text-anchor="middle" font-size="7.5" fill="#9aa1b5"`)+`<circle cx="${ux-52}" cy="${cy}" r="3" fill="#7dd3fc"/>`}
+ else{o+=`<rect x="${ux-6}" y="${cy-12}" width="22" height="24" rx="4" fill="#b3b7bf" stroke="#6b6f76"/>`+T(ux+22,cy+4,'USB',`font-size="9.5" font-weight="700" fill="#4f70b8"`);
+  o+=`<rect x="${ux-40}" y="${cy-40}" width="12" height="10" rx="2" fill="#e2e4e8"/><rect x="${ux-40}" y="${cy+30}" width="12" height="10" rx="2" fill="#e2e4e8"/>`+T(ux-34,cy-44,'EN',`text-anchor="middle" font-size="7.5" fill="#9aa1b5"`)+T(ux-34,cy+50,'BOOT',`text-anchor="middle" font-size="7.5" fill="#9aa1b5"`)}
+ for(const side of['L','R'])B[side].forEach((l,i)=>{const p=bpin(b,side,i),key=`${b}:${side}:${i}`,u=PINUSE[key],bad=(BAD[b]||[]).includes(l),av=AVOID[b]&&AVOID[b][l];
+  const col=u!=null?C[W[u][1]]:bad?'#3a2a2e':av?'#5b6170':'#d6b04c',on=u!=null&&(cur<0||W[u][0]===cur),sel=selPin===key,ly=side==='L'?p[1]-12:p[1]+17;
+  o+=`<g class="pin" data-pin="${key}" tabindex="0" role="button" aria-label="${esc(B.nome+' '+gp(l))}"><rect x="${p[0]-7.5}" y="${Math.min(p[1],ly)-10}" width="15" height="${Math.abs(ly-p[1])+18}" fill="transparent"/><rect x="${p[0]-5.5}" y="${p[1]-5.5}" width="11" height="11" rx="2" fill="${col}" opacity="${u!=null&&!on?.35:1}" stroke="${sel?'#fff':'none'}" stroke-width="2.5"/>`;
+  if(bad)o+=`<path d="M${p[0]-3.5} ${p[1]-3.5}l7 7m0-7l-7 7" stroke="#ff5a5f" stroke-width="2"/>`;
+  o+=T(p[0],ly,l,`text-anchor="middle" font-size="${l.length>2?7.5:8.5}" font-weight="500" fill="#e9ecf3"`)+`</g>`});
+ return o+'</g>'}
+function note(x,y,a,b,col){return T(x,y,a,`font-size="10.5" font-weight="700" fill="${col}"`)+T(x,y+13,b,`font-size="9.5" fill="var(--mut)"`)}
+function vlab(x,y,l,an='start'){return T(x,y,l,`text-anchor="${an}" font-size="9" font-weight="500" fill="#1f2430" transform="rotate(-90 ${x} ${y})"`)}
+const ttl=(x,y,a,b)=>T(x,y,a,`font-size="15" font-weight="700" fill="#EDE9F8" font-family="Space Grotesk, Inter, sans-serif"`)+T(x,y+15,b,`font-size="10.5" fill="#9C93BE"`);
+function comps(){let h='';
+ // bateria: Battery Shield V8, 100 × 50 mm, duas 18650 (65 × 18 mm)
+ const bx=30,by=40,bw=100*MM,bh=50*MM;
+ h+=`<g data-c="bat"><rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="6" fill="#1f5fa8" stroke="#123f72" stroke-width="1.5"/>`;
+ for(const k of[0,1]){const cy=by+52+k*20*MM;h+=`<rect x="${bx+22}" y="${cy}" width="${65*MM}" height="${18*MM}" rx="${9*MM}" fill="#2aa36b" stroke="#16704a"/><rect x="${bx+22}" y="${cy}" width="${12*MM}" height="${18*MM}" rx="0" fill="#178553" opacity=".6"/><rect x="${bx+22+65*MM}" y="${cy+18*MM/2-14}" width="10" height="28" rx="3" fill="#c9c9c9"/>`+T(bx+22+65*MM/2,cy+18*MM/2+5,'18650 · 3,7 V',`text-anchor="middle" font-size="13" font-weight="700" fill="#effff6"`)}
+ h+=`<rect x="${bx-6}" y="${by+20}" width="16" height="30" rx="3" fill="#b3b7bf" stroke="#6b6f76"/><rect x="${bx-6}" y="${by+bh-70}" width="22" height="44" rx="3" fill="#b3b7bf" stroke="#6b6f76"/>`+T(bx+22,by+40,'micro-USB (carga)',`font-size="9" fill="#d8e7fb"`)+T(bx+22,by+bh-48,'USB-A',`font-size="9" fill="#d8e7fb"`);
+ h+=T(bx+22,by+bh-14,'Battery Shield V8 · 100 × 50 mm',`font-size="11" font-weight="700" fill="#e7f0fb"`);
+ for(let i=0;i<6;i++){const x=480-7*P+i*P;h+=hdr(x,by+bh-8,'#8a94a6')+vlab(x+3,by+bh-18,i%2?'GND':'3V','start').replace('fill="#1f2430"','fill="#d8e7fb"')}
+ BATP.forEach((l,i)=>{const p=cpin('bat',i);h+=hdr(p[0],p[1],l==='5V'?C.pw:C.gnd)+vlab(p[0]+3,p[1]-10,l).replace('fill="#1f2430"','fill="#ffffff"')});
+ h+='</g>';
+ // amplificador MAX98357A: 17,8 × 18 mm, pinos em cima, borne embaixo
+ const ax=916,ay=110;h+=`<g data-c="amp"><rect x="${ax}" y="${ay}" width="${17.8*MM}" height="${18*MM}" rx="4" fill="#7b4fbf" stroke="#4e2e83" stroke-width="1.5"/><rect x="${ax+38}" y="${ay+40}" width="22" height="22" rx="2" fill="#141414"/>`;
+ h+=`<rect x="${ax+22}" y="${ay+18*MM-14}" width="64" height="18" rx="3" fill="#1d7f4c" stroke="#0f5232"/><circle cx="950" cy="${ay+18*MM-5}" r="5" fill="#ddd"/><circle cx="986" cy="${ay+18*MM-5}" r="5" fill="#ddd"/>`;
+ AMPP.forEach((l,i)=>{const p=cpin('amp',l),loose=l==='GAIN'||l==='SD';h+=hdr(p[0],p[1],loose?'#b8bdc8':'#e8c46a')+vlab(p[0]+3,p[1]+10,l,'end').replace('fill="#1f2430"','fill="#fff"')});
+ h+=ttl(ax,344,'MAX98357A','amplificador I2S')+`</g>`;
+ // alto-falante 40 mm
+ h+=`<g data-c="spk"><rect x="664" y="72" width="216" height="216" rx="6" fill="#3a3d46" stroke="#1c1e24" stroke-width="2"/>`+[[676,84],[868,84],[676,276],[868,276]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4" fill="#eef0f3"/>`).join('')+`<circle cx="772" cy="180" r="${15*MM}" fill="#2a2a2e"/><circle cx="772" cy="180" r="${9*MM}" fill="#3a3a41"/><circle cx="772" cy="180" r="${7*MM}" fill="#202024"/><circle cx="772" cy="180" r="${3*MM}" fill="#55555c"/>`;
+ h+=`<rect x="744" y="282" width="16" height="12" rx="2" fill="#c9c9c9"/><rect x="784" y="282" width="16" height="12" rx="2" fill="#c9c9c9"/>`+T(752,276,'−',`text-anchor="middle" font-size="12" font-weight="700" fill="#fff"`)+T(792,276,'+',`text-anchor="middle" font-size="12" font-weight="700" fill="#fff"`)+ttl(664,38,'Alto-falante','4 Ω · base quadrada')+`</g>`;
+ // tela 2,4" SPI (vidro quase do tamanho da placa, como o módulo real): 72 × 43 mm deitada, 14 pinos à esquerda, 4 do SD à direita
+ const tx=TFT.x,ty=TFT.y,tw=TFT.w,th=TFT.h,gx=tx+15*MM,gw=tw-21*MM,gy=ty+1.2*MM,gh=th-2.4*MM;
+ h+=`<g data-c="tft"><rect x="${tx}" y="${ty}" width="${tw}" height="${th}" rx="5" fill="#d42a2a" stroke="#8f1414" stroke-width="1.5"/>`;
+ for(const[x,y]of[[tx+58,ty+12],[tx+58,ty+th-12],[tx+tw-19,ty+12],[tx+tw-19,ty+th-12]])h+=`<circle cx="${x}" cy="${y}" r="7" fill="#fff" stroke="#e9b9b9" stroke-width="3"/>`;
+ h+=`<rect x="${gx}" y="${gy}" width="${gw}" height="${gh}" rx="2" fill="#c9ccd2" stroke="#9aa0a8"/>`;           // película do touch
+ h+=`<rect x="${gx+5}" y="${gy+5}" width="${gw-10}" height="${gh-10}" rx="1" fill="#2a2f38"/>`;                  // vidro
+ const aw=48.96*MM,ah=36.72*MM,ax0=gx+(gw-aw)/2,ay0=gy+(gh-ah)/2;
+ h+=`<rect x="${ax0}" y="${ay0}" width="${aw}" height="${ah}" fill="#0f1530"/><image href="telas/idle.webp?v=2512" x="${ax0}" y="${ay0}" width="${aw}" height="${ah}" preserveAspectRatio="xMidYMid slice"/>`;
+ for(let k=0;k<4;k++)h+=hdr(tx+tw-19,ty+th/2+(k-1.5)*P,'#e8c46a');                                                  // 4 pinos do cartão SD
+ h+=T(tx+tw-19,ty+th/2-2.4*P,'SD',`text-anchor="middle" font-size="8" font-weight="700" fill="#ffe1e4"`);
+ TFTP.forEach((l,i)=>{const p=cpin('tft',l),mi=l==='SDO(MISO)';h+=hdr(p[0],p[1],'#e8c46a')+T(p[0]+12,p[1]+3.5,l,`font-size="${mi?8:8.5}" font-weight="${mi?700:600}" fill="${mi?'#ffe08a':'#fff'}"`)});
+ h+=ttl(tx,ty-24,'Tela 2,4" ST7789 + touch','240 × 320 · 72 × 43 mm · 14 pinos à esquerda, SD à direita')+`</g>`;
+ // microfone INMP441: placa redonda Ø 14 mm
+ h+=`<g data-c="mic"><circle cx="${MIC.cx}" cy="${MIC.cy}" r="${MIC.r}" fill="#1f4fb8" stroke="#123579" stroke-width="1.5"/><rect x="${MIC.cx-34}" y="${MIC.cy-6}" width="12" height="12" rx="2" fill="#c3c7cf"/><circle cx="${MIC.cx-28}" cy="${MIC.cy}" r="2" fill="#555"/>`;
+ MICP.forEach((l,i)=>{const p=cpin('mic',l),top=p[3]<0;h+=hdr(p[0],p[1],'#e8c46a')+(top?T(p[0]+3,822,l,`font-size="9" font-weight="600" fill="#D9D2F2" transform="rotate(-90 ${p[0]+3} 822)"`):T(p[0]+3,p[1]-8,l,`font-size="8" font-weight="700" fill="#fff" transform="rotate(-90 ${p[0]+3} ${p[1]-8})"`))});
+ h+=ttl(MIC.cx-60,MIC.cy-MIC.r-44,'INMP441','microfone')+`</g>`;
+ return h}
+let anim=false;
+function draw(){const use=USE[cur];let nk=0;
+ let h=comps()+board('s3')+board('wr');
+ let dim='',lit='',tags='';
+ W.forEach((w,i)=>{const on=cur<0||w[0]===cur;const ks=CK(w[2])+' '+CK(w[3]);
+  if(w[5]==='tin'){const p=pt(w[2]);tags+=`<g data-k="${ks}" data-wi="${i}">`+tagAt(w[3],'Tela SDO(MISO)',C[w[1]],on)+`</g>`;return}
+  if(w[5]==='t')return;
+  if(0){const nm=e=>e[0]==='p'&&e[1]==='bat'?`${BATP[e[2]]} · bateria`:lab(e).replace('ESP32-S3','S3');
+   tags+=`<g data-k="${ks}" data-wi="${i}">`+tagAt(w[2],nm(w[3]),C[w[1]],on)+tagAt(w[3],nm(w[2]),C[w[1]],on)+`</g>`;return}
+  const an=anim&&on&&cur>=0?` class="wa" pathLength="1" style="--k:${nk++}"`:'';
+  const d=wpath(w,i),sw=on&&cur>=0?3:2.2,lt=['branco','amarelo','cinza','preto'].includes(JCOL[i]),s=`<g data-k="${ks}" data-wi="${i}">`+(lt?`<path d="${d}" fill="none" stroke="${JCOL[i]==='preto'?'#8a86a3':'#5b5670'}" stroke-width="${sw+1.6}" stroke-linecap="round" stroke-linejoin="round"${an}/>`:'')+`<path d="${d}" fill="none" stroke="${wcol(w,i)}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round"${an}><title>${esc(lab(w[2])+' → '+lab(w[3]))}${JCOL[i]?' · fio '+JCOL[i]:''}</title></path></g>`;
+  if(on)lit+=s;else dim+=s});
+ h+=`<g class="dimg" opacity=".12">${dim}</g>${lit}${tags}`;
+ svg.innerHTML=h;anim=false;
+ svg.querySelectorAll('[data-c]').forEach(g=>{g.style.opacity=!use||use.includes(g.dataset.c)?1:.32});
+ svg.querySelectorAll('.pin').forEach(g=>{const f=()=>{selPin=g.dataset.pin;draw();side()};g.onclick=f;g.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();f()}}});
+}
+/* ================= barra lateral, cartões e comandos ================= */
+const wiresOf=s=>W.map((w,i)=>[w,i]).filter(([w])=>w[0]===s);
+const cnt=s=>{const l=wiresOf(s);return[l.filter(([,i])=>done[i]).length,l.length]};
+function side(){const el=document.getElementById('side');let h='';
+ if(selPin){const[b,sd,i]=selPin.split(':'),B=BRD[b],l=B[sd][+i],u=PINUSE[selPin],av=AVOID[b]&&AVOID[b][l],bad=(BAD[b]||[]).includes(l);
+  h+=`<div class="sc"><button class="back" id="bk">Voltar</button><p class="k">${esc(B.nome)}, ${sd==='L'?'fileira de baixo':'fileira de cima'}${B.hL?' ('+(sd==='L'?B.hL:B.hR)+')':''}</p><h3>${esc(gp(l))}</h3><p class="m">${+i+1}º pino a partir da antena, com “${esc(l)}” impresso na placa.</p>`;
+  if(u!=null){const w=W[u],o=w[2][1]===b&&w[2][0]==='b'?w[3]:w[2];h+=`<p class="bd use">Em uso</p><div class="pinbox"><p>Liga em <b>${esc(lab(o))}</b>, na etapa ${w[0]}: ${esc(STEPS[w[0]].n)}.</p>${JCOL[u]?`<p class="jt"><i style="background:${JHEX[JCOL[u]]}"></i>fio ${JCOL[u]}</p>`:''}${w[4]?`<small>${esc(w[4])}</small>`:''}</div><button class="btn sm" data-s="${w[0]}">Abrir a etapa ${w[0]}</button>`}
+  else if(bad)h+=`<p class="bd bad">Não use</p><p class="m">${esc(av)}.</p>`;
+  else if(av)h+=`<p class="bd av">Evite</p><p class="m">${esc(av)}.</p>`;
+  else h+=`<p class="bd free">Livre</p><p class="m">Nenhum fio usa este pino, então você pode usá-lo em expansões.</p>`;
+  h+=`</div>`;
+ }else if(cur<0){const tot=W.length,ok=W.filter((w,i)=>done[i]).length;
+  h+=`<div class="sc"><p class="k">Visão geral</p><h3>Tudo ligado</h3><p class="m">São ${tot} ligações em 6 etapas. Abra uma etapa para acender só os fios dela, ou clique num pino do desenho.</p>
+  <div class="tot"><div class="ring" style="--p:${ok/tot*100}%"><b>${ok}</b></div><p>de ${tot} fios marcados como prontos. Este navegador guarda o seu progresso.</p></div>
+  <ol class="slist">`+STEPS.map((s,i)=>{const[a,b]=cnt(i);if(!b)return'';return `<li><button data-s="${i}" class="${a===b?'ok':''}"><i>${a===b?'✓':i}</i><span>${esc(s.n)}<small>${b} fios</small></span><em><u style="width:${a/b*100}%"></u></em></button></li>`}).join('')+`</ol>
+  <div class="pre"><h4>Antes de mexer nos fios</h4><ul><li>Desligue a bateria e o cabo USB.</li><li>Siga o nome impresso em cada módulo, não a posição no desenho.</li><li>Confira cada fio com o multímetro no modo de continuidade.</li><li>Ligue o GND das duas placas juntos.</li></ul></div></div>
+  <div class="snav"><button class="btn pr" data-s="1">Começar pela etapa 1</button></div>`;
+ }else{const s=STEPS[cur],[a,b]=cnt(cur);
+  h+=`<div class="sc"><p class="k">Etapa ${cur} de 6</p><h3>${s.t}</h3><p class="m">${s.d}</p>
+  <div class="bar"><i style="width:${b?a/b*100:0}%"></i></div><p class="bc">${a===b?'Você terminou esta etapa.':`${a} de ${b} fios prontos. Marque cada um ao ligar.`}</p>
+  <ul class="wl">`+wiresOf(cur).map(([w,i])=>`<li data-wi="${i}"><label><input type="checkbox" data-i="${i}" ${done[i]?'checked':''}><span class="ck" aria-hidden="true"></span><span class="tx"><span class="ends"><b>${esc(lab(w[2]))}</b><span class="ar" style="--c:${wcol(w,i)}"></span><b>${esc(lab(w[3]))}</b></span>${JCOL[i]?`<span class="jt"><i style="background:${JHEX[JCOL[i]]}"></i>fio ${JCOL[i]}</span>`:''}${w[4]?`<small>${esc(w[4])}</small>`:''}</span></label></li>`).join('')+`</ul>${s.note?`<p class="note">${s.note}</p>`:''}</div>
+  <div class="snav"><button class="btn" id="pv">${cur===1?'Visão geral':'Anterior'}</button><button class="btn ${a===b?'pr':''}" id="nx">${cur===6?'Ver tudo ligado':'Próxima etapa'}</button></div>`}
+ el.innerHTML=h;
+ el.querySelectorAll('input[data-i]').forEach(c=>c.onchange=()=>{done[c.dataset.i]=c.checked;save();side();tabs()});
+ el.querySelectorAll('[data-s]').forEach(x=>x.onclick=()=>go(+x.dataset.s));
+ el.querySelectorAll('li[data-wi]').forEach(r=>{r.onmouseenter=()=>hov('w'+r.dataset.wi,+r.dataset.wi);r.onmouseleave=()=>hov('')});
+ const bk=el.querySelector('#bk');if(bk)bk.onclick=()=>{selPin=null;draw();side()};
+ const pv=el.querySelector('#pv');if(pv)pv.onclick=()=>go(cur===1?-1:cur-1);const nx=el.querySelector('#nx');if(nx)nx.onclick=()=>go(cur===6?-1:cur+1);
+}
+function cards(){const el=document.getElementById('cards');if(!el)return;
+ el.innerHTML=STEPS.map((s,si)=>{const l=wiresOf(si);if(!l.length)return'';const[a,b]=cnt(si);
+  return `<article class="wc" style="${cur===si?'outline:2px solid #16181d':''}"><header><button data-s="${si}">${esc(s.n)}</button><small>etapa ${si} · ${a}/${b}</small></header><p>${esc(s.d.split('. ')[0])}.</p><ul class="chk">${l.map(([w,i])=>`<li><label><input type="checkbox" data-i="${i}" ${done[i]?'checked':''}><span class="bar" style="background:${C[w[1]]}"></span><span><code>${esc(lab(w[2]))} → ${esc(lab(w[3]))}</code>${w[4]?`<small>${esc(w[4])}</small>`:''}</span></label></li>`).join('')}</ul></article>`}).join('');
+ el.querySelectorAll('input').forEach(c=>c.onchange=()=>{done[c.dataset.i]=c.checked;save();cards();side();tabs()});
+ el.querySelectorAll('[data-s]').forEach(x=>x.onclick=()=>{go(+x.dataset.s);document.getElementById('montagem').scrollIntoView({behavior:'smooth'})});
+}
+const SHORT={1:'Placas',2:'Ligação',3:'Tela',4:'Touch',5:'Microfone',6:'Som'};
+function tabs(){const el=document.getElementById('tabs');el.hidden=false;const tot=W.length,ok=W.filter((w,i)=>done[i]).length;
+ el.innerHTML=`<button data-t="-1" aria-pressed="${cur<0}" class="all"><span>Tudo<small>${ok}/${tot}</small></span></button>`+[1,2,3,4,5,6].map(i=>{const[a,b]=cnt(i);return `<button data-t="${i}" aria-pressed="${cur===i}" class="${a===b?'ok':''}" style="--p:${a/b*100}%"><i>${a===b?'✓':i}</i><span>${SHORT[i]}<small>${a}/${b}</small></span></button>`}).join('');
+ el.querySelectorAll('button').forEach(b=>b.onclick=()=>go(+b.dataset.t))}
+function go(i){if(i===0)i=cur<0?1:-1;const n=Math.max(-1,Math.min(6,i));anim=n!==cur;cur=n;selPin=null;draw();side();cards();tabs()}
+/* passar o mouse: isola os fios do componente, do pino ou do fio */
+function CK(e){return e[0]==='b'?e[1]:e[1]==='term'?'amp':e[1]}
+let hovK='';
+function hov(k,wi){if(k===hovK)return;hovK=k;svg.classList.toggle('hov',!!k);
+ const link=new Set([k]);
+ if(wi!=null){link.add(CK(W[wi][2]));link.add(CK(W[wi][3]))}
+ else if(k)W.forEach(w=>{const a=CK(w[2]),b=CK(w[3]);if(a===k)link.add(b);if(b===k)link.add(a)});
+ svg.querySelectorAll('[data-k]').forEach(el=>el.classList.toggle('on',!!k&&(wi!=null?+el.dataset.wi===wi:el.dataset.k.split(' ').includes(k))));
+ svg.querySelectorAll('[data-c]').forEach(g=>g.classList.toggle('on',!!k&&link.has(g.dataset.c)));
+ document.querySelectorAll('#side li[data-wi]').forEach(r=>r.classList.toggle('on',wi!=null&&+r.dataset.wi===wi))}
+const CSTEP={bat:1,s3:1,wr:1,tft:3,mic:5,amp:6,spk:6};
+function focusOn(k,wi,step){if(step!=null&&step!==cur){go(step);hovK=''}hov(k,wi)}
+function pick(e){const p=e.target.closest('.pin');
+ if(p&&PINUSE[p.dataset.pin]!=null){const wi=PINUSE[p.dataset.pin];focusOn('w'+wi,wi,W[wi][0]);return}
+ const f=e.target.closest('[data-wi]');if(f){const wi=+f.dataset.wi;focusOn('w'+wi,wi,W[wi][0]);return}
+ const c=e.target.closest('[data-c]');if(c){focusOn(c.dataset.c,null,CSTEP[c.dataset.c]);return}
+ hov('')}
+svg.addEventListener('pointerover',pick);
+svg.addEventListener('click',e=>{if(!e.target.closest('.pin'))pick(e)});
+svg.addEventListener('pointerleave',()=>hov(''));
+document.getElementById('leg').innerHTML=`<span>Cada fio tem a cor do jumper do protótipo. Arraste para mover; dois cliques ou Ctrl e a roda aproximam.</span><span><i class="lp free"></i>pino livre</span><span><i class="lp av"></i>evitar</span><span><i class="lp bad"></i>não usar</span>`;
+document.addEventListener('keydown',e=>{if(e.target.closest('input,button,[role=button]'))return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+/* ================= peças e problemas ================= */
+const PARTS=[
+ ['ESP32-S3 DevKitC N16R8','essencial','16 MB de flash e 8 MB de PSRAM: a tela, o modelo da wake word e o áudio da resposta ficam na PSRAM.'],
+ ['ESP32-WROOM-32 (DevKit)','essencial','Cuida do som e do Bluetooth A2DP/AVRCP. O celular vê a placa como a caixa de som “Voyager”.'],
+ ['Microfone INMP441','essencial','Microfone digital I2S, 3,3 V.'],
+ ['Amplificador MAX98357A','essencial','Amplificador I2S classe D, até 3 W.'],
+ ['Alto-falante 4 a 8 Ω, 3 W','essencial','Um falante maior deixa a voz mais grave.'],
+ ['Tela 2,4" 240×320 ST7789 com slot SD e touch','essencial','Módulo SPI com touch resistivo XPT2046.'],
+ ['Battery Shield V8 (2× 18650)','opcional','Entrega 5 V e 3 A. Para testar, o USB do computador basta.'],
+ ['Jumpers fêmea-fêmea','essencial','Ligam pino a pino, sem protoboard. Use fios curtos na tela e, na versão final, solde ou use conectores.'],
+ ['Caixa de madeira','opcional','A frente inclinada deixa você ver a tela sentado ou em pé. O projeto da caixa está no Fusion.']
+];
+const FAQ=[
+ ['A placa reinicia sozinha','Se o monitor mostra “QUEDA DE TENSÃO”, a fonte ou o cabo está fraco. Por isso o firmware já limita o Wi-Fi a 17 dBm.'],
+ ['O Upload diz SUCCESS, mas nada muda','O Monitor abriu depois do boot ou estava prendendo a porta. Feche o Monitor, grave e abra de novo; confira a versão na primeira linha.'],
+ ['Toque fantasma na tela','T_IRQ solto lê como “sempre apertado”. O firmware liga o pull-up interno; confira se o fio do T_IRQ está no GPIO6.'],
+ ['Cores em negativo','Troque TFT_INVERT em display.cpp (0 para a TPM408, 1 em outras ST7789).'],
+ ['A wake word dispara com TV ou jogo','A palavra só dispara com pico de 0,80. Ajuste WAKE_CONFIRM_MIN em main.cpp; o log mostra RECUSADA com o pico medido.'],
+ ['PSRAM não encontrada','No platformio.ini, use board_build.arduino.memory_type = qio_opi e -D BOARD_HAS_PSRAM.'],
+ ['Voz não toca no alto-falante','A UART está invertida ou falta o GND comum entre as placas. Teste o bipe: o S3 manda BEEP ao ligar.'],
+ ['Clima diferente do real','O “agora” vem da estação do aeroporto mais próxima (METAR); sem ela, da previsão Open-Meteo. O log mostra a fonte usada.']
+];
+
+document.getElementById('parts').innerHTML=PARTS.map(([n,t,d])=>`<li><div><h3>${esc(n)}</h3><p>${esc(d)}</p></div>${t==='opcional'?'<span class="opt">opcional</span>':''}</li>`).join('');
+document.getElementById('cmds').innerHTML=CMDS.map(([t,d,c],i)=>`<li><div class="ch"><b>${i+1}</b><div><h3>${esc(t)}</h3><p>${esc(d)}</p></div><button type="button" class="cp" data-c="${esc(c)}">Copiar</button></div><div class="code"><pre><code>${esc(c)}</code></pre></div></li>`).join('');
+document.querySelectorAll('.cp').forEach(b=>b.onclick=async()=>{try{await navigator.clipboard.writeText(b.dataset.c);b.textContent='Copiado';setTimeout(()=>b.textContent='Copiar',1600)}catch(e){b.textContent='Selecione e copie'}});
+const fw=STEPS[7],gg=STEPS[8];
+document.getElementById('fwhow').innerHTML=fw.how.map(x=>`<li>${x}</li>`).join('');document.getElementById('fwn').textContent=fw.note;
+document.getElementById('ggt').textContent=gg.t;document.getElementById('ggd').textContent=gg.d;
+document.getElementById('gghow').innerHTML=gg.how.map(x=>`<li>${x}</li>`).join('');document.getElementById('ggn').textContent=gg.note;
+document.getElementById('faq').innerHTML=FAQ.map(([q,a])=>`<details><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('');
+go(-1);
+/* zoom e arrastar no desenho */
+{const box=svg.getBBox(),pad=26,home={x:box.x-pad,y:box.y-64,w:box.width+pad*2,h:box.height+64+56};let vb={...home};
+ const set=()=>svg.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`);set();
+ const toSvg=(cx,cy)=>{const p=svg.createSVGPoint();p.x=cx;p.y=cy;return p.matrixTransform(svg.getScreenCTM().inverse())};
+ const zoom=(f,cx,cy)=>{const r=svg.getBoundingClientRect();if(cx==null){cx=r.left+r.width/2;cy=r.top+r.height/2}const p=toSvg(cx,cy);
+  const nw=Math.max(home.w/6,Math.min(home.w*1.15,vb.w*f)),k=nw/vb.w;vb={x:p.x-(p.x-vb.x)*k,y:p.y-(p.y-vb.y)*k,w:nw,h:vb.h*k};set()};
+ document.getElementById('zIn').onclick=()=>zoom(1/1.35);document.getElementById('zOut').onclick=()=>zoom(1.35);document.getElementById('zFit').onclick=()=>{vb={...home};set()};
+ svg.addEventListener('wheel',e=>{if(!(e.ctrlKey||e.metaKey))return;e.preventDefault();zoom(e.deltaY<0?1/1.15:1.15,e.clientX,e.clientY)},{passive:false});
+ svg.addEventListener('dblclick',e=>{e.preventDefault();zoom(1/1.6,e.clientX,e.clientY)});
+ let dr=null,moved=false;
+ svg.addEventListener('pointerdown',e=>{if(e.button!==0)return;dr={x:e.clientX,y:e.clientY,vb:{...vb},s:vb.w/svg.getBoundingClientRect().width};moved=false});
+ svg.addEventListener('pointermove',e=>{if(!dr)return;const dx=e.clientX-dr.x,dy=e.clientY-dr.y;if(!moved&&Math.hypot(dx,dy)<5)return;
+  if(!moved){moved=true;svg.setPointerCapture(e.pointerId);svg.classList.add('pan')}vb={...dr.vb,x:dr.vb.x-dx*dr.s,y:dr.vb.y-dy*dr.s};set()});
+ const end=()=>{dr=null;svg.classList.remove('pan')};svg.addEventListener('pointerup',end);svg.addEventListener('pointercancel',end);
+ svg.addEventListener('click',e=>{if(moved){e.stopPropagation();e.preventDefault();moved=false}},true);
+}
+}
+
+
+{const mb=document.getElementById('mb'),mm=document.getElementById('mm');mb.onclick=()=>{const o=mm.hidden;mm.hidden=!o;mb.setAttribute('aria-expanded',o)};mm.querySelectorAll('a').forEach(a=>a.onclick=()=>{mm.hidden=true;mb.setAttribute('aria-expanded',false)});
+ const ln=[...document.querySelectorAll('.ln a[href^="#"]')],io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)ln.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}),{rootMargin:'-45% 0px -50% 0px'});
+ ln.forEach(a=>{const s=document.querySelector(a.getAttribute('href'));if(s)io.observe(s)})}
+</script>
+</body>
+</html>

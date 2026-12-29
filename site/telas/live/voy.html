@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head><script>/* no site, as telas da placa sempre animam */(()=>{const m=window.matchMedia.bind(window);window.matchMedia=q=>/reduced-motion/.test(q)?m('not all'):m(q)})()</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voy · Telas v3</title>
+<meta name="claude:search" content="Telas animadas em pixel art do mascote Voy, um planetinha roxo, para a Voyager: o Voy padrão sozinho, as brincadeiras do modo parado (foguete, videogame, chef e skate), a tela de foco em que ele digita num notebook e toma café quando o Claude ou o Claude Duet está trabalhando, e a reação Te chamando, em que ele acena com um balão de ✓ ou ? quando o Claude termina ou precisa de resposta. Fundo escuro estilo tela de dispositivo.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0E0F13;--panel:#181A1F;--ink:#E8E6F2;--sub:#9A97AA;--acc:#9C84F5}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Inter",system-ui,sans-serif;padding:24px 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>
+body{padding:0!important;margin:0!important;background:#020103!important;overflow:hidden}
+main>*:not(section:first-of-type){display:none!important}
+main>section:first-of-type{background:none!important;box-shadow:none!important;padding:0!important;margin:0!important}
+main>section:first-of-type>*:not(div:first-of-type){display:none!important}
+main>section:first-of-type>div:first-of-type{padding:0!important;border-radius:0!important;box-shadow:none!important;max-width:none!important;background:none!important}
+</style>
+</head>
+<body>
+<style>
+main{max-width:1240px;margin:0 auto}
+h1{font-size:32px;line-height:1.05;margin:0 0 4px;font-weight:700}
+.sub{color:var(--sub);font-size:14px;margin:0 0 20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:14px;align-items:start}
+.card{background:var(--panel);border-radius:14px;padding:12px;box-shadow:0 0 0 1px #262832}
+.card h2{font-size:15px;margin:0 0 2px;font-weight:600}
+.card p{font-size:13px;color:var(--sub);margin:0 0 10px}
+.stage{background:#14151A;border-radius:10px;padding:8px;display:flex;justify-content:center;align-items:center;aspect-ratio:46/34}
+canvas{display:block;max-width:100%;max-height:100%;image-rendering:pixelated}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-top:10px}
+.tag{font-size:13px;color:var(--acc);font-weight:600}
+button{font:inherit;font-size:14px;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid #3a3d48;background:#22242b;color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{border-color:var(--acc);background:#2a2440}
+button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+</style>
+<main>
+<h1>Voy · Telas v3</h1>
+<p class="sub">Sequência: o Voy padrão → Foco quando o Claude ou o Claude Duet está trabalhando → Te chamando quando ele termina ou precisa de você</p>
+<section class="card" style="margin-bottom:18px"><h2>Tela de uso · 320 × 240</h2><p>Como fica na TFT deitada: o Voy em cima, reagindo, e os limites embaixo</p>
+<div style="background:#0B0C10;border-radius:14px;padding:10px;max-width:680px;margin:0 auto;box-shadow:0 0 0 6px #2a2c33"><canvas id="scr" width="320" height="240" style="width:100%;height:auto;image-rendering:pixelated"></canvas></div>
+<div class="row" style="justify-content:center"><span class="tag">Claude:</span><span data-g="claude"><button data-v="idle" aria-pressed="true">Parado</button> <button data-v="work" aria-pressed="false">Trabalhando</button> <button data-v="done" aria-pressed="false">Terminou</button> <button data-v="ask" aria-pressed="false">Precisa de você</button></span></div>
+<div class="row" style="justify-content:center"><span class="tag">Uso:</span><span data-g="lvl"><button data-v="low" aria-pressed="true">Baixo</button> <button data-v="high" aria-pressed="false">Acima de 80%</button> <button data-v="limit" aria-pressed="false">No limite</button> <button data-v="renew" aria-pressed="false">Renovou</button></span></div>
+<div class="row" style="justify-content:center"><button id="tSleep" aria-pressed="false">Sem uso há horas</button> <button id="tSig" aria-pressed="false">Sem sinal</button></div>
+<p style="text-align:center;margin:8px 0 0">Números de exemplo; na placa vêm do seu uso real.</p>
+</section>
+<h2 style="font-size:22px;margin:6px 0 4px">Brincadeiras do Parado</h2>
+<p class="sub">Quando o Claude está parado, o Voy faz uma de cada vez na tela de uso</p>
+<div class="grid" id="plays"></div>
+<h2 style="font-size:22px;margin:28px 0 12px">Telas</h2>
+<div class="grid">
+<section class="card"><h2>1 · Voy</h2><p>Padrão oficial, só ele</p><div class="stage"><canvas id="cBase"></canvas></div></section>
+<section class="card"><h2>2 · Foco</h2><p>Claude trabalhando</p><div class="stage"><canvas id="cFoco"></canvas></div><div class="row"><span class="tag" id="st">Modo Foco</span><button id="sip">Tomar um gole</button></div></section>
+<section class="card"><h2>3 · Te chamando</h2><p>Claude terminou ou precisa de resposta</p><div class="stage"><canvas id="cCall"></canvas></div><div class="row"><span class="tag" id="st2">Acenando</span><span><button id="kOk" aria-pressed="true">✓ Terminou</button> <button id="kQ" aria-pressed="false">? Precisa de você</button></span></div></section>
+</div>
+<h2 style="font-size:22px;margin:28px 0 4px">Reações de uso</h2>
+<p class="sub">Mesma estrutura do Voy V1; muda só rosto, braços, estrela e detalhes</p>
+<div class="grid" id="reacts"></div>
+</main>
+<script>
+{
+const Lt='#9C84F5',Md='#7A5CE3',Dk='#5434BF',EYE='#F4F1FF',P='#0D0B14',TR=['#B9BCC8','#5E6170'];
+let noLabel=false,t=0,jump=-1,lastState='',callKind='ok',callStart=0,lastCall='';
+const st=document.getElementById('st'),st2=document.getElementById('st2');
+document.getElementById('sip').addEventListener('click',()=>{jump=t});
+const kOk=document.getElementById('kOk'),kQ=document.getElementById('kQ');
+const setKind=k=>{callKind=k;callStart=t;kOk.setAttribute('aria-pressed',k==='ok');kQ.setAttribute('aria-pressed',k==='q')};
+kOk.addEventListener('click',()=>setKind('ok'));kQ.addEventListener('click',()=>setKind('q'));
+
+// ---------- 1 · Voy padrão (official base) ----------
+function drawBase(c,s,t){const N=38,cx=19,cy=14,R=8.6,K=0.78,GY=26;const x=c.getContext('2d');{const w_=N*s,h_=N*s;if(c.width!==w_||c.height!==h_){c.width=w_;c.height=h_}else x.clearRect(0,0,w_,h_)}const F=s/3;
+const k=0.5-0.5*Math.cos(t*2*Math.PI/96);const off=Math.round(k*3)*F;const Y=cy+1;
+const p=(X,yy,col,o)=>{x.fillStyle=col;x.fillRect(Math.round(X)*s,Math.round(yy)*s+Math.round(o||0),s,s)};const pb=(X,yy,col)=>p(X,yy,col,off);
+const ang=t*0.045;
+const orb=a=>[cx+Math.cos(a)*15,Y-1+Math.sin(a)*4.6];const pts=[];for(let i=0;i<3;i++){const a=ang-i*0.12;const[o1,o2]=orb(a);pts.push({x:Math.round(o1),y:Math.round(o2),back:Math.sin(a)<0})}
+const orbit=back=>{for(let i=2;i>=1;i--){const q=pts[i];if(q.back===back)pb(q.x,q.y,TR[i-1])}const q=pts[0];if(q.back===back){[[-1,0],[1,0],[0,-1],[0,1]].forEach(([dx,dy])=>pb(q.x+dx,q.y+dy,'#E6E8F0'));pb(q.x,q.y,'#FFFFFF')}};
+const inC=(X,yy,ox=0,oy=0)=>{const dx=X+.5-cx-ox,dy=yy+.5-Y-oy;return dx*dx+dy*dy<=R*R};
+const body=(X,yy)=>{const dx=X+.5-cx,dy=yy+.5-Y;if(dy>7.6)return false;if(dy<-7.6)return dy>-9&&Math.abs(dx)<=1.6;return inC(X,yy)};
+const seg=(a,b,c2,d,f)=>{const n=Math.max(1,Math.round(Math.max(Math.abs(c2-a),Math.abs(d-b))));for(let i=0;i<=n;i++)f(a+(c2-a)*i/n,b+(d-b)*i/n)};
+const thick=(a,b,c2,d)=>{seg(a,b,c2,d,(X,yy)=>{pb(X,yy+1,Dk);pb(X+1,yy+1,Dk)});seg(a,b,c2,d,(X,yy)=>{pb(X,yy,Md);pb(X+1,yy,Md)})};
+const hand=(X,yy)=>{X=Math.round(X);yy=Math.round(yy);[[0,-1],[1,-1]].forEach(([dx,dy])=>pb(X+dx,yy+dy,Lt));[[-1,0],[0,0],[1,0],[2,0]].forEach(([dx,dy])=>pb(X+dx,yy+dy,Md));[[0,1],[1,1]].forEach(([dx,dy])=>pb(X+dx,yy+dy,Dk))};
+const arm=(side,e,h)=>{const sx=side<0?cx-R+0.5:cx+R-1.5,sy=Y+1;const ex=sx+side*e[0]*K,ey=sy+e[1]*K,hx=sx+side*h[0]*K,hy=sy+h[1]*K;thick(sx,sy,ex,ey);thick(ex,ey,hx,hy);hand(hx,hy)};
+const leg=hx=>{const top=Y+R-3,bot=GY-1;for(let yy=Math.round(top);yy<=bot;yy++){p(hx,yy,Md);p(hx+1,yy,Dk)}const out=hx<cx?-1:0;for(let X=0;X<3;X++){p(hx+out+X,bot+1,Md);p(hx+out+X,bot+2,Dk)}};
+
+orbit(true);leg(cx-4);leg(cx+2);
+for(let yy=0;yy<N;yy++)for(let X=0;X<N;X++){if(!body(X,yy))continue;let col=Md;if(!inC(X,yy,1.6,1.6))col=Lt;if(!inC(X,yy,-2.2,-2.2))col=Dk;pb(X,yy,col)}
+arm(-1,[1.5,3],[2.5,6.5]);
+const blink=(t%150)<5;[cx-3,cx+3].forEach(a=>{const b=Y-2;if(blink){[[-1,0],[0,1],[1,0]].forEach(([dx,dy])=>pb(a+dx,b+dy,P));return}[[0,-1],[-1,0],[0,0],[1,0],[0,1],[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([dx,dy])=>pb(a+dx,b+dy,EYE));const sx=Math.cos(ang)>0?1:0;[[0,-1],[1,-1],[0,0],[1,0]].forEach(([dx,dy])=>pb(a+dx-1+sx,b+dy,P))});
+[[cx-2,Y+2],[cx-1,Y+3],[cx,Y+3],[cx+1,Y+2]].forEach(([a,b])=>pb(a,b,P));
+arm(1,[1.5,3],[2.5,6.5]);
+orbit(false)}
+
+// ---------- shared scene pieces (pouf, laptop, mug) ----------
+const W=46,H=32,cx=24,R=8.6,GY=27;
+const MUG=["...rrrrrrr...",".rrcccccccr..","rcccccccccr..","rbhhhhhhhbr..","lbbbbbbbbbs..","lbbbbbbbbbskk","lbbbbbbbbbs.k","lbbbbbbbbbs.k","lbbbbbbbbbs.k","lbbbbbbbbbskk","lbbbbbbbbbsk.","lbbbbbbbbbs..",".dbbbbbbbsd..","..ddddddd...."];
+const MC={r:'#FFF4E2',c:'#3A2216',h:'#6B4428',b:'#FCE8CC',l:'#EED3AE',s:'#E6C79C',d:'#DDBE92',k:'#EAD0A8'};
+const G=[11.5,7.5];
+function kit(x,s,off){const F=s/3;
+const p=(X,yy,col,o)=>{x.fillStyle=col;x.fillRect(Math.round(X)*s,Math.round(yy)*s+Math.round(o||0),s,s)};
+const pb=(X,yy,col)=>p(X,yy,col,off);
+const fp=(fx,fy,col,a)=>{if(a!==undefined)x.globalAlpha=Math.max(0,a);x.fillStyle=col;const x0=Math.round(fx*F),y0=Math.round(fy*F);x.fillRect(x0,y0,Math.round((fx+1)*F)-x0,Math.round((fy+1)*F)-y0);x.globalAlpha=1};
+const inside=(px,py,pts)=>{let r=false;for(let i=0,j=pts.length-1;i<pts.length;j=i++){const[xi,yi]=pts[i],[xj,yj]=pts[j];if(((yi>py)!==(yj>py))&&(px<(xj-xi)*(py-yi)/(yj-yi)+xi))r=!r}return r};
+const poly=(pts,colf)=>{const xs=pts.map(q=>q[0]),ys=pts.map(q=>q[1]);for(let fy=Math.floor(Math.min(...ys)*3);fy<=Math.ceil(Math.max(...ys)*3);fy++)for(let fx=Math.floor(Math.min(...xs)*3);fx<=Math.ceil(Math.max(...xs)*3);fx++){const X=(fx+.5)/3,Yy=(fy+.5)/3;if(inside(X,Yy,pts)){const col=typeof colf==='function'?colf(X,Yy):colf;if(col)fp(fx,fy,col)}}};
+const seg=(a,b,c2,d,f)=>{const n=Math.max(1,Math.round(Math.max(Math.abs(c2-a),Math.abs(d-b))));for(let i=0;i<=n;i++)f(a+(c2-a)*i/n,b+(d-b)*i/n,i/n)};
+const hand=(hx,hy,ho)=>{const H2=Math.round(hx),V=Math.round(hy);[[0,-1],[1,-1]].forEach(([dx,dy])=>p(H2+dx,V+dy,Lt,ho));[[-1,0],[0,0],[1,0],[2,0]].forEach(([dx,dy])=>p(H2+dx,V+dy,Md,ho));[[0,1],[1,1]].forEach(([dx,dy])=>p(H2+dx,V+dy,Dk,ho))};
+const arm=(sx,sy,ex,ey,hx,hy,handOff,noHand)=>{const ho=handOff||0;const put=(X,yy,col,u)=>p(X,yy,col,Math.round((off*(1-u)+ho*u)/F)*F);
+seg(sx,sy,ex,ey,(X,yy,u)=>{put(X,yy+1,Dk,u*0.5);put(X+1,yy+1,Dk,u*0.5)});seg(sx,sy,ex,ey,(X,yy,u)=>{put(X,yy,Md,u*0.5);put(X+1,yy,Md,u*0.5)});
+seg(ex,ey,hx,hy,(X,yy,u)=>{put(X,yy+1,Dk,0.5+u*0.5);put(X+1,yy+1,Dk,0.5+u*0.5)});seg(ex,ey,hx,hy,(X,yy,u)=>{put(X,yy,Md,0.5+u*0.5);put(X+1,yy,Md,0.5+u*0.5)});
+if(!noHand)hand(hx,hy,ho)};
+const pfTop=GY-3.4,pfBot=GY+0.6,pfL=cx-9.5,pfR=cx+9.5;const Y=Math.round(pfTop)-8;
+const lb=29.4,lh=8.9,top=lb-lh,ox=6.5,deckT=top+3.8;
+const pouf=()=>{for(let fy=Math.floor((pfTop-0.9)*3);fy<=Math.ceil(pfBot*3);fy++)for(let fx=Math.floor(pfL*3);fx<=Math.ceil(pfR*3);fx++){const X=(fx+.5)/3,Yy=(fy+.5)/3;const ex=(X-cx)/((pfR-pfL)/2);if(Math.abs(ex)>1)continue;const kk=Math.sqrt(1-ex*ex);const yt=pfTop-0.9*kk,yb=pfBot-0.5+0.5*kk;if(Yy<yt||Yy>yb)continue;
+let col='#3A4560';if(Yy<pfTop+0.2*kk)col='#4E5B7A';if(ex>0.55)col='#2C3550';if(ex<-0.6)col='#45516E';if(Yy>yb-0.45)col='#232A40';if(Math.abs(ex)<0.04&&Yy>pfTop+0.4)col='#2C3550';fp(fx,fy,col)}};
+const inC=(X,yy,ox2=0,oy=0)=>{const dx=X+.5-cx-ox2,dy=yy+.5-Y-oy;return dx*dx+dy*dy<=R*R};
+const voyBody=()=>{for(let yy=0;yy<H;yy++)for(let X=0;X<W;X++){const dx=X+.5-cx,dy=yy+.5-Y;if(dy>7.6)continue;if(dy<-7.6){if(!(dy>-9&&Math.abs(dx)<=1.6))continue}else if(!inC(X,yy))continue;let col=Md;if(!inC(X,yy,1.6,1.6))col=Lt;if(!inC(X,yy,-2.2,-2.2))col=Dk;pb(X,yy,col)}};
+const deck=()=>{poly([[ox+14.6,deckT],[ox+20.1,deckT],[ox+16.7,lb],[ox+15.2,lb]],(X,Yy)=>{const ex=ox+20.1-(Yy-deckT)*(3.4/(lb-deckT));if(X>ex-0.4)return'#16161A';if(Yy<deckT+0.35)return'#3A3A43';return'#2A2A31'});
+[[ox+16.3,deckT+1.3],[ox+16.9,deckT+2.1],[ox+16.1,deckT+2.6]].forEach(([a2,b2])=>{fp(Math.round(a2*3),Math.round(b2*3),'#1B1B20');fp(Math.round(a2*3)+1,Math.round(b2*3),'#1B1B20')})};
+const lid=()=>{poly([[ox+14,top],[ox+14.7,top+0.5],[ox+15.9,lb],[ox+15.2,lb]],'#3C3C46');
+poly([[ox,top],[ox+14,top],[ox+15.2,lb],[ox+1.5,lb]],(X,Yy)=>{if(Yy<top+0.55)return'#3A3A44';const r=(Yy-top)/lh,xl=ox+1.5*r;if(X<xl+0.3)return'#26262C';if(Yy>lb-0.35)return'#121215';return'#1B1A1F'});
+{const lx=ox+8,ly=top+4.6,r=1.45,sh=1.5/lh;for(let fy=Math.floor((ly-r)*3);fy<=Math.ceil((ly+r)*3);fy++)for(let fx=Math.floor((lx-r-0.5)*3);fx<=Math.ceil((lx+r+0.5)*3);fx++){const yy=(fy+.5)/3-ly,dx=Math.abs((fx+.5)/3-lx-yy*sh),dy=Math.abs(yy/0.92);const v=Math.sqrt(dx/r)+Math.sqrt(dy/r);if(v<=1)fp(fx,fy,v<0.5?'#FFFFFF':v<0.78?'#E4DAFF':'#B9A6FF')}}};
+const cup=(hx,hy,th)=>{const c0=Math.cos(th),s0=Math.sin(th);
+for(let fy=Math.floor((hy-6)*3);fy<=Math.ceil((hy+5)*3);fy++)for(let fx=Math.floor((hx-6)*3);fx<=Math.ceil((hx+1.5)*3);fx++){const wx=((fx+.5)/3-hx)*3,wy=((fy+.5)/3-hy)*3;const lx=wx*c0-wy*s0,ly=wx*s0+wy*c0;const sx=Math.floor(G[0]+lx),sy=Math.floor(G[1]+ly);
+if(sy<0||sy>=MUG.length||sx<0||sx>=MUG[0].length)continue;const ch=MUG[sy][sx];if(ch!=='.')fp(fx,fy,MC[ch])}
+const tx=(4.5-G[0])/3,ty=(-0.5-G[1])/3;return[hx+tx*c0+ty*s0,hy-tx*s0+ty*c0]};
+const steam=(rim,tt)=>{[[0,0],[2,-2.2],[0.6,-4.4]].forEach(([u,v],i)=>{const kk=((tt*0.4+i*10)%30)/30;const step=Math.floor(kk*4);const sx=Math.round(rim[0]*3+u+(i===1?2:0)),sy=Math.round(rim[1]*3+v-step-2);[[0,0],[1,0],[0,1],[1,1]].forEach(([a,bb])=>fp(sx+a,sy+bb,'#EDC594',1-kk*0.6))})};
+const SURF=29.2;const REST=[cx+9.2,SURF-(MUG.length-G[1])/3];const DECK=[ox+16.6,deckT+0.6];
+return{p,pb,fp,poly,arm,hand,pouf,voyBody,deck,lid,cup,steam,Y,top,lh,lb,ox,deckT,REST,DECK,F}}
+function orbitFn(pb,Y,ang){const orb=a=>[cx+Math.cos(a)*15,Y-1+Math.sin(a)*4.6];const pts=[];for(let i=0;i<3;i++){const a=ang-i*0.12;const[o1,o2]=orb(a);pts.push({x:Math.round(o1),y:Math.round(o2),back:Math.sin(a)<0})}
+return back=>{for(let i=2;i>=1;i--){const q=pts[i];if(q.back===back)pb(q.x,q.y,TR[i-1])}const q=pts[0];if(q.back===back){[[-1,0],[1,0],[0,-1],[0,1]].forEach(([dx,dy])=>pb(q.x+dx,q.y+dy,'#E6E8F0'));pb(q.x,q.y,'#FFFFFF')}}}
+
+// ---------- 2 · Foco ----------
+function drawFoco(c,s,t){const x=c.getContext('2d');{const w_=W*s,h_=H*s;if(c.width!==w_||c.height!==h_){c.width=w_;c.height=h_}else x.clearRect(0,0,w_,h_)}const F=s/3;
+const S0=110,SL=100;let T=t%500;if(jump>=0){const d=t-jump;if(d<SL)T=S0+d;else jump=-1}
+let state='type';if(T>=S0&&T<S0+SL)state='sip';else if(T>=210&&T<264)state='think';else if(T>=264&&T<280)state='idea';else if(T>=280&&T<316)state='happy';else if(T>=316)state='fast';
+const k=0.5-0.5*Math.cos(t*2*Math.PI/96);let offF=Math.round(k*3);if(state==='idea'){offF-=[0,2,3,3,3,2,1,0][Math.min(7,Math.floor((T-264)/2))]}
+const off=offF*F;const K=kit(x,s,off);const{pb,Y,top,REST,DECK}=K;
+const ang=t*0.045+(state==='happy'?(T-280)*0.08:0)+(T>=316?36*0.08:0);const orbit=orbitFn(pb,Y,ang);
+const typing=(state==='type'&&T%60<46)||state==='fast'||state==='sip';const rate=state==='fast'?2:3;
+const kL=typing?(Math.floor(t/rate)%2):0;const kRt=typing?(Math.floor(t/rate+1)%2):0;
+const MOUTH=[cx+0.4,Y+3.3];
+const rimFrom=th=>{const vx=(1-G[0])/3,vy=(1.5-G[1])/3;const c0=Math.cos(th),s0=Math.sin(th);return[vx*c0+vy*s0,-vx*s0+vy*c0]};
+const atMouth=(th,dy)=>{const r=rimFrom(th);return[MOUTH[0]-r[0],MOUTH[1]-r[1]+(dy||0)]};
+let L={mode:'deck',hx:DECK[0],hy:DECK[1]-kRt,th:0,eyes:null,mouth:'n',puff:-1};
+if(state==='sip'){const q=(T-S0)-((T-S0)%2);const mid=[(DECK[0]+REST[0])/2+0.6,(DECK[1]+REST[1])/2-1];
+const held=(h,th,o)=>({mode:'hold',hx:h[0],hy:h[1],th,eyes:null,mouth:'n',puff:-1,...o});
+if(q<6)L={...L,mode:'free',hx:mid[0],hy:mid[1]};else if(q<10)L=held(REST,0);else if(q<14)L=held([REST[0],REST[1]+0.34],0);
+else if(q<18)L=held([cx+8.6,Y+7],0.12);else if(q<22)L=held([cx+6.6,Y+4.6],0.32);
+else if(q<26){L=held(atMouth(0.5,-0.34),0.5,{eyes:'c',mouth:'o'})}
+else if(q<62){const g=[32,42,52].some(k2=>q>=k2&&q<k2+4);const th=g?0.68:0.6;L=held(atMouth(th),th,{eyes:'c',mouth:g?'s':'o'})}
+else if(q<66)L=held([cx+6.6,Y+5],0.2,{eyes:'h',mouth:'h'});else if(q<70)L=held([cx+8.6,Y+7],0.05,{eyes:'h',mouth:'h'});
+else if(q<76)L=held(REST,0,{eyes:'h',mouth:'h'});else if(q<82)L={...L,mode:'free',hx:mid[0],hy:mid[1],eyes:'h',mouth:'h'};
+else L={...L,eyes:'h',mouth:'h',puff:q-82}}
+for(let X=cx-11;X<=cx+11;X++)K.p(X,GY+1,'#24262D');
+orbit(true);K.pouf();K.voyBody();
+const b=Y-2;const eyes=L.eyes||(state==='happy'?'h':null);const blink=(t%170)<4&&!eyes&&state!=='idea';
+[cx-3,cx+3].forEach(a=>{if(eyes==='h'){[[-1,0],[0,-1],[1,0]].forEach(([u,v])=>pb(a+u,b+v,P));return}if(eyes==='c'||blink){[-1,0,1].forEach(u=>pb(a+u,b+1,P));return}
+if(state==='think'||state==='idea'){[-1,0,1].forEach(v=>[-1,0,1].forEach(u=>pb(a+u,b+v,EYE)));const sx=state==='think'?1:0,sy=state==='think'?-1:0;[[0,0],[1,0],[0,1],[1,1]].forEach(([u,v])=>pb(a+u-1+sx,Math.max(b-1,b+v-1+sy),P));return}
+[-1,0,1].forEach(u=>{pb(a+u,b,EYE);pb(a+u,b+1,EYE)});const scan=state==='type'?(Math.floor((T%60)/23)%2):0;[[0,0],[1,0],[0,1],[1,1]].forEach(([u,v])=>pb(a+u-1+scan,b+v,P))});
+const mouth=()=>{const m=L.mouth;if(m==='o'){[[-1,3],[0,3],[-1,4],[0,4]].forEach(([u,v])=>pb(cx+u,Y+v,P));pb(cx-2,Y+3,Dk);pb(cx-2,Y+4,Dk)}
+else if(m==='s'){[[-1,3],[0,3]].forEach(([u,v])=>pb(cx+u,Y+v,P));pb(cx-1,Y+4,Dk)}
+else if(m==='h'||state==='happy')[[-2,2],[-1,3],[0,3],[1,3],[2,2]].forEach(([u,v])=>pb(cx+u,Y+v,P));
+else if(state==='think')[[0,3],[1,3]].forEach(([u,v])=>pb(cx+u,Y+v,P));
+else if(state==='idea')[[-1,3],[0,3],[-1,4],[0,4]].forEach(([u,v])=>pb(cx+u,Y+v,P));
+else [[-1,3],[0,3]].forEach(([u,v])=>pb(cx+u,Y+v,P))};
+if(state==='idea'||(state==='happy'&&T<286)){const ix=cx+7,iy=Y-12;[[0,0],[0,1],[0,2],[0,4]].forEach(([u,v])=>pb(ix+u,iy+v,'#FFFFFF'))}
+if(state==='think'){const n=Math.floor((T-210)/14)%4;for(let i=0;i<Math.min(n,3);i++)pb(cx+6+i*2,Y-11,'#C9C3E8')}
+const hl=state==='happy'?-F*3:0;
+K.arm(cx-R+0.5,Y+1,cx-R-0.4,Y+3,K.ox+8.6,top-1-kL,hl);
+K.deck();
+const holding=L.mode==='hold';const RS=[cx+R-1.5,Y+1];let el;
+if(L.mode==='deck')el=[RS[0]+1.4,RS[1]+4.2];else if(holding&&L.th>0.25)el=[RS[0]+2.4,RS[1]+2.6];else el=[RS[0]+2.6,RS[1]+5];
+let rim;K.arm(RS[0],RS[1],el[0],el[1],L.hx-(holding?0.3:0),L.hy,holding?0:hl,true);
+if(holding){rim=K.cup(L.hx,L.hy,L.th);K.hand(L.hx-0.5,L.hy,0)}else{K.hand(L.hx,L.hy,L.mode==='deck'?hl:0);rim=K.cup(REST[0],REST[1],0)}
+mouth();if(!holding)K.steam(rim,t);
+if(L.puff>=0&&L.puff<18){const sp=Math.floor(L.puff/6);[[0,0],[1,-1],[2,0]].forEach(([a,b2])=>pb(cx-5-sp-a,Y+3+b2-sp,'#EEE9FA'))}
+K.lid();orbit(false);
+const names={type:'Digitando com as duas mãos',sip:'Tomando café',think:'Pensando',idea:'Teve uma ideia!',happy:'Deu certo',fast:'Digitando rápido'};if(state!==lastState){st.textContent=names[state];lastState=state}}
+
+// ---------- 3 · Te chamando ----------
+function drawCall(c,s,t){const x=c.getContext('2d');{const w_=W*s,h_=H*s;if(c.width!==w_||c.height!==h_){c.width=w_;c.height=h_}else x.clearRect(0,0,w_,h_)}const F=s/3;
+const T=(t-callStart)%420;const phase=T<150?'wave':T<270?'hop':'calm';const ok=callKind==='ok';
+const k=0.5-0.5*Math.cos(t*2*Math.PI/96);let offF=Math.round(k*3);
+if(phase==='hop'&&(T%24)<8)offF-=3;
+const off=offF*F;const K=kit(x,s,off);const{pb,Y,top,REST,DECK}=K;
+const spin=ok?Math.min(T,40)*0.12:0;const orbit=orbitFn(pb,Y,t*0.045+spin);
+for(let X=cx-11;X<=cx+11;X++)K.p(X,GY+1,'#24262D');
+orbit(true);K.pouf();K.voyBody();
+// face: looking straight at you
+const b=Y-2;const blink=phase==='calm'&&(t%170)<4;
+[cx-3,cx+3].forEach(a=>{if(ok&&phase!=='calm'){[[-1,0],[0,-1],[1,0]].forEach(([u,v])=>pb(a+u,b+v,P));return}
+if(blink){[-1,0,1].forEach(u=>pb(a+u,b+1,P));return}
+[-1,0,1].forEach(v=>[-1,0,1].forEach(u=>pb(a+u,b+v,EYE)));[[0,-1],[1,-1],[0,0],[1,0]].forEach(([u,v])=>pb(a+u-1,b+v,P))});// same eyes as the V1 Voy
+if(!ok){const a=cx+3;pb(a-1,b-3,P);pb(a,b-4,P);pb(a+1,b-4,P)}// raised eyebrow (curious)
+if(ok)(phase!=='calm'?[[-2,2],[-1,3],[0,3],[1,3],[2,2],[-1,4],[0,4],[1,4]]:[[-2,2],[-1,3],[0,3],[1,2]]).forEach(([u,v])=>pb(cx+u,Y+v,P));
+else [[1,3],[2,3]].forEach(([u,v])=>pb(cx+u,Y+v,P));
+if(ok&&phase!=='calm'){pb(cx-6,Y+1,'#C77BD9');pb(cx+6,Y+1,'#C77BD9')}
+// Voy's right hand rests on the lid (and points at it when Claude needs an answer)
+const pt=(!ok&&phase!=='calm'&&Math.floor(t/10)%2)?1:0;
+K.arm(cx-R+0.5,Y+1,cx-R-0.4,Y+3,K.ox+9.6-pt,top-1,0);
+K.deck();
+// Voy's left hand waves (faster while hopping), then rests on the keyboard
+const RS=[cx+R-1.5,Y+1];
+if(phase==='calm'){K.arm(RS[0],RS[1],RS[0]+1.4,RS[1]+4.2,DECK[0],DECK[1],0)}
+else{const st3=Math.floor(t/(phase==='hop'?4:7))%2;K.arm(RS[0],RS[1],RS[0]+2.4,RS[1]-0.8,RS[0]+3+st3*1.4,RS[1]-5+st3*0.5)}
+const rim=K.cup(REST[0],REST[1],0);K.steam(rim,t);
+K.lid();
+// speech bubble with ✓ or ?
+const show=phase!=='calm'||(t%40)<28;
+if(show){const bx=cx-15,by=Y-12;for(let j=0;j<7;j++)for(let i=0;i<7;i++){const corner=(i===0||i===6)&&(j===0||j===6);if(corner)continue;const edge=i===0||i===6||j===0||j===6;pb(bx+i,by+j,edge?'#C9C3E8':'#FFFFFF')}
+pb(bx+6,by+6,'#C9C3E8');pb(bx+7,by+7,'#C9C3E8');
+const sym=ok?[[4,1],[3,2],[0,3],[2,3],[1,4]]:[[1,0],[2,0],[3,0],[3,1],[2,2],[2,4]];const col=ok?'#3DBE6B':'#7A5CE3';
+sym.forEach(([u,v])=>pb(bx+1+u,by+1+v,col))}
+orbit(false);
+const label=phase==='wave'?(ok?'Terminou! Acenando':'Precisa de você'):phase==='hop'?'Insistindo com pulinhos':'Esperando você';if(label!==lastCall&&!noLabel){st2.textContent=label;lastCall=label}}
+
+// ---------- Reações (V1 structure; only face, arms, star and props change) ----------
+function drawReact(c,s,t,kind){const N=38,cx=19,cy=14,R=8.6,K=0.78,GY=26;const x=c.getContext('2d');{const w_=N*s,h_=N*s;if(c.width!==w_||c.height!==h_){c.width=w_;c.height=h_}else x.clearRect(0,0,w_,h_)}const F=s/3;
+const per=kind==='worry'?60:kind==='sleep'?160:96;const k=0.5-0.5*Math.cos(t*2*Math.PI/per);let offF=Math.round(k*3);if(kind==='tired')offF+=2;
+let jumpA=0;if(kind==='party'){const ph=t%28;jumpA=ph<12?[0,1,2,3,3,3,3,2,1,0,0,0][ph]:0}
+const off=offF*F;const Y=cy+1-jumpA;
+const p=(X,yy,col,o,a)=>{if(a!==undefined)x.globalAlpha=Math.max(0,a);x.fillStyle=col;x.fillRect(Math.round(X)*s,Math.round(yy)*s+Math.round(o||0),s,s);x.globalAlpha=1};
+const pb=(X,yy,col,a)=>p(X,yy,col,off,a);
+// star
+let ang=t*0.045,sa=1,starCol=['#FFFFFF','#E6E8F0'],trail=TR;
+if(kind==='party')ang=t*0.13;if(kind==='sleep'){ang=t*0.015;sa=0.5}if(kind==='nosig'){ang=0.5;starCol=['#8A8D99','#5E6170'];trail=['#3A3C45','#2A2C33']}
+const orb=a=>[cx+Math.cos(a)*15,Y-1+Math.sin(a)*4.6];const pts=[];for(let i=0;i<3;i++){const a=ang-i*0.12;const[o1,o2]=orb(a);pts.push({x:Math.round(o1),y:Math.round(o2),back:Math.sin(a)<0})}
+const orbit=back=>{if(kind==='tired'){if(!back)return;// the star drifts lost in the background, small and dim
+const sx=Math.round(cx+11+Math.sin(t*0.011)*3+Math.sin(t*0.004)*2),sy=Math.round(Y-10+Math.sin(t*0.017)*2);const fade=0.55+0.25*Math.sin(t*0.05);p(sx,sy,'#8A8D99',0,fade);[[-1,0],[1,0],[0,-1],[0,1]].forEach(([u,v])=>p(sx+u,sy+v,'#4A4C57',0,fade*0.8));const tx=Math.round(cx+11+Math.sin((t-14)*0.011)*3+Math.sin((t-14)*0.004)*2),ty=Math.round(Y-10+Math.sin((t-14)*0.017)*2);if(tx!==sx||ty!==sy)p(tx,ty,'#3A3C45',0,fade*0.6);return}
+if(kind==='nosig'&&false)return;for(let i=2;i>=1;i--){const q=pts[i];if(q.back===back&&kind!=='nosig')pb(q.x,q.y,trail[i-1],sa)}const q=pts[0];if(q.back===back){[[-1,0],[1,0],[0,-1],[0,1]].forEach(([dx,dy])=>pb(q.x+dx,q.y+dy,starCol[1],sa));pb(q.x,q.y,starCol[0],sa)}};
+const inC=(X,yy,ox=0,oy=0)=>{const dx=X+.5-cx-ox,dy=yy+.5-Y-oy;return dx*dx+dy*dy<=R*R};
+const body=(X,yy)=>{const dx=X+.5-cx,dy=yy+.5-Y;if(dy>7.6)return false;if(dy<-7.6)return dy>-9&&Math.abs(dx)<=1.6;return inC(X,yy)};
+const seg=(a,b,c2,d,f)=>{const n=Math.max(1,Math.round(Math.max(Math.abs(c2-a),Math.abs(d-b))));for(let i=0;i<=n;i++)f(a+(c2-a)*i/n,b+(d-b)*i/n)};
+const thick=(a,b,c2,d)=>{seg(a,b,c2,d,(X,yy)=>{pb(X,yy+1,Dk);pb(X+1,yy+1,Dk)});seg(a,b,c2,d,(X,yy)=>{pb(X,yy,Md);pb(X+1,yy,Md)})};
+const hand=(X,yy)=>{X=Math.round(X);yy=Math.round(yy);[[0,-1],[1,-1]].forEach(([dx,dy])=>pb(X+dx,yy+dy,Lt));[[-1,0],[0,0],[1,0],[2,0]].forEach(([dx,dy])=>pb(X+dx,yy+dy,Md));[[0,1],[1,1]].forEach(([dx,dy])=>pb(X+dx,yy+dy,Dk))};
+const arm=(side,e,h)=>{const sx=side<0?cx-R+0.5:cx+R-1.5,sy=Y+1;const ex=sx+side*e[0]*K,ey=sy+e[1]*K,hx=sx+side*h[0]*K,hy=sy+h[1]*K;thick(sx,sy,ex,ey);thick(ex,ey,hx,hy);hand(hx,hy)};
+const leg=(hx,lift)=>{const top=Y+R-3,bot=GY-1-lift;for(let yy=Math.round(top);yy<=bot;yy++){p(hx,yy,Md);p(hx+1,yy,Dk)}const out=hx<cx?-1:0;for(let X=0;X<3;X++){p(hx+out+X,bot+1,Md);p(hx+out+X,bot+2,Dk)}};
+
+orbit(true);leg(cx-4,jumpA);leg(cx+2,jumpA);
+for(let yy=0;yy<N;yy++)for(let X=0;X<N;X++){if(!body(X,yy))continue;let col=Md;if(!inC(X,yy,1.6,1.6))col=Lt;if(!inC(X,yy,-2.2,-2.2))col=Dk;pb(X,yy,col)}
+// arms (V1 pose unless the reaction needs another)
+const V1A=[[1.5,3],[2.5,6.5]];let AL=V1A,AR=V1A,front=false;
+if(kind==='worry'){const f=Math.floor(t/10)%2?0.6:0;AL=[[0.5,3.5],[-2.2+f,5.6]];AR=[[0.5,3.5],[-2.2-f+0.6,5.6]];front=true}
+if(kind==='tired'){AL=[[1.2,3.6],[1.6,8]];AR=AL}
+if(kind==='party'){const w=Math.floor(t/5)%2;AL=[[3,-3],[4+w,-7.5]];AR=[[3,-3],[5-w,-7.5]]}
+if(kind==='nosig'){AR=[[2.6,-1.5],[0.8,-6.4]]}
+if(!front){arm(-1,AL[0],AL[1])}
+// face — V1 eyes as the base
+const b=Y-2;const blink=(t%150)<5&&kind!=='sleep'&&kind!=='party';
+const eyeV1=(a,sx)=>{[[0,-1],[-1,0],[0,0],[1,0],[0,1],[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([dx,dy])=>pb(a+dx,b+dy,EYE));[[0,-1],[1,-1],[0,0],[1,0]].forEach(([dx,dy])=>pb(a+dx-1+sx,b+dy,P))};
+[cx-3,cx+3].forEach((a,i)=>{
+if(kind==='party'){[[-1,0],[0,-1],[1,0]].forEach(([u,v])=>pb(a+u,b+v,P));return}
+if(kind==='sleep'||blink){[[-1,0],[0,1],[1,0]].forEach(([u,v])=>pb(a+u,b+v,P));return}
+if(kind==='tired'){[-1,0,1].forEach(u=>{pb(a+u,b-1,Dk);pb(a+u,b,EYE);pb(a+u,b+1,EYE)});pb(a-1,b+1,P);pb(a,b+1,P);pb(a-1,b,P);pb(a,b,P);return}
+let sx=Math.cos(ang)>0?1:0;if(kind==='worry')sx=Math.floor(t/18)%2;if(kind==='nosig')sx=Math.floor(t/40)%2;
+eyeV1(a,sx);
+if(kind==='worry'){const d=i===0?1:-1;pb(a-d,b-3,P);pb(a,b-4,P);pb(a+d,b-4,P)}});
+if(kind==='party'){pb(cx-6,Y+1,'#C77BD9');pb(cx+6,Y+1,'#C77BD9')}
+// mouth
+const M=pts2=>pts2.forEach(([u,v,c2])=>pb(cx+u,Y+v,c2||P));
+if(kind==='worry')M([[-2,3],[-1,2],[0,3],[1,2]]);
+else if(kind==='tired')M([[-1,3],[0,3],[-1,4],[0,4]]);
+else if(kind==='party')M([[-2,2],[-1,3],[0,3],[1,3],[2,2],[-1,4],[0,4,'#E86A8A'],[1,4]]);
+else if(kind==='sleep')M([[-1,3],[0,3]]);
+else if(kind==='nosig')M([[-1,3],[0,3],[1,3]]);
+if(front){arm(-1,AL[0],AL[1]);arm(1,AR[0],AR[1])}else arm(1,AR[0],AR[1]);
+// props
+if(kind==='worry'){const q=(t%54)/54;const dy=Math.floor(q*5);pb(cx+8,Y-5+dy,'#8FD3FF',1-q*0.5);pb(cx+8,Y-4+dy,'#8FD3FF',1-q*0.5);pb(cx+8,Y-5+dy,'#E6F7FF',0.9-q)}
+if(kind==='tired'){const bx=cx-3,by=Y-14;[[0,0],[1,0],[2,0],[3,0],[4,0],[0,1],[0,2],[0,3],[4,1],[4,2],[4,3],[1,3],[2,3],[3,3]].forEach(([u,v])=>p(bx+u,by+v,'#8A8D99',off));p(bx+5,by+1,'#8A8D99',off);p(bx+5,by+2,'#8A8D99',off);if(Math.floor(t/12)%2){p(bx+1,by+1,'#E8434F',off);p(bx+1,by+2,'#E8434F',off)}}
+if(kind==='party'){const CC=['#FFD36E','#7FE0C2','#FF8FB1','#8FC8FF','#FFFFFF'];for(let i=0;i<14;i++){const q=((t*0.6+i*13)%50)/50;const fx=(i*7+Math.round(Math.sin(t*0.04+i)*1.5))%N,fy=Math.round(q*N)-2;p(fx,fy,CC[i%5],0,1-q*0.4)}}
+if(kind==='sleep'){for(let i=0;i<2;i++){const q=((t*0.4+i*45)%90)/90;const zx=Math.round(cx+6+q*5),zy=Math.round(Y-9-q*7);[[0,0],[1,0],[2,0],[1,1],[0,2],[1,2],[2,2]].forEach(([u,v])=>p(zx+u,zy+v,'#C9C3E8',0,1-q))}}
+if(kind==='nosig'){const wx=cx-10,wy=Y-8;const lvl=Math.floor(t/14)%5;const on='#C9C3E8',dim='#3A3C45';
+p(wx,wy,lvl>=1?on:dim,off);[[-1,-2],[0,-2],[1,-2],[-2,-1],[2,-1]].forEach(([u,v])=>p(wx+u,wy+v,lvl>=2?on:dim,off));[[-2,-4],[-1,-4],[0,-4],[1,-4],[2,-4],[-3,-3],[3,-3],[-4,-2],[4,-2]].forEach(([u,v])=>p(wx+u,wy+v,lvl>=3?on:dim,off));
+if(lvl===4||lvl===0){[[3,0],[5,0],[4,1],[3,2],[5,2]].forEach(([u,v])=>p(wx+u,wy+v-1,'#E8434F',off))}}
+orbit(false)}
+const RE=[['worry','Preocupado','Uso acima de 80%'],['tired','Esgotado','Bateu no limite'],['party','Comemorando','O limite renovou'],['sleep','Dormindo','Muito tempo sem usar'],['nosig','Sem sinal','Não conseguiu buscar os dados']];
+const reacts=document.getElementById('reacts');const rcv=RE.map(([k,n,d])=>{const sec=document.createElement('section');sec.className='card';sec.innerHTML='<h2></h2><p></p><div class="stage" style="aspect-ratio:1"><canvas></canvas></div>';sec.querySelector('h2').textContent=n;sec.querySelector('p').textContent=d;reacts.appendChild(sec);return[sec.querySelector('canvas'),k]});
+const cB=document.getElementById('cBase'),cF=document.getElementById('cFoco'),cC=document.getElementById('cCall');
+// ---------- Brincadeiras do Parado (foguete, videogame, chef) ----------
+const PLAY=(()=>{
+const W=64,H=40,GY=33,R=8.6,K=0.78;
+function ctx(c,s){const x=c.getContext('2d');{const w_=W*s,h_=H*s;if(c.width!==w_||c.height!==h_){c.width=w_;c.height=h_}else x.clearRect(0,0,w_,h_)}const F=s/3;
+const p=(X,yy,col,o,a)=>{if(a!==undefined)x.globalAlpha=Math.max(0,Math.min(1,a));x.fillStyle=col;x.fillRect(Math.round(X)*s,Math.round(yy)*s+Math.round(o||0),s,s);x.globalAlpha=1};
+const fp=(fx,fy,col,a)=>{if(a!==undefined)x.globalAlpha=Math.max(0,Math.min(1,a));x.fillStyle=col;const x0=Math.round(fx*F),y0=Math.round(fy*F);x.fillRect(x0,y0,Math.round((fx+1)*F)-x0,Math.round((fy+1)*F)-y0);x.globalAlpha=1};
+return{x,s,F,p,fp}}
+const handAt=(C,X,yy,off)=>{X=Math.round(X);yy=Math.round(yy);[[0,-1],[1,-1]].forEach(([dx,dy])=>C.p(X+dx,yy+dy,Lt,off));[[-1,0],[0,0],[1,0],[2,0]].forEach(([dx,dy])=>C.p(X+dx,yy+dy,Md,off));[[0,1],[1,1]].forEach(([dx,dy])=>C.p(X+dx,yy+dy,Dk,off))};
+function voy(C,o){const{p}=C;const cx=o.cx,Y=GY-11-(o.up||0),off=o.off||0;const pb=(X,yy,col,a)=>p(X,yy,col,off,a);
+if(cx<-14||cx>W+14)return;
+const ang=o.ang;const orb=a=>[cx+Math.cos(a)*15,Y-1+Math.sin(a)*4.6];const pts=[];for(let i=0;i<3;i++){const a=ang-i*0.12;const[o1,o2]=orb(a);pts.push({x:Math.round(o1),y:Math.round(o2),back:Math.sin(a)<0})}
+const orbit=back=>{for(let i=2;i>=1;i--){const q=pts[i];if(q.back===back)pb(q.x,q.y,TR[i-1])}const q=pts[0];if(q.back===back){[[-1,0],[1,0],[0,-1],[0,1]].forEach(([dx,dy])=>pb(q.x+dx,q.y+dy,'#E6E8F0'));pb(q.x,q.y,'#FFFFFF')}};
+const inC=(X,yy,a=0,b=0)=>{const dx=X+.5-cx-a,dy=yy+.5-Y-b;return dx*dx+dy*dy<=R*R};
+const seg=(a,b,c2,d,f)=>{const n=Math.max(1,Math.round(Math.max(Math.abs(c2-a),Math.abs(d-b))));for(let i=0;i<=n;i++)f(a+(c2-a)*i/n,b+(d-b)*i/n)};
+const thick=(a,b,c2,d)=>{seg(a,b,c2,d,(X,yy)=>{pb(X,yy+1,Dk);pb(X+1,yy+1,Dk)});seg(a,b,c2,d,(X,yy)=>{pb(X,yy,Md);pb(X+1,yy,Md)})};
+const LS=[cx-R+0.5,Y+1],RS=[cx+R-1.5,Y+1];
+const defL=[LS[0]-1.5*K,LS[1]+3*K,LS[0]-2.5*K,LS[1]+6.5*K],defR=[RS[0]+1.5*K,RS[1]+3*K,RS[0]+2.5*K,RS[1]+6.5*K];
+const armL=o.armL?o.armL(LS,Y):defL,armR=o.armR?o.armR(RS,Y):defR;
+const leg=(hx,l)=>{const bot=GY-1-l;for(let yy=Math.round(Y+R-3);yy<=bot;yy++){p(hx,yy,Md);p(hx+1,yy,Dk)}const out=hx<cx?-1:0;for(let X=0;X<3;X++){p(hx+out+X,bot+1,Md);p(hx+out+X,bot+2,Dk)}};
+orbit(true);const lift=o.lift||[0,0];leg(cx-4,lift[0]);leg(cx+2,lift[1]);
+for(let yy=0;yy<H;yy++)for(let X=Math.floor(cx-10);X<=cx+10;X++){const dx=X+.5-cx,dy=yy+.5-Y;if(dy>7.6)continue;if(dy<-7.6){if(!(dy>-9&&Math.abs(dx)<=1.6))continue}else if(!inC(X,yy))continue;let col=Md;if(!inC(X,yy,1.6,1.6))col=Lt;if(!inC(X,yy,-2.2,-2.2))col=Dk;pb(X,yy,col)}
+if(o.glow){for(let yy=Math.round(Y-4);yy<=Y+7;yy++)for(let X=cx-7;X<=cx+7;X++){const dx=X+.5-cx,dy=yy+.5-Y;if(dx*dx+dy*dy<=60)pb(X,yy,o.glow,0.16)}}
+thick(LS[0],LS[1],armL[0],armL[1]);thick(armL[0],armL[1],armL[2],armL[3]);handAt(C,armL[2],armL[3],off);
+const b=Y-2;const E=o.eyes||{k:'v1',sx:Math.cos(ang)>0?1:0};const blink=(o.t%150)<5&&E.k==='v1';
+[cx-3,cx+3].forEach(a=>{if(E.k==='happy'){[[-1,0],[0,-1],[1,0]].forEach(([u,v])=>pb(a+u,b+v,P));return}
+if(E.k==='closed'||blink){[[-1,0],[0,1],[1,0]].forEach(([u,v])=>pb(a+u,b+v,P));return}
+if(E.k==='focus'){[-1,0,1].forEach(u=>{pb(a+u,b,EYE);pb(a+u,b+1,EYE)});const sx=E.sx||0;pb(a-1+sx,b,P);pb(a+sx,b,P);pb(a-1+sx,b+1,P);pb(a+sx,b+1,P);return}
+[[0,-1],[-1,0],[0,0],[1,0],[0,1],[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([u,v])=>pb(a+u,b+v,EYE));const sy=E.sy||0;[[0,-1],[1,-1],[0,0],[1,0]].forEach(([u,v])=>pb(a+u-1+(E.sx||0),b+v+sy,P))});
+if(o.brow){const a=cx+3;pb(a-1,b-3,P);pb(a,b-3,P);pb(a+1,b-4,P)}
+const m=o.mouth||'smile';
+if(m==='smile')[[-2,2],[-1,3],[0,3],[1,2]].forEach(([u,v])=>pb(cx+u,Y+v,P));
+else if(m==='o')[[-1,3],[0,3],[-1,4],[0,4]].forEach(([u,v])=>pb(cx+u,Y+v,P));
+else if(m==='open'){[[-2,2],[-1,3],[0,3],[1,3],[2,2],[-1,4],[0,4],[1,4]].forEach(([u,v])=>pb(cx+u,Y+v,P));pb(cx,Y+4,'#E86A8A')}
+else if(m==='flat')[[-1,3],[0,3]].forEach(([u,v])=>pb(cx+u,Y+v,P));
+if(o.cheeks){pb(cx-6,Y+1,'#C77BD9');pb(cx+6,Y+1,'#C77BD9')}
+if(o.head)o.head(Y,off);
+thick(RS[0],RS[1],armR[0],armR[1]);thick(armR[0],armR[1],armR[2],armR[3]);
+if(o.mid)o.mid(Y,armL,armR,off);
+handAt(C,armR[2],armR[3],off);
+if(o.after)o.after(Y,armL,armR,off);
+orbit(false)}
+const breath=(t,F)=>Math.round((0.5-0.5*Math.cos(t*2*Math.PI/96))*3)*F;
+const walk=(t,t0,t1,x0,x1)=>{const k=Math.min(1,Math.max(0,(t-t0)/(t1-t0)));const ph=Math.floor(t/5)%2;return{cx:Math.round(x0+(x1-x0)*k),lift:ph?[1,0]:[0,1],bob:ph}};
+const drawMap=(C,map,pal,cell,fx0,fy0)=>map.forEach((r,j)=>[...r].forEach((ch,i)=>{if(ch==='.'||!pal[ch])return;for(let a=0;a<cell;a++)for(let b2=0;b2<cell;b2++)C.fp(fx0+i*cell+a,fy0+j*cell+b2,pal[ch])}));
+const drawMapScaled=(C,map,pal,sc,fx0,fy0)=>{const h=Math.ceil(map.length*sc),w=Math.ceil(map[0].length*sc);for(let j=0;j<h;j++)for(let i=0;i<w;i++){const ch=(map[Math.floor(j/sc)]||'')[Math.floor(i/sc)];if(ch&&ch!=='.'&&pal[ch])C.fp(fx0+i,fy0+j,pal[ch])}};
+const FONT={'3':["###","..#",".##","..#","###"],'2':["###","..#","###","#..","###"],'1':[".#.","##.",".#.",".#.","###"]};
+const digit=(C,d,X,Yy)=>FONT[d].forEach((r,j)=>[...r].forEach((ch,i)=>{if(ch==='#')C.p(X+i,Yy+j,'#FFFFFF')}));
+// ---- foguete ----
+const ROCK=[".......B........","......DB........","......DBB.......",".....DBBBB......","....DBBBBBB.....","...DDBBBBBBBB...","...DBBBBBBBBB...","....gWWWWWWWW...","...ggWWWWWWWW...","...gWWWWWWWWW...","...gWWNNNNWWW...","...gWNHGGGNWW...","...gWNGHGGNWW...","...gWNGGGGNWW...","...gWWNNNNWWW...","...gWWWWWWWWW...","...gWWWWWWWWW...","..BgWWWWWWWWWB..",".DBgWWWWWWWWWBB.","DBBgsWWWWWWWsBBD","DBBgsWWWsWWWsBBD","DBBssssssssssBBD","DBB.kkkkkkkk.BBD","DB..KKKKKKKK..BD","D..KKKKKKKKKK..D"];
+const RCOL={B:'#2D5BA6',D:'#1B3B78',W:'#F6F7FA',g:'#C7CBD4',s:'#C9CDD6',N:'#1B3B78',G:'#BFDDF6',H:'#FFFFFF',k:'#3A3B42',K:'#1A1B20'};
+const BOX=[".....RRR......",".....rrr......","..TTTrrrTTTT..",".TTTTkkkTTTTT.","LTTTTTTTTTTTTT","LLFFFFFFFFFFFF","LLFFFFFFFFFFFF","LLFFFFFFFFFFFF",".LFFFFFFFFFFFF","..FFFFFFFFFFFF","..eeeeeeeeeeee"];
+const BOXP=["..............",".....RRR......","..TTTrrrTTTT..",".TTTTkkkTTTTT.","LTTTTTTTTTTTTT","LLFFFFFFFFFFFF","LLFFFFFFFFFFFF","LLFFFFFFFFFFFF",".LFFFFFFFFFFFF","..FFFFFFFFFFFF","..eeeeeeeeeeee"];
+const BCOL={R:'#F06A45',r:'#D23B1F',T:'#3C3D44',k:'#141416',L:'#1C1D21',F:'#2A2B31',e:'#1A1B1F'};
+const FL=["..OOOO..",".OOYYOO.","..OYYO..","..OYYO..","...YY...","...Y...."];
+const rocketAt=(C,cxa,bottom,shake)=>drawMap(C,ROCK,RCOL,2,Math.round(cxa*3)-16+(shake||0),Math.round(bottom*3)-50);
+const remote=(C,hx,hy,pressed,blink)=>{const pal=Object.assign({},BCOL);if(!pressed&&blink){pal.R='#FF8A66';pal.r='#E8452A'}drawMap(C,pressed?BOXP:BOX,pal,1,Math.round(hx*3)-2,Math.round(hy*3)-6)};
+const flame=(C,cxa,bottom,k,big)=>{const fx=Math.round(cxa*3)-8,fy=Math.round(bottom*3);drawMap(C,Math.floor(k/3)%2?FL:FL.slice(0,5),{O:'#F5A623',Y:'#FFD36E'},2,fx,fy);C.fp(fx+7,fy+2,'#FFF1B8');C.fp(fx+8,fy+2,'#FFF1B8');
+const n=big?14:9;for(let i=0;i<n;i++){const q=((k*1.0+i*6.7)%24)/24;const side=(i%2?1:-1)*(0.35+((i*0.37)%1)*0.9);const sx=fx+8+Math.round(side*(3+q*(big?18:11))),sy=fy+3+Math.round(q*(big?14:9))+(i%3);const col=i%3===0?'#F5A623':'#FFC94A';C.fp(sx,sy,col,1-q*0.6);C.fp(sx+1,sy,col,1-q*0.6);C.fp(sx,sy+1,col,1-q*0.6);C.fp(sx+1,sy+1,col,1-q*0.6)}};
+function rocket(c,t,s){const C=ctx(c,s),F=C.F;const T=t%580;let label='Parado';const ang=t*0.045;const off=breath(t,F);const base={ang,off,t};
+const RX=49,RB=GY+1;let o={...base,cx:32};let rk=null,fly=null,shake=0,ign=false;
+if(T<60){}
+else if(T<120){const w=walk(T,60,120,32,82);o={...base,cx:w.cx,lift:w.lift,off:w.bob*F,eyes:{k:'v1',sx:1}};label='Indo buscar algo...'}
+else if(T<150){o=null;label='Indo buscar algo...'}
+else if(T<215){const w=walk(T,150,215,82,36);o={...base,cx:w.cx,lift:w.lift,off:w.bob*F,eyes:{k:'v1',sx:0},mouth:'open',armL:(S)=>[S[0]+1,S[1]+3,w.cx+5,S[1]+4],armR:(S)=>[S[0]+1,S[1]+2.5,w.cx+8,S[1]+3.5],mid:(Y)=>rocketAt(C,w.cx+9,Y+12,0)};label='Voltou com um foguetinho!'}
+else if(T<240){o={...base,cx:36,eyes:{k:'v1',sx:1},armR:(S)=>[S[0]+1.5,S[1]+3,RX-5,S[1]+6]};rk=1;label='Arrumando o foguete'}
+else if(T<285){const w=walk(T,240,285,36,22);o={...base,cx:w.cx,lift:w.lift,off:w.bob*F,eyes:{k:'v1',sx:1}};rk=1;label='Pegou o controle'}
+else if(T<385){const n=T<305?'3':T<325?'2':T<345?'1':null;const pressed=T>=355;const wave=Math.floor(t/6)%2;
+o={...base,cx:22,eyes:pressed?{k:'closed'}:{k:'v1',sx:1},mouth:pressed?'flat':'smile',armR:(S)=>[S[0]+2.4,S[1]+2.2,S[0]+5.4,S[1]+3.2+(pressed?0.4:0)],after:(Y,aL,aR)=>remote(C,aR[2]+0.4,aR[3]+0.2,pressed,Math.floor(t/6)%2)};
+if(!pressed)o.armL=(S)=>[S[0]-2,S[1]-1,S[0]-3+wave,S[1]-5];
+rk=1;if(n)digit(C,n,RX-1,9);label=n?'Contagem: '+n:'Apertou o botão!';if(T>=360){ign=true;shake=Math.floor(t/2)%2?1:-1;label='Ignição!'}}
+else if(T<480){const k=T-385;fly=Math.max(0,0.012*k*k);o={...base,cx:22,eyes:{k:'v1',sx:1},mouth:'o',up:k>60&&Math.floor(k/6)%2?1:0,armR:(S)=>[S[0]+2,S[1]+1,S[0]+4,S[1]-3],after:(Y,aL,aR)=>remote(C,aR[2]+0.4,aR[3]+0.2,false,false)};label='Decolou!';
+if(k>45){o.eyes={k:'happy'};o.mouth='open';o.cheeks=true;o.armL=(S)=>[S[0]-2,S[1]-1,S[0]-3,S[1]-5];o.up=Math.floor(k/7)%2;label='Comemorando!'}}
+else if(T<540){const w=walk(T,480,540,22,32);o={...base,cx:w.cx,lift:w.lift,off:w.bob*F};label='Voltando'}
+if(fly!==null){const k=T-385;const ry=RB-fly;
+for(let i=0;i<8;i++){const q=((k*0.9+i*9)%40)/40;if(k<i*4)continue;const fx=Math.round((RX+(i%2?1:-1)*(1+q*6+i%3))*3),fy=Math.round((RB-0.6-q*1.5)*3);const sz=2+Math.floor(q*3);for(let a=0;a<sz;a++)for(let b2=0;b2<sz;b2++)C.fp(fx+a,fy-b2,'#9AA0AA',0.55*(1-q))}
+if(ry>-20){flame(C,RX,ry,k,true);rocketAt(C,RX,ry,0)}}
+if(rk){if(ign)flame(C,RX,RB,t,false);rocketAt(C,RX,RB,shake)}
+if(o)voy(C,o);return label}
+// ---- videogame com headset ----
+const BACK=["..TTT........TTT..",".tTTTt......tTTTt.",".kkkkkkllllkkkkkk.","kKKKKKKKKKKKKKKKKk","kKKKKKKKsKKKKKKKKk","kKKoKKKKsKKKKoKKKk","kkKKKKkkskkkKKKKkk",".kkKk.......kKkk..","..kk.........kk..."];
+const BC={T:'#6A6F86',t:'#4A4E61',k:'#1C1D24',K:'#2E313E',s:'#24262F',o:'#3A3D4C'};
+const padBack=(C,cxa,cya,led,trig)=>{const fx=Math.round(cxa*3)-9,fy=Math.round(cya*3)-4;BACK.forEach((r,j)=>[...r].forEach((ch,i)=>{if(ch==='.')return;let col=BC[ch];if(ch==='l')col=led;if((ch==='T'||ch==='t')&&((trig===0&&i<9)||(trig===1&&i>=9))){C.fp(fx+i,fy+j+1,col);return}C.fp(fx+i,fy+j,col)}))};
+// white headset (copied from the reference): thin stepped band over the head, white cups with grey stripes, white mic
+const CUP=["...WWWlWW","..WWWWlWW",".ggWWWlWW",".ggWWWlWW","gggWWWlWW","gggWWWlWW","gggWWWlWW","gggWWWlWW","gggWWWlWW",".ggWWWlWW",".ggWWWlWW",".ggWWWlWW","..WWWWlWW","...WWWlWW","....WWlW."];
+const HSC={W:'#F7F7FA',l:'#BFC1C8',g:'#9C9EA6'};
+const headset=(C,cx,Y,off,led)=>{const oF=Math.round(off/C.F);const f=(fx,fy,col)=>C.fp(fx,fy+oF,col);
+// band: thin white stepped arc resting on the head
+for(let fy=Math.floor((Y-10.5)*3);fy<=Math.floor((Y-2.6)*3);fy++)for(let fx=Math.floor((cx-10)*3);fx<=Math.ceil((cx+10)*3);fx++){const X=(fx+.5)/3,Yy=(fy+.5)/3;const d=Math.hypot(X-cx,(Yy-Y)*1.04);if(d>=R+0.15&&d<=R+0.85&&Yy-Y<-2.6)f(fx,fy,'#F7F7FA')}
+// cups (left one, right one mirrored)
+const cy0=Math.round((Y-0.9)*3)-7;const lx=Math.round((cx-R)*3)-6,rx=Math.round((cx+R)*3)-3;
+CUP.forEach((r,j)=>[...r].forEach((ch,i)=>{if(ch==='.')return;f(lx+i,cy0+j,HSC[ch]);f(rx+(8-i),cy0+j,HSC[ch])}));
+// white mic boom from the left cup to the mouth
+const x0=(lx+6)/3,y0=(cy0+12)/3,x1=cx-3.2,y1=Y+3.2;for(let i=0;i<=28;i++){const u=i/28;const X=x0+(x1-x0)*u,Yy=y0+(y1-y0)*u+Math.sin(u*Math.PI)*0.7;f(Math.round(X*3),Math.round(Yy*3),'#F7F7FA');f(Math.round(X*3),Math.round(Yy*3)+1,'#BFC1C8')}
+const mx=Math.round(x1*3),my=Math.round(y1*3);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)f(mx+a,my+b,(a===1||b===1)?'#BFC1C8':'#F7F7FA');f(mx,my,led?'#FF5C6C':'#DADCE2')};
+function game(c,t,s){const C=ctx(c,s),F=C.F;const T=t%640;let label='Parado';const ang=t*0.045;const off=breath(t,F);const base={ang,off,t};let o={...base,cx:32};
+const glowC=['#8FA0FF','#FF9EC4','#7FE0C2','#FFD36E'][Math.floor(t/9)%4];
+const holding=(cx,raise,trig,led)=>{const py=raise?-4:5.6;return{armL:(S,Y)=>[S[0]+1,S[1]+3,cx-4.2,(raise?S[1]-4:Y+5)],armR:(S,Y)=>[S[0]-1,S[1]+3,cx+3.2,(raise?S[1]-4:Y+5)],
+after:(Y,aL,aR,off2)=>{padBack(C,cx,Y+py,raise?'#FFD36E':glowC,trig);handAt(C,aL[2]+0.2,aL[3]+0.4,off2);handAt(C,aR[2]-0.2,aR[3]+0.4,off2)},head:(Y,off2)=>headset(C,cx,Y,off2,led)}};
+if(T<60){}
+else if(T<110){const w=walk(T,60,110,32,-14);o={...base,cx:w.cx,lift:w.lift,off:w.bob*F,eyes:{k:'v1',sx:0}};label='Indo buscar algo...'}
+else if(T<140){o=null;label='Indo buscar algo...'}
+else if(T<200){const w=walk(T,140,200,-14,32);o={...base,cx:w.cx,lift:w.lift,off:w.bob*F,eyes:{k:'v1',sx:1},mouth:'open',...holding(w.cx,false,-1,false)};label='Chegou de headset!'}
+else if(T<470){const k=T-200;const lean=(k>90&&k<130)?-1:(k>170&&k<210)?1:0;const cx=32+lean;const press=Math.floor(t/4)%5<4?Math.floor(t/4)%4:-1;const trig=(k%40<6)?0:(k%40>=20&&k%40<26)?1:-1;const tense=k>215&&k<235;
+o={...base,cx,glow:glowC,eyes:tense?{k:'v1',sx:0,sy:1}:{k:'focus',sx:lean<0?0:1},mouth:tense?'o':'flat',...holding(cx,false,trig,tense)};
+const h=o.armL,hr=o.armR;o.armL=(S,Y)=>{const a=h(S,Y);a[3]+=press%2?0.4:0;return a};o.armR=(S,Y)=>{const a=hr(S,Y);a[3]+=press%2?0:0.4;return a};
+label=tense?'Fase difícil! (falando no mic)':lean?'Inclinando junto':'Jogando';
+if(k>=235){o.eyes={k:'happy'};o.mouth='open';o.cheeks=true;Object.assign(o,holding(cx,true,-1,true));o.up=Math.floor(k/7)%2;o.glow='#FFD36E';label='Ganhou!';
+const after0=o.after;o.after=(Y,aL,aR,off2)=>{after0(Y,aL,aR,off2);for(let i=0;i<6;i++){const q=((k*0.8+i*11)%30)/30;C.p(cx+Math.round(Math.cos(i*1.05)*(5+q*8)),Math.round(Y-10+Math.sin(i*1.05)*(3+q*5)),'#FFF3B0',0,1-q)}}}}
+else if(T<530){const w=walk(T,470,530,32,-14);o={...base,cx:w.cx,lift:w.lift,off:w.bob*F,...holding(w.cx,false,-1,false)};label='Guardando as coisas'}
+else if(T<560){o=null;label='Guardando as coisas'}
+else if(T<620){const w=walk(T,560,620,-14,32);o={...base,cx:w.cx,lift:w.lift,off:w.bob*F,eyes:{k:'v1',sx:1}};label='Voltando'}
+if(o)voy(C,o);return label}
+// ---- chef (chapéu da referência, 3 pixels maior) ----
+const HAT=[".........HHH......","...HHHH.HHHHH.....","..HHHHHsHHHHHsHHH.",".sHHHHHHHHHHHHHHHH",".sHHHHHHHHHHHHHHHH",".sHHHHHsHHHHHsHHH.",".sHHHHHHHHHHHHHHH.","..HHHHHHHHHHHHHHH.","..HHHHHHHHHHHHHHH.","..sHHHHsssHHsssss.","...sssssssssssss..","...sHHHHHHHHHHHH..","...sssssssssssss.."];// 4 rows taller (~3 Voy pixels), grows upward
+const HC={H:'#FBF6F2',s:'#E3D9D3'};
+const hat=(C,cx,Y,off)=>{const sc=2.5;drawMapScaled(C,HAT,HC,sc,Math.round(cx*3-18*sc/2-0.5*sc),Math.round((Y-5.4)*3-HAT.length*sc)+Math.round(off/C.F))};
+const PAN=[".....PPPPPPPPPP","hhhhhKKKKKKKKKK",".....kKKKKKKKKk","......kkkkkkkk."];const PANC={P:'#4A4C55',K:'#1F2026',k:'#141418',h:'#3A3B42'};
+const FOOD=['#F5C02A','#FFD36E','#F5C02A','#FFE08A','#F0B020'];
+const pan=(C,hx,hy,t,toss)=>{const fx0=Math.round(hx*3)+1,fy0=Math.round(hy*3)-3;const cxp=fx0+20;
+for(let i=0;i<5;i++){let dx=(i-2)*3,dy;if(toss>=0){dy=-Math.round(Math.sin(toss*Math.PI)*(16+i*2));dx+=Math.round(Math.sin(toss*Math.PI)*(i-2))}else dy=-Math.round(Math.abs(Math.sin(t*0.3+i*1.7))*2.5);
+const s2=i%2?2:1;for(let a=0;a<s2+1;a++)for(let b2=0;b2<s2;b2++)C.fp(cxp+dx+a,fy0-1+dy-b2,FOOD[i])}
+drawMap(C,PAN,PANC,2,fx0,fy0);
+if(toss<0)for(let i=0;i<2;i++){const q=((t*0.5+i*20)%40)/40;C.fp(cxp-3+i*7+Math.round(Math.sin(q*6+i)),fy0-4-Math.round(q*10),'#EEE9FA',(1-q)*0.4)}};
+function chef(c,t,s){const C=ctx(c,s),F=C.F;const T=t%620;let label='Parado';const ang=t*0.045;const off=breath(t,F);const base={ang,off,t};let o={...base,cx:32};
+const gear=(cx,toss,raise)=>({head:(Y,o2)=>hat(C,cx,Y,o2),armR:(S)=>[S[0]+2.2,S[1]+2.2-(raise?1:0),S[0]+4.6,S[1]+3-(raise?1:0)],mid:(Y,aL,aR)=>pan(C,aR[2],aR[3],t,toss)});
+if(T<60){}
+else if(T<110){const w=walk(T,60,110,32,80);o={...base,cx:w.cx,lift:w.lift,off:w.bob*F,eyes:{k:'v1',sx:1}};label='Indo buscar algo...'}
+else if(T<140){o=null;label='Indo buscar algo...'}
+else if(T<200){const w=walk(T,140,200,80,24);o={...base,cx:w.cx,lift:w.lift,off:w.bob*F,eyes:{k:'v1',sx:0},mouth:'open',...gear(w.cx,-1,false)};label='Chegou o chef!'}
+else if(T<450){const k=T-200;const cyc=k%80;const tossing=cyc>=50&&cyc<74;const toss=tossing?(cyc-50)/24:-1;const raise=cyc>=46&&cyc<52;
+o={...base,cx:24,eyes:{k:'v1',sx:1},brow:true,mouth:tossing?'o':'flat',...gear(24,toss,raise)};label=tossing?'Virando a comida!':'Cozinhando';
+if(k>=200){o.eyes={k:'happy'};o.brow=false;o.mouth='open';o.cheeks=true;o.up=Math.floor(k/8)%2;label='Ficou pronto!'}}
+else if(T<510){const w=walk(T,450,510,24,80);o={...base,cx:w.cx,lift:w.lift,off:w.bob*F,...gear(w.cx,-1,false)};label='Guardando as coisas'}
+else if(T<540){o=null;label='Guardando as coisas'}
+else if(T<600){const w=walk(T,540,600,80,32);o={...base,cx:w.cx,lift:w.lift,off:w.bob*F,eyes:{k:'v1',sx:0}};label='Voltando'}
+if(o)voy(C,o);return label}
+// ---- skate ----
+const BOARD=["kkk......................................kkk", ".kkGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGGkk.", "..dddddddddddddddddddddddddddddddddddddddd..", "...DDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDDD...", ".......tt..........................tt.......", "......wwww........................wwww......", "......wWWw........................wWWw......", ".......ww..........................ww......."];
+const BDC={k:'#5FC9AC',G:'#26272F',d:'#7FE0C2',D:'#3FA98C',t:'#9AA0AA',w:'#F2F3F7',W:'#BFC1C8'};
+const board=(C,cxa,topFine,spin)=>{const fx0=Math.round(cxa*3)-22;BOARD.forEach((r,j)=>[...r].forEach((ch,i)=>{if(ch==='.'||!BDC[ch])return;let col=BDC[ch];if(ch==='w'&&spin&&(i+Math.floor(spin))%2===0)col='#DADCE2';C.fp(fx0+i,topFine-1+j,col)}))};
+const wind=(C,cx,Y,dir,t)=>{for(let i=0;i<3;i++){const len=3+((t+i*3)%4);const yy=Y-2+i*3;const x0=dir>0?cx-11-len:cx+11;for(let k=0;k<len;k++)C.p(x0+k,yy,'#C9C3E8',0,0.25+0.15*((k+1)/len))}};
+// board rotated around its tail tip (fine coords), ang<0 lifts the nose
+const boardR=(C,PX,PY,ang)=>{const c_=Math.cos(ang),s_=Math.sin(ang);for(let y=PY-48;y<=PY+10;y++)for(let x=PX-48;x<=PX+48;x++){const dx=x+0.5-PX,dy=y+0.5-PY;const sx=1+c_*dx+s_*dy,sy=3-s_*dx+c_*dy;const ii=Math.floor(sx),jj=Math.floor(sy);if(jj<0||jj>=BOARD.length||ii<0||ii>=BOARD[0].length)continue;const ch=BOARD[jj][ii];if(ch==='.'||!BDC[ch])continue;C.fp(x,y,BDC[ch])}};
+function skate(c,t,s){const C=ctx(c,s),F=C.F;const T=t%680;let label='Parado';const ang=t*0.045;const off=breath(t,F);const base={ang,off,t};let o={...base,cx:32};
+const PYg=GY*3+2;
+const ride=(cx,dir,opts)=>{const jump=opts.jump||0;const up=2+jump;const push=opts.push;const ph=Math.floor(t/5)%2;
+const r={...base,cx,lift:push?(dir>0?[ph?0:up,up]:[up,ph?0:up]):[up,up],up:up,off:0,eyes:opts.happy?{k:'happy'}:{k:'v1',sx:dir>0?1:0},mouth:opts.happy?'open':'smile',cheeks:!!opts.happy,
+armL:(S)=>[S[0]-2,S[1]+0.5,S[0]-4.2,S[1]+(opts.happy?0:1.5)],armR:(S)=>[S[0]+2,S[1]+0.5,S[0]+4.2,S[1]+(opts.happy?0:1.5)]};
+r.before0=()=>{board(C,cx,(GY-jump)*3,opts.spin);if(opts.wind)wind(C,cx,GY-11-up,dir,t)};return r};
+const carry=(cx)=>({armR:(S)=>[S[0]+1.8,S[1]+2,S[0]+3.6,S[1]+3.2],after:(Y,aL,aR)=>board(C,cx+11,Math.round((aR[3]-0.2)*3),0)});
+// holding the board upright at his right side (tail on the ground)
+const holdUp=(o_,PX,PY)=>{const hx=(PX+1)/3,hy=(PY-37)/3;o_.armR=(S)=>[(S[0]+hx)/2+0.4,(S[1]+hy)/2+0.6,hx,hy];o_.before0=()=>boardR(C,PX,PY,-Math.PI/2);return o_};
+const step=(k,n)=>Math.floor(k*n)/n;// videogame-style stepped easing
+if(T<60){}
+else if(T<110){const w=walk(T,60,110,32,82);o={...base,cx:w.cx,lift:w.lift,off:w.bob*F,eyes:{k:'v1',sx:1}};label='Indo buscar algo...'}
+else if(T<140){o=null;label='Indo buscar algo...'}
+else if(T<196){const w=walk(T,140,196,82,22);o={...base,cx:w.cx,lift:w.lift,off:w.bob*F,eyes:{k:'v1',sx:0},mouth:'open',...carry(w.cx)};label='Voltou com um skate!'}
+// --- put it down: hold upright at his side, lower it, let go, it falls flat
+else if(T<204){o=holdUp({...base,cx:22,eyes:{k:'v1',sx:1}},96,PYg-6);label='Colocando no chão'}
+else if(T<210){const k=step((T-204)/6,3);o=holdUp({...base,cx:22,eyes:{k:'v1',sx:1,sy:1}},96,Math.round(PYg-6+6*k));label='Colocando no chão'}
+else if(T<220){const k=step((T-210)/10,5);const a=-Math.PI/2*(1-k*k);o={...base,cx:22,eyes:{k:'v1',sx:1,sy:1},mouth:'open',armR:(S)=>[S[0]+2,S[1]+1,S[0]+3.6,S[1]+0.2]};o.before0=()=>boardR(C,96,PYg,a);label='Colocando no chão'}
+else if(T<226){const a=-0.12*Math.sin((T-220)/6*Math.PI);o={...base,cx:22,eyes:{k:'v1',sx:1}};o.before0=()=>boardR(C,96,PYg,a);label='Plac!'}
+else if(T<244){const k=(T-226)/18;const cx=Math.round(22+17*k);const up=Math.round(2*k+4*Math.sin(Math.PI*k));o={...base,cx,up,lift:[up,up],off:0,eyes:{k:'happy'},mouth:'open'};o.before0=()=>board(C,39,GY*3,0);label='Subindo no skate'}
+else if(T<250){const k=T-244;const cx=Math.round(39+k*0.1);o=ride(cx,1,{push:true,spin:k});label='Pegando impulso'}
+else if(T<310){const k=T-250;const cx=Math.round(40+k*0.8);o=ride(cx,1,{happy:true,wind:true,spin:t});label='Andando de skate!'}
+else if(T<330){o=null;label='Andando de skate!'}
+else if(T<350){const k=T-330;const cx=Math.round(84-k*0.6);o=ride(cx,-1,{push:true,spin:t});label='Impulso de novo'}
+else if(T<430){const k=T-350;const cx=Math.round(72-k*1.15);const jump=(k>=30&&k<46)?Math.round(Math.sin((k-30)/16*Math.PI)*3):0;o=ride(cx,-1,{happy:true,wind:true,spin:t,jump});label=jump?'Ollie!':'Voltando pro outro lado'}
+else if(T<450){o=null;label='Voltando pro outro lado'}
+else if(T<500){const k=T-450;const kk=Math.min(1,k/50);const cx=Math.round(-14+46*(1-(1-kk)*(1-kk)));o=ride(cx,1,{spin:k<40?t:0});label='Freando'}
+else if(T<520){o=ride(32,1,{happy:true});label='Que manobra!'}
+// --- pick it up: step off, stomp the tail, the board pops up into his hand
+else if(T<532){const k=(T-520)/12;const cx=Math.round(32-8*k);const up=Math.max(0,Math.round(2*(1-k)+2*Math.sin(Math.PI*k)));o={...base,cx,up,lift:[up,up],off:0,eyes:{k:'v1',sx:1}};o.before0=()=>board(C,32,GY*3,0);label='Descendo do skate'}
+else if(T<540){o={...base,cx:24,lift:[0,2],eyes:{k:'v1',sx:1,sy:1}};o.before0=()=>board(C,32,GY*3,0);label='Pisando no rabo do skate'}
+else if(T<552){const k=step((T-540)/12,6);const e=1-(1-k)*(1-k);const a=-Math.PI/2*e;const PX=Math.round(75+27*e);const PY=Math.round(PYg-6*k-10*Math.sin(Math.PI*k));o={...base,cx:24,lift:[0,0],eyes:{k:'v1',sx:1,sy:-1},mouth:'open'};o.before0=()=>boardR(C,PX,PY,a);label='Pisando no rabo do skate'}
+else if(T<564){o=holdUp({...base,cx:24,eyes:{k:'happy'},mouth:'smile',cheeks:true},102,PYg-6);label='Peguei!'}
+else if(T<600){const w=walk(T,564,600,24,-14);o={...base,cx:w.cx,lift:w.lift,off:w.bob*F,...carry(w.cx)};label='Guardando o skate'}
+else if(T<605){o=null;label='Guardando o skate'}
+else if(T<665){const w=walk(T,605,665,-14,32);o={...base,cx:w.cx,lift:w.lift,off:w.bob*F,eyes:{k:'v1',sx:1}};label='Voltando'}
+if(o){if(o.before0)o.before0();voy(C,o)}return label}
+return{rocket,game,chef,skate,len:{rocket:580,game:640,chef:620,skate:680}}})();
+const PL=[['rocket','Foguete'],['game','Videogame'],['chef','Chef'],['skate','Skate']];
+const playsEl=document.getElementById('plays');const pcv=PL.map(([k,n])=>{const sec=document.createElement('section');sec.className='card';sec.innerHTML='<h2></h2><p></p><div class="stage" style="aspect-ratio:64/40"><canvas></canvas></div>';sec.querySelector('h2').textContent=n;playsEl.appendChild(sec);return[sec.querySelector('canvas'),k,sec.querySelector('p'),'']});
+// idle director for the usage screen: rest, then one play at a time
+const IDLE=[['rest',600],['rocket',580],['rest',450],['game',640],['rest',450],['chef',620],['rest',450],['skate',680]];const IDLE_T=IDLE.reduce((a,b)=>a+b[1],0);
+const idlePick=tt=>{let x=tt%IDLE_T;for(const[k,d]of IDLE){if(x<d)return[k,x];x-=d}return['rest',0]};
+
+// ---------- usage screen (320×240, real pixels) ----------
+const scr=document.getElementById('scr'),sx=scr.getContext('2d');const off1=document.createElement('canvas');
+const U={claude:'work',lvl:'low',sleep:false,nosig:false};const LV={low:[35,52],high:[86,71],limit:[100,93],renew:[3,41]};let renewAt=-999,lastMode='',callKindScr='ok',callStartScr=0;
+document.querySelectorAll('[data-g]').forEach(g=>g.querySelectorAll('button').forEach(bt=>bt.addEventListener('click',()=>{U[g.dataset.g]=bt.dataset.v;g.querySelectorAll('button').forEach(o=>o.setAttribute('aria-pressed',o===bt));if(bt.dataset.v==='renew')renewAt=t})));
+const tog=(id,key)=>{const e=document.getElementById(id);e.addEventListener('click',()=>{U[key]=!U[key];e.setAttribute('aria-pressed',U[key])})};tog('tSleep','sleep');tog('tSig','nosig');
+const stars=[...Array(40)].map((_,i)=>[(i*73)%320,(i*151)%240,(i*37)%5]);
+function pickMode(){if(U.nosig)return'nosig';const[a,b]=LV[U.lvl];if(a>=100||b>=100)return'tired';if(U.lvl==='renew'&&t-renewAt<300)return'party';if(U.claude==='work')return'foco';if(U.claude==='done')return'call-ok';if(U.claude==='ask')return'call-q';if(a>=80||b>=80)return'worry';if(U.sleep)return'sleep';return'base'}
+const CHIP={base:['Claude parado','#5E6170'],foco:['Claude trabalhando','#9C84F5'],'call-ok':['Claude terminou','#3DBE6B'],'call-q':['Claude precisa de você','#B9A6FF'],worry:['Uso alto','#FFA24C'],tired:['Limite atingido','#FF5C6C'],party:['Limite renovado!','#FFD36E'],sleep:['Sem uso há um tempo','#5E6170'],nosig:['Sem conexão','#FF5C6C']};
+const barCol=v=>v>=100?'#FF5C6C':v>=80?'#FFA24C':'#9C84F5';
+function drawScreen(){const m=pickMode();
+if(m.startsWith('call')){const kd=m==='call-ok'?'ok':'q';if(m!==lastMode){callKindScr=kd;callStartScr=t}}
+lastMode=m;
+// render the Voy scene at TFT scale (1 Voy pixel = 3 screen pixels)
+const SC=6;let gRowP=null;if(m==='base'){const[ik,ix]=idlePick(t);if(ik==='rest')drawBase(off1,SC,t);else{PLAY[ik](off1,ix,SC);gRowP=34}}else if(m==='foco')drawFoco(off1,SC,t);
+else if(m.startsWith('call')){const sk=callKind,ss=callStart;callKind=callKindScr;callStart=callStartScr;noLabel=true;drawCall(off1,SC,t);noLabel=false;callKind=sk;callStart=ss}
+else drawReact(off1,SC,t,m);
+const x=sx;x.imageSmoothingEnabled=false;x.fillStyle='#0E0F14';x.fillRect(0,0,320,240);
+stars.forEach(([a,b,k])=>{x.globalAlpha=0.2+0.45*((Math.sin(t*0.03+k)+1)/2)*(k/5);x.fillStyle='#C9C3E8';x.fillRect(a,b,1,1)});x.globalAlpha=1;
+const gRow=gRowP!==null?gRowP:((m==='foco'||m.startsWith('call'))?28:27);x.drawImage(off1,Math.round((320-off1.width)/2),168-gRow*SC);
+const txt=(s2,X,Yy,size,c,al,f)=>{x.font=(f==='sg'?'700 ':(f==='sb'?'600 ':'400 '))+(size||10)+'px '+(f==='sg'?'"Space Grotesk"':'"Inter"')+',system-ui,sans-serif';x.fillStyle=c||'#E8E6F2';x.textAlign=al||'left';x.fillText(s2,X,Yy)};
+const [lab,col]=CHIP[m];const pulse=(m==='foco'||m==='call-q'||m==='nosig')?0.5+0.5*Math.sin(t*0.15):1;
+x.globalAlpha=pulse;x.fillStyle=col;x.fillRect(10,9,5,5);x.globalAlpha=1;txt(lab,20,15,11,'#C9C6D6','left','sb');txt('‹',308,16,15,'#9C84F5','right','sg');
+// bottom panel (compact) — Eco fonts: Space Grotesk Bold numbers, Inter labels
+x.fillStyle='#14151B';x.fillRect(0,174,320,66);x.fillStyle='#22242C';x.fillRect(0,174,320,1);
+const[a,b2]=LV[U.lvl];const ns=U.nosig;
+const bar=(X,Yy,w,v)=>{x.fillStyle='#1E2029';x.fillRect(X,Yy,w,8);if(!ns){const fw=Math.round(w*Math.min(v,100)/100);x.fillStyle=barCol(v);x.fillRect(X,Yy,fw,8);x.fillStyle='rgba(255,255,255,0.25)';x.fillRect(X,Yy,fw,2)}for(let i=1;i<10;i++){x.fillStyle='#0E0F14';x.fillRect(X+Math.round(w*i/10),Yy,1,8)}};
+const col2=(X,label,v,sub)=>{txt(label,X,190,11,'#A9A6B8','left','sb');txt(ns?'--%':v+'%',X+140,191,18,ns?'#55535F':barCol(v),'right','sg');bar(X,196,140,v);txt(sub,X,216,10,'#7D7A8C')};
+const renewed=m==='party';
+col2(14,'Sessão · 5 h',a,ns?'sem dados':renewed?'renovou agora!':a>=100?'volta em 1h 40min':'renova em 2h 13min');
+col2(166,'Semanal',b2,ns?'sem dados':'renova sex, 14:00');
+txt('Plano Pro',14,233,9,'#6A6778');txt(ns?'sem conexão':'atualizado há 30 s',306,233,9,ns?'#FF5C6C':'#55535F','right')}
+function loop(){pcv.forEach(e=>{const lb=PLAY[e[1]](e[0],t+({rocket:290,game:260,chef:230,skate:200}[e[1]]),6);if(lb!==e[3]){e[2].textContent=lb;e[3]=lb}});drawScreen();drawBase(cB,9,t);drawFoco(cF,9,t);drawCall(cC,9,t);rcv.forEach(([cv,k])=>drawReact(cv,9,t,k));t++}
+loop();setInterval(loop,33);
+}
+</script>
+</body>
+</html>

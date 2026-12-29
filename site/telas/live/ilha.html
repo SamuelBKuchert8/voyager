@@ -1,0 +1,549 @@
+<!doctype html><html><head><script>/* no site, as telas da placa sempre animam */(()=>{const m=window.matchMedia.bind(window);window.matchMedia=q=>/reduced-motion/.test(q)?m('not all'):m(q)})()</script><meta charset="utf-8">
+<style>@font-face{font-family:"Space Grotesk";src:url(../../fonts/space-grotesk.woff2) format("woff2");font-weight:300 700}
+@font-face{font-family:"Inter";src:url(../../fonts/inter.woff2) format("woff2");font-weight:100 900}
+@font-face{font-family:"Sora";src:url(../../fonts/inter.woff2) format("woff2");font-weight:100 900}
+[data-ref=prevRef]{display:none!important}</style>
+
+
+<style>
+body{margin:0;background:#020103}
+a{color:#F3EEFB}a:hover{color:#FFFFFF}
+</style>
+<script>
+class DCLogic{constructor(){this.props={};this.state={};}setState(s,cb){Object.assign(this.state,s);cb&&cb();}forceUpdate(){}}
+</script></head><body>
+<template id="T">
+<div style="width: 640px; height: 480px; position: relative; overflow: hidden; background: #020103; font-family: Inter, system-ui, sans-serif; color: #F3EEFB">
+<canvas data-ref="cvRef" width="640" height="480" style="position: absolute; inset: 0; width: 640px; height: 480px" role="img" aria-label="Esfera de vidro respirando, com o sol ou a lua girando em órbita; o fundo muda com o tempo"></canvas>
+<span data-ref="prevRef" style="position: absolute; left: 16px; top: 14px; height: 26px; padding: 0 12px; display: flex; align-items: center; border-radius: 13px; border: 1px dashed rgba(201, 192, 230, 0.35); font-size: 13px; color: #B3AACF">Prévia</span>
+<div style="position: absolute; top: 14px; right: 18px; display: flex; gap: 14px; color: #C9C0E6">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Wi-Fi conectado"><path d="M2 8.8a15 15 0 0 1 20 0"></path><path d="M5 12.5a10 10 0 0 1 14 0"></path><path d="M8.5 16.1a5 5 0 0 1 7 0"></path><circle cx="12" cy="19.5" r="0.8" fill="currentColor"></circle></svg>
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Microfone ligado"><rect x="9" y="2.5" width="6" height="12" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0"></path><path d="M12 18v3.5"></path></svg>
+</div>
+<p style="position: absolute; left: 0; right: 0; top: 186px; margin: 0; text-align: center; font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 96px; line-height: 1; font-weight: 500; letter-spacing: -0.02em; color: #F6F2FF">18:42</p>
+<p style="position: absolute; left: 0; right: 0; top: 290px; margin: 0; text-align: center; font-size: 19px; line-height: 1.3; font-weight: 400; color: #CFC7E8">Quinta, 17 de dezembro</p>
+<p style="position: absolute; left: 0; right: 0; top: 320px; margin: 0; text-align: center; font-size: 16px; line-height: 22px; color: #9FF0C4">VOYAGER · Voy</p>
+<a href="EcoMusicaQuadrado.dc.html" aria-label="Abrir o player de música" style="position: absolute; left: 250px; top: 50px; width: 140px; height: 140px; border-radius: 70px"></a>
+<nav aria-label="Atalhos" style="position: absolute; left: 40px; right: 40px; top: 350px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px">
+<a href="EcoClima3Nublado.dc.html" style="height: 96px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border-radius: 20px; background: rgba(255, 255, 255, 0.045); border: 1px solid rgba(201, 192, 230, 0.2); text-decoration: none">
+<span data-ref="icRef" style="display: flex; height: 26px" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#E4DEF6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10.5a4,4 0 0,0 .5-8 6,6 0 0,0-11.6 1.5A3.3 3.3 0 0 0 7 18z"></path></svg></span>
+<span style="font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 18px; font-weight: 500; color: #F6F2FF">Clima</span>
+<span data-ref="subRef" style="font-size: 13px; color: #B3AACF">23° · Nublado</span>
+</a>
+<a href="Agenda.dc.html" style="height: 96px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border-radius: 20px; background: rgba(255, 255, 255, 0.045); border: 1px solid rgba(201, 192, 230, 0.2); text-decoration: none">
+<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#E4DEF6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"></rect><path d="M3.5 10h17"></path><path d="M8 3v4"></path><path d="M16 3v4"></path><path d="M8 14.5l2 2 4-4"></path></svg>
+<span style="font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 18px; font-weight: 500; color: #F6F2FF">Agenda</span>
+<span style="font-size: 13px; color: #B3AACF">Compromissos e tarefas</span>
+</a>
+<a href="Configuracoes.dc.html" style="height: 96px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border-radius: 20px; background: rgba(255, 255, 255, 0.045); border: 1px solid rgba(201, 192, 230, 0.2); text-decoration: none">
+<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#E4DEF6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg>
+<span style="font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 18px; font-weight: 500; color: #F6F2FF">Configurações</span>
+<span style="font-size: 13px; color: #B3AACF">Wi-Fi, voz e tela</span>
+</a>
+</nav>
+</div>
+</template><div id="R"></div>
+<script>
+class Component extends DCLogic {
+  // PADRÃO ECO v9 — a v8 com gotas menores (as grandes têm no máximo 10 px, 5 na placa), a chuva de néon da v6
+  // de volta dentro da esfera, e o tempo passando por todos como na v6. A janela molhada só aparece na chuva e na tempestade.
+  // (v8) — a tela vira uma janela molhada, como na foto: na chuva, o vidro embaça de leve e gotas de
+  // vários tamanhos grudam nele. Cada gota é uma lentinha que mostra a cena de cabeça para baixo (refração),
+  // com borda escura e brilho. Poucas gotas grandes, longe do relógio e dos textos; três escorrem devagar,
+  // param, voltam a descer e deixam um rastro com gotinhas. Quanto mais chuva, mais gotas aparecem.
+  // (v7) — a v6 com a chuva de vidro molhado: na chuva, gotas grudam na esfera (que é de vidro) e na tela,
+  // cada uma com a borda escura, o reflexo branco em cima e a luz refratada embaixo; duas escorrem devagar nas laterais,
+  // param, voltam a descer e deixam um rastro molhado. Quanto mais chuva, mais gotas aparecem.
+  // ---
+  // (v6) PADRÃO ECO v6 — o mesmo da v5, mas o tempo mora DENTRO da esfera, no estilo do Eco (como no clima):
+  // a esfera muda de cor (quente no sol, cinza no nublado, azul na chuva, violeta na tempestade), o anel acompanha a cor,
+  // faixas de névoa passam dentro dela, a chuva são pontinhos de néon caindo dentro dela e o raio acende a esfera.
+  // No fundo só ficam pontinhos de néon caindo devagar na chuva. Sem nuvens cinza no fundo.
+  // ---
+  // (v5) (Dia): o layout da v3, igual. O que muda é dentro dela:
+  // de dia o cometa vira um sol pequeno com rastro dourado; de noite, uma lua com rastro lilás e o céu cheio de estrelas.
+  // O tempo aparece no fundo: luz no pé da tela com a cor do tempo, nuvens passando na frente da esfera, chuva fina e
+  // o clarão do raio. O atalho Clima mostra o ícone e a temperatura do tempo. "Passar por todos" troca a cada 5 s (prévia).
+  // ---
+  // (base v3): fundo e esfera do Eco (esfera menor, respirando), com a órbita da tela
+  // inicial antiga: uma elipse pontilhada inclinada com um cometa rosa e uma lua pequena girando. O que passa
+  // atrás da esfera some atrás dela. Estrelas fixas piscando devagar.
+  icones() { return {"sol": "<svg width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#FFC27A\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"4\"></circle><path d=\"M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8\"></path></svg>", "parcial": "<svg width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#E4DEF6\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M8 3v1.5M3 8h1.5M4.5 4.5l1 1M11.5 4.5l-1 1\"></path><path d=\"M5.6 10.5A3.2 3.2 0 0 1 11 7.2\"></path><path d=\"M8.5 19h9a3.3 3.3 0 0 0 .4-6.6 5 5 0 0 0-9.6 1.3A2.7 2.7 0 0 0 8.5 19z\"></path></svg>", "nuvem": "<svg width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#E4DEF6\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7 18h10.5a4,4 0 0,0 .5-8 6,6 0 0,0-11.6 1.5A3.3 3.3 0 0 0 7 18z\"></path></svg>", "chuva": "<svg width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#E4DEF6\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7 15h10.5a4,4 0 0,0 .5-8 6,6 0 0,0-11.6 1.5A3.3 3.3 0 0 0 7 15z\"></path><path d=\"M9 18l-1 2.5M13 18l-1 2.5M17 18l-1 2.5\"></path></svg>", "raio": "<svg width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#E4DEF6\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7 15h10.5a4,4 0 0,0 .5-8 6,6 0 0,0-11.6 1.5A3.3 3.3 0 0 0 7 15z\"></path><path d=\"M12.5 16l-2 3.5h3l-2 3.5\"></path></svg>", "lua": "<svg width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#E4DEF6\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M19.5 14.5A8 8 0 1 1 9.5 4.5a6.5 6.5 0 0 0 10 10z\"></path></svg>"}; }
+  periodo() { return 'Dia'; }
+  lista() { return ["Ensolarado", "Parcialmente nublado", "Nublado", "Chuva", "Tempestade"]; }
+  // quanto de cada camada cada tempo tem: nuvem, nuvem escura, chuva, raio, brilho do sol/lua, cor do pé da tela, alfa
+  camadas(nome) {
+    const n = this.periodo() === 'Noite';
+    return ({
+      'Ensolarado':           { qu: 1, ci: 0, az: 0, vi: 0, nv: 0,    esc: 0,   ch: 0, ra: 0, as: 1,    cor: [255, 170, 95],  a: 0.20, temp: 26, ic: 'sol' },
+      'Parcialmente nublado': { qu: 0.5, ci: 0.35, az: 0, vi: 0, nv: 0.55, esc: 0,   ch: 0, ra: 0, as: 0.85, cor: [235, 160, 120], a: 0.16, temp: 24, ic: 'parcial' },
+      'Céu limpo':            { qu: 0, ci: 0, az: 0, vi: 0, nv: 0,    esc: 0,   ch: 0, ra: 0, as: 1,    cor: [70, 80, 200],   a: 0.20, temp: 17, ic: 'lua' },
+      'Nublado':              { qu: 0, ci: 0.85, az: 0, vi: 0, nv: 1,    esc: 0.1, ch: 0, ra: 0, as: 0.5,  cor: n ? [90, 95, 160] : [160, 155, 195], a: 0.16, temp: n ? 19 : 23, ic: 'nuvem' },
+      'Chuva':                { qu: 0, ci: 0.25, az: 1, vi: 0, nv: 1,    esc: 0.6, ch: 1, ra: 0, as: 0.3,  cor: [70, 115, 200],  a: 0.20, temp: n ? 16 : 18, ic: 'chuva' },
+      'Tempestade':           { qu: 0, ci: 0.15, az: 0.35, vi: 1, nv: 1,    esc: 1,   ch: 1, ra: 1, as: 0.25, cor: [110, 70, 185],  a: 0.22, temp: n ? 16 : 19, ic: 'raio' },
+    })[nome];
+  }
+  // tempo de agora e a mistura com o anterior (troca suave de 1 s)
+  estado(t) {
+    const L = this.lista(), escolha = this.props.tempo ?? 'Passar por todos';
+    if (escolha !== 'Passar por todos' && L.includes(escolha)) { const c = this.camadas(escolha); return { nome: escolha, c, ...c }; }
+    const i = Math.floor(t / 5) % L.length, j = (i + L.length - 1) % L.length;
+    const u = Math.min(1, (t % 5) / 1), k = u * u * (3 - 2 * u);
+    const A = this.camadas(L[j]), B = this.camadas(L[i]), m = {};
+    ['nv', 'esc', 'ch', 'ra', 'as', 'a', 'qu', 'ci', 'az', 'vi'].forEach((q) => { m[q] = A[q] + (B[q] - A[q]) * (t < 5 && i === 0 ? 1 : k); });
+    const kk = t < 5 && i === 0 ? 1 : k;
+    m.cor = A.cor.map((v, q) => Math.round(v + (B.cor[q] - v) * kk));
+    return { nome: L[i], c: B, ...m };
+  }
+  // atualiza o atalho Clima e a etiqueta de prévia quando o tempo muda
+  rotulos(e) {
+    if (e.nome === this.ultimo) return;
+    this.ultimo = e.nome;
+    const nome = e.nome === 'Céu limpo' ? 'Céu limpo' : e.nome;
+    const ic = this.periodo() === 'Noite' && e.c.ic === 'parcial' ? 'nuvem' : e.c.ic;
+    if (this.subEl) this.subEl.textContent = `${e.c.temp}° · ${nome}`;
+    if (this.icEl) this.icEl.innerHTML = this.icones()[ic];
+    if (this.prevEl) this.prevEl.textContent = `Prévia · ${this.periodo()} · ${nome}`;
+  }
+  parado() { return (this.props.movimento ?? 'sempre') === 'sistema' && this.mq && this.mq.matches; }
+  start() {
+    if (this.running) return;
+    this.running = true;
+    if (this.t0 == null) this.t0 = performance.now();
+    this.mq = this.mq || window.matchMedia('(prefers-reduced-motion: reduce)');
+    const loop = () => { this.draw(); if (!this.parado()) this.raf = requestAnimationFrame(loop); else this.running = false; };
+    loop();
+  }
+  componentDidMount() { this.start(); }
+  componentDidUpdate() { if (!this.running) this.start(); }
+  componentWillUnmount() { cancelAnimationFrame(this.raf); this.running = false; }
+  init() {
+    if (this.ok) return;
+    this.ok = true;
+    const W = 640, H = 480, cx = 320, cy = 118, R = 54, TAU = Math.PI * 2;
+    let s = 23; const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+    const bg = document.createElement('canvas'); bg.width = W; bg.height = H;
+    const b = bg.getContext('2d');
+    b.fillStyle = '#020103'; b.fillRect(0, 0, W, H);
+    const luz = (x, y, r, cor, a) => {
+      const g = b.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, `rgba(${cor},${a})`); g.addColorStop(1, `rgba(${cor},0)`);
+      b.fillStyle = g; b.fillRect(0, 0, W, H);
+    };
+    luz(cx, cy + 60, 340, '80,55,170', 0.30);
+    luz(90, 70, 260, '40,70,200', 0.13);
+    luz(580, 420, 300, '160,60,150', 0.11);
+    const v = b.createRadialGradient(320, 240, 180, 320, 240, 430);
+    v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,0.6)');
+    b.fillStyle = v; b.fillRect(0, 0, W, H);
+    this.bg = bg;
+    const S = 2 * R + 40, c0 = S / 2;
+    const e = document.createElement('canvas'); e.width = S; e.height = S;
+    const o = e.getContext('2d');
+    const blob = (x, y, r, cor, a) => {
+      const g = o.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, `rgba(${cor},${a})`); g.addColorStop(1, `rgba(${cor},0)`);
+      o.fillStyle = g; o.fillRect(x - r, y - r, r * 2, r * 2);
+    };
+    o.save(); o.beginPath(); o.arc(c0, c0, R, 0, TAU); o.clip();
+    const lg = o.createLinearGradient(c0, c0 - R, c0, c0 + R);
+    lg.addColorStop(0, '#020008'); lg.addColorStop(0.28, '#05061a'); lg.addColorStop(0.45, '#0b1f6a');
+    lg.addColorStop(0.58, '#1f5fe0'); lg.addColorStop(0.7, '#8fbff2'); lg.addColorStop(0.82, '#d6b8f0'); lg.addColorStop(1, '#ffd2dc');
+    o.fillStyle = lg; o.fillRect(0, 0, S, S);
+    o.globalCompositeOperation = 'lighter';
+    blob(c0 + R * 0.42, c0 - R * 0.25, R * 0.55, '255,255,255', 0.55);
+    blob(c0 - R * 0.45, c0 - R * 0.05, R * 0.55, '60,90,255', 0.55);
+    blob(c0 - R * 0.2, c0 + R * 0.45, R * 0.5, '255,60,170', 0.35);
+    blob(c0 + R * 0.35, c0 + R * 0.5, R * 0.45, '255,150,120', 0.25);
+    o.globalCompositeOperation = 'source-over';
+    const eg = o.createRadialGradient(c0 - R * 0.05, c0 - R * 0.22, 0, c0, c0 - R * 0.2, R * 0.6);
+    eg.addColorStop(0, 'rgba(3,2,8,0.7)'); eg.addColorStop(1, 'rgba(3,2,8,0)');
+    o.fillStyle = eg; o.fillRect(0, 0, S, S);
+    o.restore();
+    const e2 = document.createElement('canvas'); e2.width = S; e2.height = S;
+    const o2 = e2.getContext('2d'); o2.filter = 'blur(4px)'; o2.drawImage(e, 0, 0);
+    this.esf = e2; this.S = S;
+    const g = document.createElement('canvas'); g.width = W; g.height = H;
+    const gc = g.getContext('2d'), d = gc.createImageData(W, H);
+    for (let i = 0; i < d.data.length; i += 4) { const q = rnd() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = q; d.data[i + 3] = 14; }
+    gc.putImageData(d, 0, 0); this.gr = g;
+    const nv = document.createElement('canvas'); nv.width = 200; nv.height = 110;
+    const nc = nv.getContext('2d'); nc.filter = 'blur(12px)'; nc.fillStyle = '#FFFFFF';
+    [[62, 68, 30], [100, 50, 40], [140, 66, 30], [100, 76, 36]].forEach(([x, y, r]) => { nc.beginPath(); nc.arc(x, y, r, 0, TAU); nc.fill(); });
+    this.nuv = nv;
+    this.nvs = [];
+    for (let i = 0; i < 7; i++) this.nvs.push([rnd() * 900, 30 + rnd() * 280, 0.8 + rnd() * 0.8, 5 + rnd() * 9]);
+    // gota no vidro: sprite de 48 px (raio 20), desenhada em vários tamanhos
+    const gs = document.createElement('canvas'); gs.width = 48; gs.height = 48;
+    const gx = gs.getContext('2d'), G = 24, GR = 20;
+    let rg = gx.createRadialGradient(G, G + GR * 0.25, 0, G, G, GR);
+    rg.addColorStop(0, 'rgba(225,238,255,0.55)'); rg.addColorStop(0.55, 'rgba(140,170,220,0.22)'); rg.addColorStop(0.85, 'rgba(20,32,60,0.45)'); rg.addColorStop(1, 'rgba(4,8,20,0.75)');
+    gx.fillStyle = rg; gx.beginPath(); gx.arc(G, G, GR, 0, TAU); gx.fill();
+    gx.strokeStyle = 'rgba(235,245,255,0.55)'; gx.lineWidth = 2.4;                 // luz refratada embaixo
+    gx.beginPath(); gx.arc(G, G, GR - 3, Math.PI * 0.2, Math.PI * 0.8); gx.stroke();
+    rg = gx.createRadialGradient(G - 7, G - 8, 0, G - 7, G - 8, 6);                 // reflexo em cima
+    rg.addColorStop(0, 'rgba(255,255,255,1)'); rg.addColorStop(1, 'rgba(255,255,255,0)');
+    gx.fillStyle = rg; gx.beginPath(); gx.arc(G - 7, G - 8, 6, 0, TAU); gx.fill();
+    this.gs = gs;
+    // v8: janela molhada. A cena de cada quadro é copiada aqui para as gotas mostrarem ela invertida.
+    this.cena = document.createElement('canvas'); this.cena.width = 640; this.cena.height = 480;
+    // aro da gota: borda escura, luz refratada embaixo e reflexo em cima (sprite 64 px, raio 28)
+    const ar = document.createElement('canvas'); ar.width = 64; ar.height = 64;
+    const ax = ar.getContext('2d'), A0 = 32, AR = 28;
+    let ag = ax.createRadialGradient(A0, A0 - 3, AR * 0.45, A0, A0, AR);
+    ag.addColorStop(0, 'rgba(0,0,0,0)'); ag.addColorStop(0.7, 'rgba(6,8,22,0.18)'); ag.addColorStop(0.92, 'rgba(2,3,12,0.7)'); ag.addColorStop(1, 'rgba(2,3,12,0)');
+    ax.fillStyle = ag; ax.beginPath(); ax.arc(A0, A0, AR, 0, TAU); ax.fill();
+    ax.strokeStyle = 'rgba(225,235,255,0.6)'; ax.lineWidth = 2.2;
+    ax.beginPath(); ax.arc(A0, A0, AR - 4, Math.PI * 0.18, Math.PI * 0.82); ax.stroke();
+    ag = ax.createRadialGradient(A0 - 9, A0 - 11, 0, A0 - 9, A0 - 11, 7);
+    ag.addColorStop(0, 'rgba(255,255,255,0.95)'); ag.addColorStop(1, 'rgba(255,255,255,0)');
+    ax.fillStyle = ag; ax.beginPath(); ax.arc(A0 - 9, A0 - 11, 7, 0, TAU); ax.fill();
+    this.aro = ar;
+    // gotas paradas [x, y, raio, achatamento, opacidade]. Grandes não ficam atrás do relógio, da data
+    // nem dos textos dos atalhos (o vidro dos atalhos pode ter gota).
+    const ok = (x, y, r) => {
+      if (x > 120 - r && x < 520 + r && y > 168 - r && y < 326 + r) return false;
+      if (y > 360 - r && y < 442 + r && [128, 320, 512].some((c) => Math.abs(x - c) < 78 + r)) return false;
+      return x > r && x < 640 - r && y > r && y < 480 - r;
+    };
+    this.vg = [[302, 94, 5.5, 1.06, 0.95], [338, 132, 4.5, 1.1, 0.9], [314, 146, 3, 1.05, 0.85], [346, 98, 2.5, 1, 0.8]];   // umas na esfera
+    [[5, 7, 10], [12, 4.5, 6.5], [30, 2, 3.5]].forEach(([n, r0, r1]) => {
+      for (let c = 0, k2 = 0; c < n && k2 < 3000; k2++) {
+        const x = rnd() * 640, y = rnd() * 480, r = r0 + rnd() * (r1 - r0);
+        if (!ok(x, y, r)) continue;
+        if (this.vg.some(([px, py, pr]) => Math.hypot(px - x, py - y) < pr + r + 26)) continue;
+        this.vg.push([x, y, r, 1 + rnd() * 0.14, 0.75 + rnd() * 0.25]); c++;
+      }
+    });
+    for (let i = this.vg.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [this.vg[i], this.vg[j]] = [this.vg[j], this.vg[i]]; }
+    // gotinhas de vapor, bem pequenas, em qualquer lugar
+    this.vp = [];
+    for (let i = 0; i < 60; i++) this.vp.push([rnd() * 640, rnd() * 480, 0.9 + rnd() * 1.4, rnd()]);
+    // gotas que escorrem: [x, raio, velocidade, fase] (laterais e meio de baixo, fora dos textos)
+    this.ve = [[34, 6.5, 16, 0.3], [604, 5.5, 13, 4.1], [222, 4.5, 11, 7.7]];
+    this.gotas = [];
+    for (let i = 0; i < 110; i++) this.gotas.push([rnd() * 760, rnd(), 0.6 + rnd() * 0.6]);
+    // estrelas: fora do relógio e dos atalhos
+    this.st = [];
+    while (this.st.length < 34) {
+      const x = rnd() * W, y = rnd() * 330;
+      if (y > 178 && y < 330 && x > 150 && x < 490) continue;
+      if (Math.hypot(x - cx, (y - cy) * 1.6) < 150) continue;
+      this.st.push([x, y, rnd(), rnd() < 0.15]);
+    }
+  }
+  // ponto da órbita: elipse rx x ry, inclinada rot; devolve x, y e se está na frente (embaixo) da esfera
+  orb(th, rx, ry, rot) {
+    const x = Math.cos(th) * rx, y = Math.sin(th) * ry;
+    return [320 + x * Math.cos(rot) - y * Math.sin(rot), 118 + x * Math.sin(rot) + y * Math.cos(rot), Math.sin(th) > 0];
+  }
+  draw() {
+    const el = this.el; if (!el) return;
+    if (this.t0 == null) this.t0 = performance.now();
+    this.init();
+    const t = this.parado() ? 2.2 : (performance.now() - this.t0) / 1000;
+    const cx = 320, cy = 118, R = 54, TAU = Math.PI * 2;
+    const resp = 0.5 - 0.5 * Math.cos(t * TAU / 6);
+    const bat = this.batida(t);
+    const k = 0.97 + 0.05 * resp + 0.02 * bat;   // 2b: a esfera pulsa na batida
+    const ctx = el.getContext('2d');
+    ctx.globalCompositeOperation = 'source-over'; ctx.filter = 'none'; ctx.globalAlpha = 1;
+    ctx.drawImage(this.bg, 0, 0);
+    const E = this.estado(t); this.rotulos(E);
+    const noite = this.periodo() === 'Noite';
+    const ft = t % 4.5, clarao = E.ra * (ft < 0.08 ? 1 : ft > 0.16 && ft < 0.26 ? 0.6 : 0);
+    // pé da tela com a cor do tempo (e um céu um pouco mais claro de dia)
+    const pg = ctx.createLinearGradient(0, 200, 0, 480);
+    pg.addColorStop(0, `rgba(${E.cor},0)`); pg.addColorStop(1, `rgba(${E.cor},${E.a + 0.2 * clarao})`);
+    ctx.fillStyle = pg; ctx.fillRect(0, 200, 640, 280);
+    if (!noite) {
+      const dg = ctx.createRadialGradient(320, 0, 0, 320, 0, 420);
+      dg.addColorStop(0, `rgba(110,140,255,${0.14 * E.as})`); dg.addColorStop(1, 'rgba(110,140,255,0)');
+      ctx.fillStyle = dg; ctx.fillRect(0, 0, 640, 420);
+    }
+    if (clarao) { ctx.fillStyle = `rgba(190,170,255,${0.10 * clarao})`; ctx.fillRect(0, 0, 640, 480); }
+    // de noite o céu fica cheio de estrelas; de dia elas quase somem; nuvens e chuva tapam
+    this.estrela = (noite ? 1 : 0.3) * (1 - 0.5 * E.nv);
+    // estrelas piscando
+    ctx.fillStyle = '#FFFFFF';
+    this.st.forEach(([x, y, q, cruz]) => {
+      ctx.globalAlpha = (0.18 + 0.5 * (0.5 + 0.5 * Math.sin(t * (0.6 + q) + q * 20))) * this.estrela;
+      if (cruz) { ctx.fillRect(x - 4, y - 0.6, 8, 1.2); ctx.fillRect(x - 0.6, y - 4, 1.2, 8); }
+      else ctx.fillRect(x - 0.8, y - 0.8, 1.6, 1.6);
+    });
+    ctx.globalAlpha = 1;
+    // órbitas: pontilhado (metade de trás agora, metade da frente depois da esfera)
+    const O1 = [128, 30, -0.2], O2 = [176, 44, 0.16];
+    const pontilhado = (O, frente, a) => {
+      ctx.fillStyle = '#D8CCFF';
+      for (let i = 0; i < 120; i++) {
+        const [x, y, f] = this.orb(i / 120 * TAU, ...O);
+        if (f !== frente) continue;
+        ctx.globalAlpha = a * (f ? 1 : 0.55); ctx.fillRect(x - 0.9, y - 0.9, 1.8, 1.8);
+      }
+      ctx.globalAlpha = 1;
+    };
+    const th1 = t * 0.55, th2 = -t * 0.22 + 2.2;
+    // o corpo da órbita: sol (dia) ou lua (noite), com rastro; fica mais apagado quando o tempo fecha
+    const cometa = (frente) => {
+      const [hx, hy, f] = this.orb(th1, ...O1);
+      if (f !== frente) return;
+      const vis = 0.35 + 0.65 * E.as;
+      const rastro = noite ? '#B7A8FF' : '#FFB45F';
+      ctx.globalCompositeOperation = 'lighter';
+      for (let j = 18; j >= 0; j--) {
+        const [x, y] = this.orb(th1 - j * 0.035, ...O1), w = 1 - j / 19;
+        ctx.globalAlpha = 0.42 * w * w * vis; ctx.fillStyle = rastro;
+        ctx.beginPath(); ctx.arc(x, y, 1.5 + 4 * w, 0, TAU); ctx.fill();
+      }
+      const R2 = noite ? 22 : 30;
+      const dg = ctx.createRadialGradient(hx, hy, 0, hx, hy, R2);
+      if (noite) { dg.addColorStop(0, 'rgba(210,200,255,.55)'); dg.addColorStop(1, 'rgba(180,160,255,0)'); }
+      else { dg.addColorStop(0, 'rgba(255,250,235,1)'); dg.addColorStop(0.22, 'rgba(255,210,120,.85)'); dg.addColorStop(0.5, 'rgba(255,150,70,.3)'); dg.addColorStop(1, 'rgba(255,140,60,0)'); }
+      ctx.globalAlpha = (f ? 1 : 0.6) * vis; ctx.fillStyle = dg; ctx.beginPath(); ctx.arc(hx, hy, R2, 0, TAU); ctx.fill();
+      ctx.globalCompositeOperation = 'source-over';
+      if (noite) {   // lua crescente
+        ctx.save(); ctx.globalAlpha = (f ? 1 : 0.6) * vis;
+        ctx.beginPath(); ctx.arc(hx, hy, 6.5, 0, TAU); ctx.arc(hx + 3.6, hy - 2.6, 5.6, 0, TAU, true);
+        ctx.fillStyle = '#F1EDFF'; ctx.fill('evenodd'); ctx.restore();
+      }
+      ctx.globalAlpha = 1;
+    };
+    const lua = (frente) => {
+      const [x, y, f] = this.orb(th2, ...O2);
+      if (f !== frente) return;
+      const lg = ctx.createRadialGradient(x - 2, y - 2, 0, x, y, 8);
+      lg.addColorStop(0, '#FFFFFF'); lg.addColorStop(1, '#B9B0E6');
+      const hg = ctx.createRadialGradient(x, y, 6, x, y, 18);
+      hg.addColorStop(0, 'rgba(200,190,255,.35)'); hg.addColorStop(1, 'rgba(200,190,255,0)');
+      ctx.globalAlpha = f ? 1 : 0.7;
+      ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(x, y, 18, 0, TAU); ctx.fill();
+      ctx.fillStyle = lg; ctx.beginPath(); ctx.arc(x, y, 7, 0, TAU); ctx.fill();
+      ctx.globalAlpha = 1;
+    };
+    pontilhado(O1, false, 0.45);
+    cometa(false);
+    // esfera respirando + brilho
+    ctx.globalCompositeOperation = 'lighter';
+    const hg = ctx.createRadialGradient(cx, cy, R * 0.8, cx, cy, R * 2.4);
+    hg.addColorStop(0, `rgba(120,90,230,${0.12 + 0.10 * resp})`); hg.addColorStop(1, 'rgba(120,90,230,0)');
+    ctx.fillStyle = hg; ctx.fillRect(cx - R * 2.5, cy - R * 2.5, R * 5, R * 5);
+    ctx.globalCompositeOperation = 'source-over';
+    const S = this.S * k;
+    ctx.drawImage(this.esf, cx - S / 2, cy - S / 2, S, S);
+    // o tempo dentro da esfera
+    ctx.save();
+    ctx.beginPath(); ctx.arc(cx, cy, R * k - 0.5, 0, TAU); ctx.clip();
+    const tinge = (modo, cor, a) => { if (a < 0.01) return; ctx.globalCompositeOperation = modo; ctx.globalAlpha = a; ctx.fillStyle = cor; ctx.fillRect(cx - R * 1.2, cy - R * 1.2, R * 2.4, R * 2.4); };
+    tinge('saturation', '#808080', 0.75 * E.ci);           // nublado: tira a cor
+    tinge('soft-light', '#FFB070', 0.75 * E.qu);           // sol: esquenta
+    tinge('color', '#3F78E8', 0.55 * E.az);                // chuva: azul
+    tinge('color', '#7A48E0', 0.55 * E.vi);                // tempestade: violeta
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'lighter';
+    if (E.qu > 0.01) {                                      // sol: brilho quente pulsando embaixo
+      const sg = ctx.createRadialGradient(cx + R * 0.15, cy + R * 0.55, 0, cx, cy + R * 0.5, R * 0.9);
+      sg.addColorStop(0, `rgba(255,190,110,${(0.35 + 0.15 * resp) * E.qu})`); sg.addColorStop(1, 'rgba(255,150,90,0)');
+      ctx.fillStyle = sg; ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+    }
+    if (E.nv > 0.01) {                                      // névoa: 3 faixas macias atravessando a esfera
+      ctx.filter = 'blur(6px)';
+      for (let i = 0; i < 3; i++) {
+        const yy = cy - R * 0.45 + i * R * 0.42, xx = cx + Math.sin(t * (0.25 + i * 0.07) + i * 2) * R * 0.55;
+        ctx.globalAlpha = (0.16 + 0.06 * i) * E.nv;
+        ctx.fillStyle = noite ? '#9C98D6' : '#E8E4FA';
+        ctx.beginPath(); ctx.ellipse(xx, yy, R * 0.95, R * 0.13, 0, 0, TAU); ctx.fill();
+      }
+      ctx.filter = 'none';
+    }
+    if (E.ch > 0.01) {                                      // chuva: pontinhos de néon caindo dentro da esfera (da v6)
+      for (let i = 0; i < 26; i++) {
+        const [x0, y0, v] = this.gotas[i];
+        const x = cx - R + (x0 / 760) * R * 2, y = cy - R + ((y0 * R * 2 + t * 70 * v * (1 + 0.6 * E.ra)) % (R * 2));
+        for (let j = 0; j < 3; j++) {
+          ctx.globalAlpha = E.ch * (0.85 - j * 0.28); ctx.fillStyle = j ? '#6FA0FF' : '#E6F0FF';
+          ctx.beginPath(); ctx.arc(x - j * 0.8, y - j * 4.5, 1.3 - j * 0.3, 0, TAU); ctx.fill();
+        }
+      }
+    }
+    if (E.nv < 0.5 && noite) {                              // noite limpa: estrelinhas dentro da esfera
+      ctx.fillStyle = '#FFFFFF';
+      for (let i = 0; i < 9; i++) {
+        const [x0, y0, v] = this.gotas[40 + i];
+        ctx.globalAlpha = (1 - 2 * E.nv) * (0.3 + 0.6 * (0.5 + 0.5 * Math.sin(t * (1 + v) + i)));
+        ctx.fillRect(cx - R * 0.6 + (x0 / 760) * R * 1.2, cy - R * 0.7 + y0 * R * 0.6, 1.6, 1.6);
+      }
+    }
+    if (clarao > 0) {                                       // raio: a esfera acende por dentro
+      ctx.globalAlpha = 0.55 * clarao; ctx.fillStyle = '#E9E2FF'; ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
+      if (clarao > 0.5) {
+        ctx.globalAlpha = 1; ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(cx + 8, cy - R * 0.7); ctx.lineTo(cx - 4, cy - 4); ctx.lineTo(cx + 8, cy); ctx.lineTo(cx - 6, cy + R * 0.6); ctx.stroke();
+      }
+    }
+    ctx.restore();
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.filter = 'none';
+    this.barrasDentro(ctx, cx, cy, R * k, t);   // 3e: equalizador DENTRO da esfera
+    let cg = '#7B4DFF';
+    if (ctx.createConicGradient) {
+      cg = ctx.createConicGradient(t * 0.15, cx, cy);
+      const hx = (s) => [1, 3, 5].map((q) => parseInt(s.slice(q, q + 2), 16));
+      const mx = (a, b, u) => a.map((v, q) => Math.round(v + (b[q] - v) * u));
+      const base = ['#3D5BFF', '#7B4DFF', '#D24BFF', '#FF5FD0'].map(hx);
+      const alvo = { qu: ['#FF9F45', '#FF6F61', '#FF5FB0', '#FFC36B'], ci: ['#8E8AB8', '#A9A3D1', '#C7C1E6', '#9C97C8'], az: ['#2F6BFF', '#4FB7FF', '#3D5BFF', '#8FD3FF'], vi: ['#6A3DFF', '#B04BFF', '#3D3DD9', '#D24BFF'] };
+      let cs = ['#1ED760', '#3DDBB0', '#7B4DFF', '#FF5FD0'].map(hx);   // ideia 3: tocando música, o anel fica nas cores da música
+      [...cs, cs[0]].forEach((c, i, a) => cg.addColorStop(i / (a.length - 1), `rgb(${c})`));
+    }
+    ctx.globalCompositeOperation = 'lighter';
+    const rr = R * k;
+    const anel = (cor, w, a, blur) => {
+      ctx.save(); ctx.filter = `blur(${blur}px)`;
+      ctx.beginPath(); ctx.arc(cx, cy, rr, 0, TAU); ctx.strokeStyle = cor; ctx.lineWidth = w; ctx.globalAlpha = Math.min(1, a); ctx.stroke();
+      ctx.restore();
+    };
+    anel(cg, 14 + 3 * bat, 0.22 + 0.15 * bat, 9);
+    anel(cg, 5, 0.42 + 0.15 * bat, 3);
+    anel('#F2E6FF', 2, 0.70 + 0.15 * resp + 0.3 * clarao, 1);
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    pontilhado(O1, true, 0.6);
+    cometa(true);
+    if (E.ch > 0.01) this.janela(ctx, t, E.ch);
+    ctx.drawImage(this.gr, 0, 0);
+  }
+  // janela molhada: vidro embaçado de leve, vapor e gotas que funcionam como lentes
+  janela(ctx, t, ch) {
+    const TAU = Math.PI * 2, cz = this.cena.getContext('2d');
+    cz.globalCompositeOperation = 'copy'; cz.drawImage(this.el, 0, 0); cz.globalCompositeOperation = 'source-over';
+    ctx.save();
+    ctx.filter = `blur(${(1.4 * ch).toFixed(2)}px)`; ctx.drawImage(this.cena, 0, 0); ctx.filter = 'none';
+    ctx.fillStyle = `rgba(150,175,230,${0.05 * ch})`; ctx.fillRect(0, 0, 640, 480);
+    this.vp.forEach(([x, y, r, q], i) => {
+      if (i / this.vp.length > ch) return;
+      ctx.globalAlpha = 0.5 + 0.3 * q;
+      ctx.fillStyle = 'rgba(0,0,12,0.45)'; ctx.beginPath(); ctx.arc(x, y + r * 0.35, r, 0, TAU); ctx.fill();
+      ctx.fillStyle = 'rgba(205,220,255,0.55)'; ctx.beginPath(); ctx.arc(x, y, r * 0.8, 0, TAU); ctx.fill();
+    });
+    const lente = (x, y, r, ry, a) => {
+      ctx.save(); ctx.globalAlpha = a;
+      ctx.beginPath(); ctx.ellipse(x, y, r, r * ry, 0, 0, TAU); ctx.clip();
+      ctx.fillStyle = 'rgba(30,40,70,0.35)'; ctx.fillRect(x - r, y - r * ry, r * 2, r * 2 * ry);
+      ctx.translate(x, y); ctx.scale(-0.3, -0.3 / ry); ctx.drawImage(this.cena, -x, -y);
+      ctx.restore();
+      ctx.globalAlpha = a; ctx.drawImage(this.aro, x - r * 1.143, y - r * ry * 1.143, r * 2.286, r * ry * 2.286);
+    };
+    this.vg.forEach(([x, y, r, ry, a], i) => { if (i / this.vg.length <= ch) lente(x, y, r, ry, a * Math.min(1, ch * 1.5)); });
+    this.ve.forEach(([x0, r, v, ph]) => {
+      const andou = v * (t + ph * 3 + Math.sin(t * 1.2 + ph) / 1.2);       // velocidade 1 + cos: desce, quase para, desce
+      const y = (ph * 60 + andou) % 620 - 60, x = x0 + Math.sin(y * 0.025 + ph) * 4;
+      const tg = ctx.createLinearGradient(0, y - 110, 0, y);
+      tg.addColorStop(0, 'rgba(190,210,255,0)'); tg.addColorStop(1, 'rgba(190,210,255,0.2)');
+      ctx.globalAlpha = ch; ctx.strokeStyle = tg; ctx.lineWidth = r * 0.8; ctx.lineCap = 'round';
+      ctx.beginPath();
+      for (let s = 0; s <= 10; s++) { const yy = y - 110 + s * 11; const xx = x0 + Math.sin(yy * 0.025 + ph) * 4; s ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy); }
+      ctx.stroke();
+      for (let j = 1; j <= 5; j++) {                                        // gotinhas que ficam no rastro
+        const yy = y - j * 18, xx = x0 + Math.sin(yy * 0.025 + ph) * 4 + (j % 2 ? 2 : -2);
+        lente(xx, yy, r * (0.36 - j * 0.04), 1, ch * (1 - j * 0.15));
+      }
+      lente(x, y, r, 1.15, ch);
+    });
+    ctx.restore();
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.filter = 'none';
+  }
+  batida(t) {   // "batida" de 0,65 s: sobe rápido e cai devagar (no firmware vem do volume da música)
+    const u = (t % 0.65) / 0.65;
+    return Math.pow(1 - u, 2.2) * (0.75 + 0.25 * Math.sin(t * 0.9));
+  }
+  efeitosMusica(ctx, cx, cy, R, t, O1) {
+    const TAU = Math.PI * 2;
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    // 1) onda de choque: um anel verde sai da esfera a cada batida e some
+    for (let n = 0; n < 2; n++) {
+      const u = ((t + n * 0.65) % 1.3) / 1.3, r = R * (1.05 + 0.9 * u);
+      ctx.save(); ctx.filter = 'blur(2px)'; ctx.strokeStyle = n ? '#7B4DFF' : '#1ED760'; ctx.lineWidth = 2.5 * (1 - u) + 0.5;
+      ctx.globalAlpha = 0.45 * (1 - u) * (1 - u); ctx.beginPath(); ctx.arc(cx, cy, r, 0, TAU); ctx.stroke(); ctx.restore();
+    }
+    // 2) a órbita vira um equalizador: uma onda verde corre pelo pontilhado
+    for (let i = 0; i < 120; i++) {
+      const th = i / 120 * TAU, [x, y, f] = this.orb(th, ...O1);
+      const w = Math.pow(0.5 + 0.5 * Math.sin(th * 3 - t * 4), 6) * (0.6 + 0.4 * this.batida(t));
+      if (w < 0.05) continue;
+      ctx.globalAlpha = w * (f ? 0.9 : 0.4); ctx.fillStyle = '#3DDBB0';
+      ctx.beginPath(); ctx.arc(x, y, 1.2 + 1.6 * w, 0, TAU); ctx.fill();
+    }
+    ctx.restore();
+  }
+  barrasDentro(ctx, cx, cy, R, t) {   // 3e: barras de LED subindo dentro da esfera de vidro, no ritmo da música
+    const TAU = Math.PI * 2, N = 11, W = 5, GAP = 3.2, BH = 3.2, BG = 1.8, bat = this.batida(t);
+    const x0 = cx - (N * W + (N - 1) * GAP) / 2, base = cy + R * 0.62, maxH = R * 1.25;
+    ctx.save();
+    ctx.beginPath(); ctx.arc(cx, cy, R - 1.5, 0, TAU); ctx.clip();
+    ctx.globalCompositeOperation = 'lighter';
+    const g = ctx.createLinearGradient(0, base, 0, base - maxH);
+    g.addColorStop(0, '#1ED760'); g.addColorStop(0.55, '#3DDBB0'); g.addColorStop(1, '#9B6BFF');
+    for (let pass = 0; pass < 2; pass++) {
+      ctx.filter = pass ? 'none' : 'blur(3px)';
+      for (let i = 0; i < N; i++) {
+        const m = Math.abs(i - (N - 1) / 2);                                   // do meio para as pontas
+        const grave = Math.exp(-m * 0.35) * (0.45 + 0.55 * bat);
+        const meio = 0.5 + 0.5 * Math.sin(i * 1.7 + t * 3.3) * Math.sin(i * 0.6 - t * 2.1);
+        const v = Math.min(1, 0.12 + 0.55 * grave + 0.4 * meio * (0.6 + 0.4 * bat));
+        const n = Math.max(1, Math.round(v * maxH / (BH + BG)));
+        const x = x0 + i * (W + GAP);
+        ctx.fillStyle = g; ctx.globalAlpha = pass ? 0.9 : 0.5;
+        for (let k = 0; k < n; k++) ctx.fillRect(x, base - (k + 1) * (BH + BG) + BG, W, BH);
+        if (pass) {                                                            // pico branco que cai devagar
+          const pk = base - Math.min(n + 1 + Math.round(1.5 * (0.5 + 0.5 * Math.sin(t * 1.3 + i))), Math.floor(maxH / (BH + BG))) * (BH + BG) + BG;
+          ctx.fillStyle = '#F2FFF8'; ctx.globalAlpha = 0.8; ctx.fillRect(x, pk, W, 1.6);
+        }
+      }
+    }
+    // reflexo fraco embaixo das barras (no "chão" de vidro)
+    ctx.filter = 'blur(2px)'; ctx.globalAlpha = 0.18; ctx.fillStyle = '#1ED760';
+    ctx.fillRect(x0, base + 2, N * W + (N - 1) * GAP, 6);
+    ctx.restore();
+  }
+  somMusica(ctx, cx, cy, R, t) {
+    const TAU = Math.PI * 2, L = 0.35 + 0.6 * this.batida(t), alc = 36;
+    const E = (th) => L * (0.3 + 0.7 * (0.5 + 0.5 * Math.sin(th * 3 + t * 2.3) * Math.sin(th * 5 - t * 1.4 + 1.3)));
+    let cg = '#1ED760';
+    if (ctx.createConicGradient) { cg = ctx.createConicGradient(t * 0.3, cx, cy); ['#1ED760', '#3DDBB0', '#7B4DFF', '#FF5FD0', '#1ED760'].forEach((c, i) => cg.addColorStop(i / 4, c)); }
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    ctx.save(); ctx.filter = 'blur(14px)'; ctx.beginPath();
+    for (let i = 0; i <= 160; i++) { const th = i / 160 * TAU, r = R + 6 + E(th) * alc * 0.85; i ? ctx.lineTo(cx + Math.cos(th) * r, cy + Math.sin(th) * r) : ctx.moveTo(cx + Math.cos(th) * r, cy + Math.sin(th) * r); }
+    ctx.closePath(); ctx.fillStyle = cg; ctx.globalAlpha = 0.25 + 0.25 * L; ctx.fill(); ctx.restore();
+    ctx.fillStyle = cg;
+    for (let r = R + 5; r < R + alc + 6; r += 4.2) {
+      const passo = 4.2 / r, dr = (r - R) / alc;
+      for (let th = (r * 0.37) % passo; th < TAU; th += passo) {
+        const e = E(th); if (dr > e) continue;
+        ctx.globalAlpha = Math.min(1, (1 - dr / Math.max(0.05, e)) * (0.35 + 0.65 * (1 - dr)));
+        ctx.fillRect(cx + Math.cos(th) * r - 0.9, cy + Math.sin(th) * r - 0.9, 1.8, 1.8);
+      }
+    }
+    ctx.restore();
+  }
+  renderVals() {
+    this.ultimo = null;
+    return {
+      cvRef: (el) => { this.el = el; if (el) { this.draw(); this.start(); } },
+      icRef: (el) => { this.icEl = el; this.ultimo = null; },
+      subRef: (el) => { this.subEl = el; this.ultimo = null; },
+      prevRef: (el) => { this.prevEl = el; this.ultimo = null; },
+    };
+  }
+}
+
+function ev(e,s){try{return Function(...Object.keys(s),'return ('+e+')')(...Object.values(s));}catch(x){return '';}}
+function rnd(t,s){
+ t=t.replace(/<sc-for list="\{\{\s*([^}]+?)\s*\}\}" as="(\w+)"[^>]*>([\s\S]*?)<\/sc-for>/g,(m,l,a,inner)=>(ev(l,s)||[]).map(it=>rnd(inner,Object.assign({},s,{[a]:it}))).join(''));
+ t=t.replace(/<sc-if value="\{\{\s*([^}]+?)\s*\}\}"[^>]*>([\s\S]*?)<\/sc-if>/g,(m,e,inner)=>ev(e,s)?inner:'');
+ return t.replace(/\{\{\s*([^}]+?)\s*\}\}/g,(m,e)=>{const v=ev(e,s);return v==null?'':(typeof v==='object'||typeof v==='function')?'':v;});
+}
+const P={"tempo": {"editor": "enum", "options": ["Passar por todos", "Ensolarado", "Parcialmente nublado", "Nublado", "Chuva", "Tempestade"], "default": "Passar por todos", "section": "Tempo"}, "movimento": {"editor": "enum", "options": ["sempre", "sistema"], "default": "sempre", "section": "Simulação"}, "$preview": {"width": 640, "height": 480}};const props={};for(const k in P){if(k[0]!=='$')props[k]=P[k].default;}
+const q=new URLSearchParams(location.search);for(const [k,v] of q)props[k]=isNaN(+v)?v:+v;
+const c=new Component();c.props=props;const vals=c.renderVals?c.renderVals():{};
+document.getElementById('R').innerHTML=rnd(document.getElementById('T').innerHTML,vals);
+document.querySelectorAll('[data-ref]').forEach(el=>{const f=vals[el.dataset.ref];f&&f(el);});
+c.componentDidMount&&c.componentDidMount();window.__c=c;
+</script></body></html>
