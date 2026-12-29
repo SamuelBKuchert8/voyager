@@ -361,7 +361,8 @@ nav.top .btn{min-height:44px;padding:0 18px;font-size:14px}
 /* carrossel em foco: a tela do meio nítida, as vizinhas menores e desfocadas; o mouse corre por elas */
 .aj .hd{display:block;text-align:center}
 .aj .hd .lead{margin-left:auto;margin-right:auto}
-.cf{--w:min(560px,64vw,calc((100svh - 550px) * 1.33));flex:none;position:relative;width:100%;height:calc(var(--w) * .75 + 24px);margin:clamp(24px,4vh,44px) auto 0;max-width:1400px;touch-action:pan-y;outline:none}
+@media(min-width:1200px){.aj .hd h2{max-width:none;font-size:clamp(40px,min(3.6vw,7vh),68px)}.aj .hd .lead{max-width:62ch}}
+.cf{--w:min(680px,64vw,calc((100svh - 470px) * 1.33));flex:none;position:relative;width:100%;height:calc(var(--w) * .75 + 24px);margin:clamp(24px,4vh,44px) auto 0;max-width:1400px;touch-action:pan-y;outline:none}
 .cf figure{position:absolute;left:50%;top:0;width:var(--w);margin:0;cursor:pointer;will-change:transform,filter;transform-origin:50% 50%}
 .cf figure.cur{cursor:pointer}
 .cf{user-select:none;-webkit-user-select:none;cursor:grab}
@@ -372,9 +373,9 @@ nav.top .btn{min-height:44px;padding:0 18px;font-size:14px}
 .cf:focus-visible{outline:2px solid #C7ADFA;outline-offset:8px;border-radius:24px}
 .cf-bar{display:flex;align-items:center;justify-content:center;gap:clamp(14px,3vw,32px);margin-top:clamp(18px,3vh,30px)}
 .cf-bar button{flex:none}
-.cf-cap{min-width:0;width:min(460px,70vw);text-align:center}
-.cf-cap b{display:block;font:600 20px var(--hd);letter-spacing:-.01em}
-.cf-cap span{display:block;color:var(--mut);font-size:15px;margin-top:4px;min-height:2.9em}
+.cf-cap{min-width:0;width:min(560px,70vw);text-align:center}
+.cf-cap b{display:block;font:600 24px var(--hd);letter-spacing:-.01em}
+.cf-cap span{display:block;color:var(--mut);font-size:17px;margin-top:4px;min-height:2.9em}
 .cf-dots{display:flex;justify-content:center;gap:6px;margin-top:10px}
 .cf-dots i{width:6px;height:6px;border-radius:3px;background:rgba(255,255,255,.25);transition:width .3s var(--ease),background .3s}
 .cf-dots i.on{width:20px;background:#C7ADFA}
