@@ -2,1800 +2,371 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Voyager</title>
-<meta name="claude:search" content="Site do Voyager, assistente de voz de mesa com ESP32-S3 e tela de 2,4 polegadas. Abre com a borda de um planeta e uma estrela nascendo; a rolagem conduz a conversa por voz (ouvindo, pensando, falando) e passa o dia inteiro no clima da tela. Mostra as telas reais da placa: música, agenda, lembrete, o mascote Voy e os ajustes. Visual espacial escuro, como site de produto.">
-<meta name="description" content="Assistente de voz de mesa com ESP32-S3: acorda com o nome, mostra o céu da sua cidade, toca música e lembra seus compromissos. Projeto de código aberto.">
-<meta name="theme-color" content="#070914">
-<meta property="og:type" content="website">
+<meta name="description" content="Voyager, uma assistente de mesa de código aberto que acorda quando você diz o nome dela. ESP32-S3, tela de 2,4 polegadas e um microfone.">
+<meta name="theme-color" content="#07070b">
 <meta property="og:title" content="Voyager, a assistente de mesa que acorda com o nome">
-<meta property="og:description" content="ESP32-S3, tela de 2,4 polegadas e um microfone. Clima, música, agenda e voz, com código aberto.">
 <meta property="og:image" content="https://samuelbkuchert8.github.io/voyager/site/img/og.jpg">
-<meta property="og:url" content="https://samuelbkuchert8.github.io/voyager/site/">
-<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/favicon.svg">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300&display=swap" rel="stylesheet">
 <style>
 @font-face{font-family:"Space Grotesk";src:url(fonts/space-grotesk.woff2) format("woff2");font-weight:300 700;font-display:swap}
 @font-face{font-family:"Inter";src:url(fonts/inter.woff2) format("woff2");font-weight:100 900;font-display:swap}
-/* Voyager · padrão Eco. Fundo de espaço, luz que nasce de uma borda (planeta, anel, órbita), a esfera da placa como protagonista. */
-:root{color-scheme:dark;--bg:#070914;--ink:#F3EEFB;--mut:#B8B0D4;--line:rgba(201,192,230,.18);--glass:rgba(255,255,255,.05);--hd:"Space Grotesk",system-ui,sans-serif;--ease:cubic-bezier(.23,1,.32,1)}
+/* cores de luz que seguem o estado da tela; registradas para poder trocar de cor com transição */
+@property --g1{syntax:"<color>";inherits:true;initial-value:#5b3bd6}
+@property --g2{syntax:"<color>";inherits:true;initial-value:#c04bd8}
+:root{color-scheme:dark;--bg:#07070b;--ink:#F2EFF8;--mut:#A39DB8;--dim:#6F6A84;--line:rgba(255,255,255,.08);--card:rgba(255,255,255,.035);
+ --hd:"Space Grotesk",system-ui,sans-serif;--ease-out:cubic-bezier(.23,1,.32,1);--ease-in-out:cubic-bezier(.77,0,.175,1);--nav:68px}
 *{box-sizing:border-box;min-width:0}
-html{scrollbar-color:#3d3566 #070914;accent-color:#A950B7;caret-color:#A950B7}
-/* telas grandes: o site anda uma página por vez, cada seção do tamanho exato da janela */
-@media(min-width:900px) and (min-height:600px){.pg{height:100svh;min-height:0;overflow:hidden}}
+html{scrollbar-color:#33304a var(--bg);accent-color:#9C84F5}
+@media(min-width:900px) and (min-height:620px){html{scroll-snap-type:y mandatory}}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Inter",system-ui,sans-serif;overflow-x:clip}
-body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:50;opacity:.06;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-h1,h2,h3{font-family:var(--hd);font-weight:600;letter-spacing:-.035em;line-height:1;margin:0;text-wrap:balance}
-h2{font-size:clamp(36px,min(5.4vw,8.6vh),84px)}
-/* telas grandes: cada seção cabe numa tela; o que não cabe vem logo abaixo, como segunda tela */
-@media(min-width:900px){.fit{min-height:100svh;display:flex;flex-direction:column;justify-content:center}}
+html{overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Inter",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--hd);font-weight:600;margin:0;text-wrap:balance}
 p{margin:0;text-wrap:pretty}
 a{color:inherit}
 ::selection{background:#7B4DFF;color:#fff}
 :focus-visible{outline:2px solid #C7ADFA;outline-offset:3px;border-radius:8px}
-.w{max-width:1280px;margin:0 auto;padding:0 clamp(20px,4vw,56px)}
-.lead{font-size:clamp(17px,1.35vw,20px);color:var(--mut);max-width:52ch;margin-top:clamp(14px,2.2vh,22px)}
-.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 24px;border-radius:999px;font:600 15px var(--hd);text-decoration:none;border:0;cursor:pointer;color:var(--ink);background:var(--glass);box-shadow:inset 0 0 0 1px var(--line);transition:transform .16s var(--ease),background .2s}
-@media(hover:hover) and (pointer:fine){.btn:hover{transform:translateY(-2px);background:rgba(255,255,255,.1)}}
-.btn:active{transform:translateY(0) scale(.98)}
-.btn.pr{background:#F3EEFB;color:#120e1f;box-shadow:0 10px 40px -12px rgba(199,173,250,.9)}
-.btn.pr:hover{background:#fff}
-.dev{position:relative;border-radius:24px;padding:12px;background:linear-gradient(160deg,#1b1828,#08060d);box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 50px 90px -40px rgba(0,0,0,.9),0 0 90px -24px var(--glow,rgba(123,77,255,.6));transition:box-shadow .6s}
-.dev img,.dev canvas{display:block;width:100%;height:auto;aspect-ratio:4/3;border-radius:9px;background:#020103}
-.dev .fade{position:absolute;inset:12px;width:calc(100% - 24px);opacity:0;transition:opacity .5s}
-/* telas animadas: a tela real da placa roda por cima da imagem quando chega perto da vista */
-.live{position:relative;aspect-ratio:4/3;border-radius:9px;overflow:hidden;background:#020103}
-.dev .live.fade{position:absolute;height:auto}
-.live iframe{position:absolute;left:0;top:0;width:640px;height:480px;border:0;transform-origin:0 0;opacity:0;transition:opacity .5s var(--ease);pointer-events:none}
-.live[data-fill] iframe{width:100%;height:100%}
-.live.ready iframe{opacity:1}
-.dev .fade.on{opacity:1}
-.bgs{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
-.bgs i{position:absolute;inset:0;opacity:0;transition:opacity 1s}
-.bgs i.on{opacity:1}
-.seg{display:flex;flex-wrap:wrap;gap:8px}
-.seg button{min-height:44px;padding:0 18px;border-radius:999px;border:0;cursor:pointer;font:600 14px var(--hd);color:var(--ink);background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px var(--line);transition:background .2s}
-.seg button:hover{background:rgba(255,255,255,.14)}
-.seg button[aria-pressed=true]{background:#F3EEFB;color:#120e1f}
-.wd{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.08em;margin-bottom:-.08em}
-.wd>span{display:inline-block}
-.skip{position:absolute;left:12px;top:-60px;z-index:60;padding:13px 18px;border-radius:12px;background:#F3EEFB;color:#120e1f;font:600 15px var(--hd);text-decoration:none}
+.skip{position:absolute;left:12px;top:-60px;z-index:60;padding:12px 16px;border-radius:12px;background:var(--ink);color:#111;font:600 15px var(--hd);text-decoration:none}
 .skip:focus{top:12px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* botões: retorno no aperto, hover só com mouse */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 22px;border-radius:999px;border:0;cursor:pointer;text-decoration:none;font:600 15px var(--hd);color:var(--ink);background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px var(--line);transition:transform 160ms var(--ease-out),background-color 200ms ease}
+.btn.pr{background:var(--ink);color:#0c0b12;box-shadow:none}
+.btn:active{transform:scale(.97)}
+@media(hover:hover) and (pointer:fine){.btn:hover{background:rgba(255,255,255,.1)}.btn.pr:hover{background:#fff}}
+
+/* menu: material translúcido; o destaque desliza até o capítulo atual */
+.nav{position:fixed;inset:0 0 auto;z-index:40;height:var(--nav);display:flex;align-items:center;gap:20px;padding:0 clamp(18px,3vw,40px);background:linear-gradient(rgba(7,7,11,.78),rgba(7,7,11,.5));backdrop-filter:blur(20px) saturate(1.4);-webkit-backdrop-filter:blur(20px) saturate(1.4)}
+.nav::after{content:"";position:absolute;left:0;right:0;bottom:-24px;height:24px;pointer-events:none;background:linear-gradient(rgba(7,7,11,.35),transparent)}
+.nav .logo{display:flex;align-items:center;min-height:44px}
+.nav .logo img{height:15px;display:block}
+.tabs{position:relative;display:flex;gap:2px;margin-left:auto;padding:4px;border-radius:999px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px var(--line);isolation:isolate}
+.tabs a,.tabs button{position:relative;z-index:1;display:inline-flex;align-items:center;min-height:36px;padding:0 14px;border:0;border-radius:999px;background:none;color:var(--mut);font:500 14px "Inter";text-decoration:none;cursor:pointer;transition:color 200ms ease,transform 160ms var(--ease-out)}
+.tabs a:active,.tabs button:active{transform:scale(.97)}
+.tabs [aria-current=true],.tabs [aria-pressed=true]{color:#0c0b12}
+@media(hover:hover) and (pointer:fine){.tabs a:not([aria-current=true]):hover,.tabs button:not([aria-pressed=true]):hover{color:var(--ink)}}
+.pill{position:absolute;z-index:0;left:0;top:0;border-radius:999px;background:var(--ink);pointer-events:none;opacity:0;transition:transform 260ms var(--ease-in-out),width 260ms var(--ease-in-out),opacity 150ms ease}
+.nav .btn{min-height:40px;padding:0 16px;font-size:14px}
+@media(max-width:960px){.nav .tabs{display:none}.nav .btn{margin-left:auto}}
+@media(prefers-reduced-transparency:reduce),(prefers-contrast:more){.nav{background:#0b0b12;backdrop-filter:none;-webkit-backdrop-filter:none}}
+
+/* palco: os capítulos rolam à esquerda e a mesma Voyager fica parada à direita, trocando de tela */
+.stage{position:relative;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);max-width:1440px;margin:0 auto;padding:0 clamp(20px,4vw,64px)}
+.chapters{position:relative;z-index:2}
+.ch{min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:calc(var(--nav) + 40px) 0 72px;scroll-snap-align:start;max-width:560px}
+.ch h1,.ch h2{font-size:clamp(34px,min(3.8vw,7vh),60px);line-height:1.02;letter-spacing:-.035em}
+.ch .lead{font-size:clamp(16px,1.25vw,19px);color:var(--mut);margin-top:20px;max-width:46ch;line-height:1.6}
+.ch .row{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}
+.hero-logo{width:min(380px,70%);display:block;margin-bottom:28px}
+.device-col{position:relative}
+.device-wrap{position:sticky;top:0;height:100svh;display:flex;align-items:center;justify-content:center;padding:calc(var(--nav) + 24px) 0 48px 24px}
+.glow{position:absolute;inset:4% -24% 4% -4%;z-index:-1;pointer-events:none;background:radial-gradient(48% 46% at 52% 50%,color-mix(in srgb,var(--g1) 70%,transparent),transparent 72%),radial-gradient(34% 32% at 74% 66%,color-mix(in srgb,var(--g2) 60%,transparent),transparent 72%);filter:blur(48px);opacity:.9;transition:--g1 800ms var(--ease-out),--g2 800ms var(--ease-out)}
+.device{position:relative;width:min(100%,calc((100svh - var(--nav) - 140px) * 1.333 + 36px));padding:18px;border-radius:30px;background:linear-gradient(165deg,#24222f,#0d0c13 55%,#08070c);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 0 1px rgba(255,255,255,.06),0 60px 120px -50px rgba(0,0,0,.95),0 30px 60px -30px color-mix(in srgb,var(--g1) 50%,transparent);transition:box-shadow 800ms var(--ease-out)}
+.device::after{content:"";position:absolute;left:50%;bottom:7px;width:40px;height:4px;margin-left:-20px;border-radius:4px;background:rgba(255,255,255,.08)}
+.screen{position:relative;aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:#020103}
+.scr{position:absolute;inset:0;opacity:0;filter:blur(10px);transform:scale(.985);visibility:hidden;transition:opacity 450ms var(--ease-out),filter 450ms var(--ease-out),transform 450ms var(--ease-out),visibility 0s 450ms}
+.scr.on{opacity:1;filter:none;transform:none;visibility:visible;transition:opacity 450ms var(--ease-out),filter 450ms var(--ease-out),transform 450ms var(--ease-out),visibility 0s}
+.scr img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.scr iframe{position:absolute;left:0;top:0;width:640px;height:480px;border:0;transform-origin:0 0;opacity:0;transition:opacity 400ms var(--ease-out);pointer-events:none}
+.scr[data-fill] iframe{width:100%;height:100%}
+.scr.ready iframe{opacity:1}
+.caption{position:absolute;left:24px;right:0;bottom:16px;text-align:center;font-size:13px;color:var(--dim);transition:opacity 200ms ease}
+
+/* controles dentro dos capítulos */
+.seg{margin-top:28px;display:inline-flex}
+.list{position:relative;list-style:none;margin:28px 0 0;padding:0;border-left:1px solid var(--line)}
+.list button{position:relative;display:grid;gap:2px;width:100%;text-align:left;padding:10px 0 10px 20px;border:0;background:none;color:var(--dim);font:inherit;cursor:pointer;min-height:44px;transition:color 200ms ease,transform 160ms var(--ease-out)}
+.list button:active{transform:scale(.99)}
+.list button strong{font:600 clamp(18px,1.5vw,22px)/1.2 var(--hd);letter-spacing:-.02em}
+.list button span{font-size:14.5px;line-height:1.5}
+.list button[aria-pressed=true]{color:var(--ink)}
+.list button[aria-pressed=true] span{color:var(--mut)}
+@media(hover:hover) and (pointer:fine){.list button:hover{color:var(--ink)}}
+.bar{position:absolute;left:-1px;top:0;width:2px;border-radius:2px;background:var(--g1);pointer-events:none;transition:transform 300ms var(--ease-in-out),height 300ms var(--ease-in-out),background-color 300ms ease}
+.list.compact button{padding:7px 0 7px 20px}
+.list.compact strong{font-size:17px}
+.chat{margin-top:26px;display:grid;gap:8px;max-width:420px}
+.chat p{padding:11px 15px;border-radius:18px;font-size:15px;background:rgba(255,255,255,.06)}
+.chat .me{justify-self:end;border-bottom-right-radius:5px;background:rgba(255,255,255,.12)}
+.chat .vo{border-bottom-left-radius:5px;min-height:46px;transition:opacity 180ms ease,filter 180ms ease}
+.chat .vo.swap{opacity:0;filter:blur(3px)}
+.meter{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:26px;max-width:460px}
+.meter div{padding:16px;border-radius:18px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
+.meter small{font-size:13.5px;color:var(--mut)}
+.meter b{display:block;font:600 34px/1.1 var(--hd);letter-spacing:-.03em;font-variant-numeric:tabular-nums;margin-top:4px}
+.meter i{display:block;height:6px;margin-top:12px;background:repeating-linear-gradient(90deg,#9C84F5 0 8px,transparent 8px 10px) left/var(--p) 100% no-repeat,repeating-linear-gradient(90deg,rgba(255,255,255,.12) 0 8px,transparent 8px 10px)}
+.note{font-size:13px;color:var(--dim);margin-top:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.chips span{padding:7px 13px;border-radius:999px;font-size:14px;background:rgba(255,255,255,.06);box-shadow:inset 0 0 0 1px var(--line)}
+.sub{font-size:14.5px;color:var(--mut);margin-top:14px}
+
+/* seções de largura toda depois do palco */
+.full{position:relative;min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:calc(var(--nav) + 40px) clamp(20px,4vw,64px) 80px;scroll-snap-align:start;max-width:1440px;margin:0 auto}
+.full h2{font-size:clamp(34px,min(4.2vw,7.4vh),64px);line-height:1.02;letter-spacing:-.035em;max-width:18ch}
+.full .lead{font-size:clamp(16px,1.25vw,19px);color:var(--mut);margin-top:18px;max-width:54ch}
+.specs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:clamp(28px,5vh,52px);border-top:1px solid var(--line)}
+.specs div{padding:22px 24px 0 0}
+.specs div+div{padding-left:24px;border-left:1px solid var(--line)}
+.specs small{font-size:13.5px;color:var(--mut)}
+.specs b{display:block;font:600 clamp(32px,min(4vw,6.4vh),58px)/1 var(--hd);letter-spacing:-.04em;font-variant-numeric:tabular-nums;margin:10px 0}
+.specs p{font-size:14.5px;color:var(--mut)}
+.priv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:clamp(24px,4.5vh,44px)}
+.priv h3{font-size:19px;letter-spacing:-.02em;line-height:1.25}
+.priv p{font-size:15px;color:var(--mut);margin-top:8px}
+.honest{margin-top:clamp(20px,3.5vh,32px);padding:16px 20px;border-radius:16px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);font-size:14.5px;color:var(--mut);max-width:980px}
+.cta{align-items:center;text-align:center;isolation:isolate;overflow:hidden}
+.cta::before{content:"";position:absolute;left:50%;bottom:-55vh;width:140vh;height:80vh;margin-left:-70vh;border-radius:50%;z-index:-1;background:radial-gradient(closest-side,rgba(123,77,255,.35),rgba(255,95,208,.12) 60%,transparent);filter:blur(30px)}
+.cta h2{margin:0 auto;font-size:clamp(40px,min(5.4vw,9vh),88px)}
+.cta .lead{margin-left:auto;margin-right:auto}
+.track{list-style:none;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;margin:clamp(30px,5vh,52px) auto 0;padding:0;width:min(980px,100%);position:relative}
+.track::before{content:"";position:absolute;left:8%;right:8%;top:17px;height:1px;background:linear-gradient(90deg,transparent,rgba(199,173,250,.4) 15%,rgba(199,173,250,.4) 85%,transparent)}
+.track li{position:relative;display:grid;justify-items:center;gap:6px;font-size:14px}
+.track b{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;font:600 14px var(--hd);background:#0f0d18;box-shadow:inset 0 0 0 1px rgba(199,173,250,.45)}
+.track span{color:var(--ink);font-weight:500}
+.track small{color:var(--dim);font-size:12.5px}
+.cta .row{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin-top:clamp(28px,5vh,44px)}
+footer{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding:28px clamp(20px,4vw,64px) 40px;max-width:1440px;margin:0 auto;border-top:1px solid var(--line);font-size:14px;color:var(--dim);scroll-snap-align:end}
+footer nav{display:flex;gap:18px}
+footer a{text-decoration:none}
+footer a:hover{color:var(--ink)}
+
+/* entrada de cada capítulo: uma vez, título primeiro e o resto junto logo depois */
+.js .ch>*,.js .full>*{transition:opacity 600ms var(--ease-out),transform 600ms var(--ease-out),filter 600ms var(--ease-out)}
+.js .ch:not(.seen)>*,.js .full:not(.seen)>*{opacity:0;transform:translateY(12px);filter:blur(4px)}
+.js .seen>:nth-child(2){transition-delay:70ms}
+.js .seen>:nth-child(3){transition-delay:120ms}
+.js .seen>:nth-child(n+4){transition-delay:150ms}
+.js .device{transition:box-shadow 800ms var(--ease-out),opacity 800ms var(--ease-out),transform 800ms var(--ease-out),filter 800ms var(--ease-out)}
+.js:not(.ready) .device{opacity:0;transform:scale(.96);filter:blur(12px)}
+
+@media(max-width:899px){
+ .stage{grid-template-columns:1fr;padding:0 18px}
+ .device-col{order:-1;position:sticky;top:var(--nav);z-index:3;height:auto}
+ .device-wrap{position:relative;height:auto;padding:10px 0 14px;background:linear-gradient(var(--bg) 80%,transparent)}
+ .device{width:min(100%,46svh*1.333);padding:10px;border-radius:20px}
+ .caption{display:none}
+ .ch{min-height:auto;padding:40px 0 56px;max-width:none}
+ .glow{inset:0}
+ .specs{grid-template-columns:1fr 1fr}.specs div:nth-child(3){padding-left:0;border-left:0}
+ .priv{grid-template-columns:1fr}
+ .track{grid-template-columns:repeat(3,1fr);row-gap:20px}.track::before{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-snap-type:none}
+ .scr,.scr.on{transform:none!important;filter:none!important}
+ .js .ch>*,.js .full>*{transform:none!important;filter:none!important;transition:opacity 300ms ease!important}
+ .js:not(.ready) .device{transform:none;filter:none}
+ .pill,.bar{transition:none}
+}
 </style>
 </head>
 <body>
+<script>document.documentElement.classList.add('js')</script>
 <a class="skip" href="#conteudo">Pular para o conteúdo</a>
-
-<style>
-nav.top{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:40;width:min(1200px,calc(100% - 24px));display:flex;align-items:center;gap:8px;padding:6px 6px 6px 18px;border-radius:999px;background:rgba(8,9,20,.5);backdrop-filter:blur(18px) saturate(1.3);-webkit-backdrop-filter:blur(18px) saturate(1.3);box-shadow:inset 0 0 0 1px var(--line)}
-nav.top>a:first-child{display:inline-flex;align-items:center;min-height:44px;padding-right:8px}
-nav.top img{height:16px;display:block}
-.ln{display:flex;gap:2px;margin-left:auto}
-.ln a{font:500 14px "Inter";text-decoration:none;color:var(--mut);padding:0 13px;min-height:44px;display:inline-flex;align-items:center;border-radius:999px;transition:color .2s,background .2s}
-.ln a:hover,.ln a.on{color:var(--ink);background:rgba(255,255,255,.08)}
-nav.top .btn{min-height:44px;padding:0 18px;font-size:14px}
-.mb{display:none;width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:var(--ink);cursor:pointer;place-items:center}
-.mm{position:fixed;top:72px;left:12px;right:12px;z-index:39;display:grid;gap:2px;padding:10px;border-radius:24px;background:rgba(8,9,20,.94);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);box-shadow:inset 0 0 0 1px var(--line)}
-.mm[hidden]{display:none}
-.mm a{padding:14px 16px;border-radius:14px;text-decoration:none;font:600 18px var(--hd)}
-.mm a:hover{background:rgba(255,255,255,.07)}
-@media(max-width:900px){.ln{display:none}nav.top .btn{margin-left:auto}.mb{display:grid}}
-</style>
-<nav class="top" aria-label="Principal">
- <a href="#topo" aria-label="Voyager, início"><img src="img/logo-branco.svg" alt="Voyager"></a>
- <div class="ln"><a href="#conversa">Conversa</a><a href="#clima">Clima</a><a href="#musica">Música</a><a href="#agenda">Agenda</a><a href="#voy">Voy</a><a href="https://github.com/SamuelBKuchert8/voyager">GitHub</a></div>
+<header class="nav">
+ <a class="logo" href="#topo" aria-label="Voyager, início"><img src="img/logo-branco.svg" alt="Voyager"></a>
+ <nav class="tabs" id="navTabs" aria-label="Capítulos">
+  <i class="pill" aria-hidden="true"></i>
+  <a href="#conversa">Conversa</a><a href="#clima">Clima</a><a href="#musica">Música</a><a href="#agenda">Agenda</a><a href="#voy">Voy</a><a href="#ajustes">Ajustes</a><a href="#dentro">Por dentro</a>
+ </nav>
  <a class="btn pr" href="montagem.html#montagem">Monte a sua</a>
- <button class="mb" id="mb" aria-expanded="false" aria-controls="mm" aria-label="Abrir menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-</nav>
-<div class="mm" id="mm" hidden><a href="#conversa">Conversa</a><a href="#clima">Clima</a><a href="#musica">Música</a><a href="#agenda">Agenda</a><a href="#voy">Voy</a><a href="#ajustes">Ajustes</a><a href="https://github.com/SamuelBKuchert8/voyager">GitHub</a></div>
-
-<style>
-/* topo: First Light. A borda de um planeta e uma estrela nascendo nela. */
-.hero{position:relative;isolation:isolate;min-height:100svh;display:flex;align-items:center;padding:92px 0 56px;overflow:hidden;background:#0b1028}
-#sky{position:absolute;inset:0;z-index:-1;width:100%;height:100%;display:block}
-.hero .w{width:100%}
-.hero h1{font-size:0;margin:0 0 26px}
-.hero h1 img{width:min(560px,82vw);display:block;filter:drop-shadow(0 6px 30px rgba(10,16,48,.6))}
-.hero .big{font:600 clamp(32px,4.2vw,60px)/1.04 var(--hd);letter-spacing:-.035em;max-width:15ch;text-shadow:0 2px 30px rgba(7,9,20,.5)}
-.hero .lead{color:#D7DCF2;max-width:44ch}
-.hero .row{display:flex;flex-wrap:wrap;gap:12px;margin-top:34px}
-.hero .btn:not(.pr){background:rgba(7,9,20,.5);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
-.hero .btn:not(.pr):hover{background:rgba(7,9,20,.7)}
-.hint{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);font-size:13px;color:#C9CFEA;display:flex;flex-direction:column;align-items:center;gap:8px}
-.hint i{width:1px;height:36px;background:linear-gradient(#C9CFEA,transparent)}
-@media(max-width:700px){.hero{align-items:flex-start;padding-top:110px}.hint{display:none}}
-</style>
-<header class="hero pg" id="topo">
- <canvas id="sky" aria-hidden="true"></canvas>
- <div class="w">
-  <h1 class="h-in"><img src="img/logo-branco.svg" alt="Voyager"></h1>
-  <p class="big h-in">Uma assistente de mesa que acorda quando você diz o nome dela.</p>
-  <p class="lead h-in">Diga o nome e pergunte. Ela responde em voz alta, mostra a hora e o céu da sua cidade, toca a música do seu celular e avisa dos compromissos. Por dentro tem um ESP32-S3, uma tela de 2,4" e um microfone.</p>
-  <div class="row h-in"><a class="btn pr" href="#conversa">Ver como ela conversa</a><a class="btn" href="https://github.com/SamuelBKuchert8/voyager">Ver o código</a></div>
- </div>
- <div class="hint" aria-hidden="true">Role para acordar<i></i></div>
 </header>
 
 <main id="conteudo">
-<style>
-/* conversa: a rolagem conduz os três estados da esfera, como na placa */
-.conv{position:relative;isolation:isolate;overflow:hidden;background:#06040c}
-.cv-stage{min-height:100svh;height:100%;display:flex;align-items:center;padding:84px 0 36px}
-.conv .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(28px,5vw,80px);align-items:center;width:100%}
-.steps{list-style:none;margin:36px 0 0;padding:0;display:grid;gap:4px;border-left:1px solid var(--line)}
-.steps button{position:relative;width:100%;text-align:left;display:grid;gap:2px;padding:12px 0 12px 22px;border:0;background:none;cursor:pointer;color:var(--mut);font:inherit;min-height:44px;transition:color .3s}
-.steps button::before{content:"";position:absolute;left:-1px;top:10px;bottom:10px;width:2px;background:var(--c);transform:scaleY(0);transform-origin:top;transition:transform .5s var(--ease)}
-.steps button[aria-pressed=true]{color:var(--ink)}
-.steps button[aria-pressed=true]::before{transform:none}
-.steps strong{font:600 clamp(20px,1.8vw,26px) var(--hd);letter-spacing:-.02em}
-.steps span{font-size:15px}
-.cv-screen{position:relative}
-#cvbox .scr{transition:opacity .6s var(--ease)}
-/* auréola da tela da conversa: as mesmas cores do anel do estado na placa */
-#convDev{--glow:transparent}
-#convDev::before,#convDev::after{content:"";position:absolute;inset:-14px;border-radius:38px;z-index:-1;filter:blur(34px);opacity:.6;transition:opacity .7s var(--ease)}
-#convDev::before{background:conic-gradient(from 200deg,var(--a1),var(--a2),var(--a3),var(--a4),var(--a1))}
-#convDev::after{background:conic-gradient(from 200deg,var(--b1),var(--b2),var(--b3),var(--b4),var(--b1));opacity:0}
-#convDev.alt::before{opacity:0}#convDev.alt::after{opacity:.6}
-.bub{margin-top:22px;display:grid;gap:10px}
-.bub p{max-width:88%;padding:12px 16px;border-radius:18px;font-size:15px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px var(--line)}
-.bub .me{justify-self:end;border-bottom-right-radius:4px;background:rgba(255,255,255,.14)}
-.bub .vo{border-bottom-left-radius:4px;min-height:48px}
-.cv-stage h2,.cl-stage h2{font-size:clamp(36px,min(4.8vw,8vh),72px)}
-@media(max-width:900px){.conv .w{grid-template-columns:1fr}.cv-stage{padding-top:90px}.steps{margin-top:22px}}
-</style>
-<section class="conv pg" id="conversa" aria-labelledby="h-conv">
- <div class="bgs" id="convBg">
-  <i class="on" style="background:radial-gradient(70% 70% at 72% 50%,rgba(169,80,183,.55) 0,rgba(75,11,107,.45) 32%,rgba(38,4,53,.3) 55%,transparent 75%)"></i>
-  <i style="background:radial-gradient(70% 70% at 72% 50%,rgba(76,126,220,.55) 0,rgba(40,89,194,.4) 30%,rgba(24,54,135,.25) 55%,transparent 75%)"></i>
-  <i style="background:radial-gradient(130% 55% at 70% 118%,rgba(255,194,74,.85) 0,rgba(255,122,42,.7) 10%,rgba(255,79,138,.5) 24%,rgba(255,90,60,.22) 40%,transparent 62%)"></i>
- </div>
- <div class="cv-stage">
-  <div class="w">
-   <div>
-    <h2 id="h-conv" data-split>Você pergunta em voz alta e ela responde.</h2>
-    <p class="lead">A placa reconhece o nome sozinha, sem internet. Só depois a sua pergunta vai para o Gemini, e a resposta volta em voz alta.</p>
-    <ul class="steps" id="steps">
-     <li><button aria-pressed="true" data-i="0" style="--c:#D24BFF"><strong>Ouvindo</strong><span>O anel pulsa com a sua voz.</span></button></li>
-     <li><button aria-pressed="false" data-i="1" style="--c:#FF3060"><strong>Pensando</strong><span>Dois cometas de luz correm no anel enquanto o Gemini prepara a resposta.</span></button></li>
-     <li><button aria-pressed="false" data-i="2" style="--c:#FF7A2A"><strong>Falando</strong><span>O anel fica laranja e solta pontinhos no ritmo da fala.</span></button></li>
-    </ul>
-   </div>
-   <div>
-    <div class="dev cv-screen" id="convDev" style="--glow:rgba(169,80,183,.7)">
-     <div class="scrbox" id="cvbox"><div class="scr st0" style="width:640px;height:480px;position:absolute;left:0;top:0;transform-origin:0 0;background:#020103;opacity:1"><canvas width="640" height="480" style="position:absolute;inset:0;width:640px;height:480px" role="img" aria-label="Tela Ouvindo: esfera de vidro com anel de néon violeta pulsando com a voz"></canvas><p style="position:absolute;left:0;right:0;bottom:22px;margin:0;text-align:center;font:300 20px Sora,system-ui,sans-serif;letter-spacing:.22em;color:#E4DBFF;opacity:.9">OUVINDO</p></div><div class="scr st1" style="width:640px;height:480px;position:absolute;left:0;top:0;transform-origin:0 0;background:#020103;opacity:0"><canvas width="640" height="480" style="position:absolute;inset:0;width:640px;height:480px" role="img" aria-label="Tela Pensando: dois cometas de luz correm no anel em sentidos opostos"></canvas><p style="position:absolute;left:0;right:0;bottom:22px;margin:0;text-align:center;font:300 20px Sora,system-ui,sans-serif;letter-spacing:.22em;color:#E8E4FF;opacity:.9">PENSANDO</p></div><div class="scr st2" style="width:640px;height:480px;position:absolute;left:0;top:0;transform-origin:0 0;background:#020103;opacity:0"><canvas width="640" height="480" style="position:absolute;inset:0;width:640px;height:480px" role="img" aria-label="Tela Falando: anel de néon laranja e dourado, a fala sai da borda em pontinhos"></canvas><p style="position:absolute;left:0;right:0;bottom:22px;margin:0;text-align:center;font:300 20px Sora,system-ui,sans-serif;letter-spacing:.22em;color:#FFE6CC;opacity:.9">FALANDO</p></div></div>
-    </div>
-    <div class="bub" aria-live="polite">
-     <p class="me">Voyager, como fica o tempo amanhã?</p>
-     <p class="vo" id="convTxt">Ouvindo…</p>
-    </div>
-   </div>
-  </div>
- </div>
-</section>
+<div class="stage">
+ <div class="chapters">
+  <section class="ch" id="topo" data-screen="boot" data-glow="#4a5bff,#c04bd8">
+   <h1 aria-label="Voyager"><img class="hero-logo" src="img/logo-branco.svg" alt=""></h1>
+   <h2>Uma assistente de mesa que acorda quando você diz o nome dela.</h2>
+   <p class="lead">Diga o nome e pergunte. Ela responde em voz alta, mostra a hora e o céu da sua cidade, toca a música do seu celular e avisa dos compromissos. Por dentro tem um ESP32-S3, uma tela de 2,4" e um microfone.</p>
+   <div class="row"><a class="btn pr" href="#conversa">Ver como ela conversa</a><a class="btn" href="https://github.com/SamuelBKuchert8/voyager">Ver o código</a></div>
+  </section>
 
-<style>
-/* clima: a rolagem faz o dia passar na tela, e o sol corre pela órbita da tela inicial */
-.clima{position:relative;isolation:isolate;overflow:hidden;background:#070914}
-.cl-stage{min-height:100svh;display:flex;align-items:center;padding:84px 0 36px}
-.clima .top{display:grid;grid-template-columns:minmax(0,.72fr) minmax(0,1.28fr);gap:clamp(28px,5vw,80px);align-items:center;width:100%}
-.scene{transition:opacity .45s var(--ease),transform .45s var(--ease)}
-.scene.swap{opacity:0;transform:translateY(10px)}
-.clock{font:600 clamp(34px,min(4.2vw,7vh),64px)/1 var(--hd);letter-spacing:-.035em;margin-top:clamp(20px,4vh,40px);color:var(--ink)}
-.cap{color:var(--mut);margin-top:10px;font-size:17px}
-.cards-hd{grid-column:1/-1;text-align:center;margin:0 0 clamp(10px,2vh,24px);font:600 clamp(24px,min(3vw,4.6vh),40px)/1.1 var(--hd);letter-spacing:-.02em;color:var(--ink)}
-.cards-hd span{display:block;margin-top:10px;font:400 17px/1.5 Inter,system-ui,sans-serif;color:var(--mut);letter-spacing:0}
-.range{margin-top:22px}
-.range label{font-size:14px;color:var(--mut)}
-.range input{width:100%;height:44px}
-.ticks{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin-top:-6px;padding:0 6px;font-variant-numeric:tabular-nums}
-.ticks span{width:0;display:flex;justify-content:center;white-space:nowrap}
-@media(max-width:600px){.ticks span:nth-child(even){visibility:hidden}}
-.clima .seg{margin-top:14px}
-.scrbox{position:relative;aspect-ratio:4/3;border-radius:9px;overflow:hidden;background:#020103}
-.scrbox *{box-sizing:content-box}
-.lapse .lp{position:absolute;right:20px;bottom:-34px;font-size:13px;color:var(--mut)}
-.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(16px,2vw,28px);align-content:center;max-width:1380px;margin:0 auto;padding:72px clamp(24px,5vw,64px) 72px}
-.card .dev{padding:8px;border-radius:18px}
-.card{text-align:center}
-.card h3{font-size:22px;margin:18px 2px 6px;letter-spacing:-.02em}
-.card p{color:var(--mut);font-size:15px;margin:0 2px}
-@media(max-width:900px){.clima .top{grid-template-columns:1fr}.cards{grid-template-columns:1fr}.clock{margin-top:18px}.lapse{order:-1}}
-</style>
-<section class="clima" id="clima" aria-labelledby="h-clima">
- <div class="bgs" id="climaBg"></div>
- <div class="cl-stage pg">
-  <div class="w top">
-   <div>
-    <h2 id="h-clima" data-split>A tela mostra o céu da sua cidade.</h2>
-    <p class="lead">O sol e a lua giram em volta da esfera, as nuvens passam e a chuva escorre pelo vidro, conforme o tempo lá fora. A previsão vem da Open-Meteo. Ao lado você vê um dia de exemplo.</p>
-    <p class="clock scene" id="clk">Madrugada</p>
-    <p class="cap scene" id="clkCap">05:40 · 17°, céu limpo</p>
-   </div>
-   <div class="dev lapse" id="climaDev" style="--glow:rgba(76,126,220,.6)"><div class="scrbox" id="scrbox"><div class="scr" style="width: 640px; height: 480px; position: absolute; left: 0; top: 0; transform-origin: 0 0; overflow: hidden; background: #020103; font-family: Inter, system-ui, sans-serif; color: #F3EEFB">
-<canvas id="lapseCv" width="640" height="480" style="position: absolute; inset: 0; width: 640px; height: 480px" role="img" aria-label="Esfera de vidro respirando, com o sol ou a lua girando em órbita; o fundo muda com o tempo"></canvas>
-<div style="position: absolute; top: 14px; right: 18px; display: flex; gap: 14px; color: #C9C0E6">
-<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Wi-Fi conectado"><path d="M2 8.8a15 15 0 0 1 20 0"></path><path d="M5 12.5a10 10 0 0 1 14 0"></path><path d="M8.5 16.1a5 5 0 0 1 7 0"></path><circle cx="12" cy="19.5" r="0.8" fill="currentColor"></circle></svg>
-<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Microfone ligado"><rect x="9" y="2.5" width="6" height="12" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0"></path><path d="M12 18v3.5"></path></svg>
-</div>
-<p style="position: absolute; left: 0; right: 0; top: 186px; margin: 0; text-align: center; font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 96px; line-height: 1; font-weight: 500; letter-spacing: -0.02em; color: #F6F2FF" id="lapseClk">05:40</p>
-<p style="position: absolute; left: 0; right: 0; top: 290px; margin: 0; text-align: center; font-size: 19px; line-height: 1.3; font-weight: 400; color: #CFC7E8">Quinta, 17 de dezembro</p>
-<div aria-hidden="true" style="position: absolute; left: 40px; right: 40px; top: 350px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px">
-<div style="height: 96px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border-radius: 20px; background: rgba(255, 255, 255, 0.045); border: 1px solid rgba(201, 192, 230, 0.2); text-decoration: none">
-<span id="lapseIc" style="display: flex; height: 26px" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#E4DEF6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 18h10.5a4,4 0 0,0 .5-8 6,6 0 0,0-11.6 1.5A3.3 3.3 0 0 0 7 18z"></path></svg></span>
-<span style="font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 18px; font-weight: 500; color: #F6F2FF">Clima</span>
-<span id="lapseSub" style="font-size: 13px; color: #B3AACF">23° · Nublado</span>
-</div>
-<div style="height: 96px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border-radius: 20px; background: rgba(255, 255, 255, 0.045); border: 1px solid rgba(201, 192, 230, 0.2); text-decoration: none">
-<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#E4DEF6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"></rect><path d="M3.5 10h17"></path><path d="M8 3v4"></path><path d="M16 3v4"></path><path d="M8 14.5l2 2 4-4"></path></svg>
-<span style="font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 18px; font-weight: 500; color: #F6F2FF">Agenda</span>
-<span style="font-size: 13px; color: #B3AACF">Compromissos e tarefas</span>
-</div>
-<div style="height: 96px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border-radius: 20px; background: rgba(255, 255, 255, 0.045); border: 1px solid rgba(201, 192, 230, 0.2); text-decoration: none">
-<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#E4DEF6" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg>
-<span style="font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 18px; font-weight: 500; color: #F6F2FF">Configurações</span>
-<span style="font-size: 13px; color: #B3AACF">Wi-Fi, voz e tela</span>
-</div>
-</div>
-</div>
-</div></div>
-  </div>
- </div>
- <div class="w cards fit pg">
-  <p class="cards-hd">A previsão completa, a um toque.<span>Na tela inicial, toque em Clima e escolha entre agora, hoje e os próximos dias.</span></p>
-  <div class="card"><div class="dev"><div class="live" data-src="telas/live/clima.html" data-title="Tela de clima agora"><img width="640" height="480" loading="lazy" src="telas/weather.webp?v=2813" alt="Tela de clima agora"></div></div><h3>Agora</h3><p>Temperatura, sensação e as próximas horas, com o sol pelo arco.</p></div>
-  <div class="card"><div class="dev"><div class="live" data-src="telas/live/climadia.html" data-title="Tela do dia"><img width="640" height="480" loading="lazy" src="telas/clima_dia.webp?v=2813" alt="Tela do dia"></div></div><h3>Hoje</h3><p>A curva do dia, chuva, vento, nascer e pôr do sol.</p></div>
-  <div class="card"><div class="dev"><div class="live" data-src="telas/live/proximos.html" data-title="Tela dos próximos dias"><img width="640" height="480" loading="lazy" src="telas/proximos.webp?v=2813" alt="Tela dos próximos dias"></div></div><h3>Próximos dias</h3><p>Mínima, máxima e chance de chuva dos próximos cinco dias.</p></div>
- </div>
-</section>
-
-<style>
-/* música: Hot Oil, uma faixa de luz iridescente que corre atrás da tela */
-.mus{position:relative;isolation:isolate;overflow:hidden;padding:clamp(72px,9vh,110px) 0;background:#0E0719}
-.ribbon{position:absolute;z-index:-1;left:30%;top:-30%;width:75%;height:160%;border-radius:50%;filter:blur(70px);opacity:.75;background:linear-gradient(105deg,transparent 18%,#4440EC 32%,#BA2654 44%,#EF2D68 54%,#F8E94E 66%,#2fd3a0 76%,transparent 88%);transform:rotate(18deg)}
-.mus::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#0E0719 30%,rgba(14,7,25,.55) 55%,rgba(14,7,25,.1))}
-.mus .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(28px,5vw,80px);align-items:center}
-.mus ul{margin:28px 0 0;padding:0;list-style:none;display:grid;gap:14px}
-.mus li{padding-left:24px;position:relative;color:#E2DAF2}
-.mus li::before{content:"";position:absolute;left:0;top:.62em;width:8px;height:8px;border-radius:50%;background:#F8E94E;box-shadow:0 0 12px #EF2D68}
-.mus .seg{margin-top:30px}
-@media(max-width:900px){.mus .w{grid-template-columns:1fr}.ribbon{left:-10%;top:40%;width:120%;height:90%}.mus::after{background:linear-gradient(180deg,#0E0719 45%,rgba(14,7,25,.3))}}
-</style>
-<section class="mus fit pg" id="musica" aria-labelledby="h-mus">
- <div class="ribbon" id="ribbon" aria-hidden="true"></div>
- <div class="w">
-  <div>
-   <h2 id="h-mus" data-split>Toque a música do seu celular na Voyager.</h2>
-   <p class="lead">Conecte o celular por Bluetooth e escolha a música no app de sempre. O som sai pelo alto-falante da Voyager.</p>
-   <ul>
-    <li>Veja capa, nome e artista, e pause, volte ou avance com um toque.</li>
-    <li>Na tela inicial, uma faixa com a música aparece embaixo da hora e a esfera pulsa no ritmo.</li>
-    <li>Diga “Voyager” no meio da música e o volume abaixa para ela ouvir.</li>
+  <section class="ch" id="conversa" data-screen="ouvindo" data-glow="#3D5BFF,#D24BFF">
+   <h2>Você pergunta em voz alta e ela responde.</h2>
+   <p class="lead">A placa reconhece o nome sozinha, sem internet. Só depois a sua pergunta vai para o Gemini, e a resposta volta em voz alta.</p>
+   <ul class="list" id="convList" data-auto="3600">
+    <li><button aria-pressed="true" data-screen="ouvindo" data-glow="#3D5BFF,#D24BFF" data-say="Ouvindo…"><strong>Ouvindo</strong><span>O anel pulsa com a sua voz.</span></button></li>
+    <li><button aria-pressed="false" data-screen="pensando" data-glow="#3050FF,#FF3060" data-say="Vendo a previsão…"><strong>Pensando</strong><span>Dois cometas de luz correm no anel enquanto o Gemini prepara a resposta.</span></button></li>
+    <li><button aria-pressed="false" data-screen="falando" data-glow="#FF7A2A,#FF4F8A" data-say="Amanhã faz 25° em Caxias do Sul, com 10% de chance de chuva."><strong>Falando</strong><span>O anel fica laranja e solta pontinhos no ritmo da fala.</span></button></li>
    </ul>
-   <div class="seg" id="musSeg"><button aria-pressed="true" data-i="0">Tocando</button><button aria-pressed="false" data-i="1">Na tela inicial</button></div>
-  </div>
-  <div class="dev" id="musDev" style="--glow:rgba(239,45,104,.7)">
-   <div class="live" data-src="telas/live/musica_lat.html" data-title="Tela de música tocando"><img width="640" height="480" loading="lazy" src="telas/music.webp?v=2814" alt="Tela de música tocando"></div>
-   <div class="live fade" data-src="telas/live/ilha.html" data-title="Tela inicial com a música em andamento"><img width="640" height="480" loading="lazy" src="telas/ilha.webp?v=2814" alt="Tela inicial com a música em andamento"></div>
-  </div>
- </div>
-</section>
+   <div class="chat"><p class="me">Voyager, como fica o tempo amanhã?</p><p class="vo" id="say">Ouvindo…</p></div>
+  </section>
 
-<style>
-/* agenda: a mesma faixa de luz da música, agora deitada atrás das duas telas, nas cores dos compromissos e do lembrete */
-.ag{position:relative;isolation:isolate;overflow:hidden;padding:clamp(72px,9vh,110px) 0 clamp(96px,12vh,150px);background:#0E0719}
-.ag-rb{position:absolute;z-index:-1;left:-15%;top:34%;width:130%;height:80%;border-radius:50%;filter:blur(70px);opacity:.85;background:linear-gradient(100deg,transparent 10%,#4440EC 26%,#7B4DFF 38%,#2fb4ff 50%,#EF2D68 64%,#FF8A3D 76%,transparent 90%);transform:rotate(-6deg)}
-.ag::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#0E0719 28%,rgba(14,7,25,0) 58%)}
-@media(max-width:760px){.ag-rb{top:20%;height:80%;transform:rotate(-14deg)}}
-.ag .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);margin-top:40px;align-items:start}
-@media(min-width:900px){.ag .grid{max-width:calc((100svh - 545px) * 2.6 + 40px)}}
-.ag figure{margin:0}
+  <section class="ch" id="clima" data-screen="inicio" data-glow="#2f6fe0,#ffb35a">
+   <h2>A tela mostra o céu da sua cidade.</h2>
+   <p class="lead">O sol e a lua giram em volta da esfera, as nuvens passam e a chuva escorre pelo vidro, conforme o tempo lá fora. A previsão vem da Open-Meteo.</p>
+   <p class="sub">Na tela ao lado, a Voyager passa por céu limpo, nuvens, chuva e tempestade.</p>
+  </section>
 
-.ag figcaption{margin-top:16px;font-size:16px;color:var(--mut)}
-.ag figcaption b{font:600 21px var(--hd);display:block;color:var(--ink);letter-spacing:-.02em}
-.ag .dev{--glow:rgba(123,77,255,.55)}
-.ag figcaption{text-shadow:0 1px 12px rgba(5,3,12,.8)}
-@media(max-width:760px){.ag .grid{grid-template-columns:1fr}.ag figure:nth-child(2){margin-top:0}}
-</style>
-<section class="ag fit pg" id="agenda" aria-labelledby="h-ag">
- <div class="ag-rb" id="agRb" aria-hidden="true"></div>
- <div class="w">
-  <h2 id="h-ag" data-split>Seus compromissos aparecem na tela na hora certa.</h2>
-  <p class="lead">Um script na sua conta Google traz a agenda e as tarefas. Na hora marcada, o lembrete ocupa a tela com contagem regressiva.</p>
-  <div class="grid">
-   <figure><div class="dev"><div class="live" data-src="telas/live/agenda.html" data-title="Tela de agenda"><img width="640" height="480" loading="lazy" src="telas/agenda.webp?v=2813" alt="Tela de agenda"></div></div><figcaption><b>Agenda</b>Hoje e amanhã numa lista, com local e horário.</figcaption></figure>
-   <figure><div class="dev"><div class="live" data-src="telas/live/lembrete.html" data-title="Tela de lembrete"><img width="640" height="480" loading="lazy" src="telas/lembrete.webp?v=2813" alt="Tela de lembrete"></div></div><figcaption><b>Lembrete</b>Adie 5 minutos ou dê ok com um toque.</figcaption></figure>
-  </div>
- </div>
-</section>
-<style>
-/* Voy: degradê violeta com um arco de luz atrás da tela, na cor do mascote */
-.voy{position:relative;isolation:isolate;overflow:hidden;padding:clamp(72px,9vh,110px) 0;background:#0A0714}
-.vy-bg{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
-.vy-bg i{position:absolute;display:block;border-radius:50%}
-.vy-glow{right:-18%;bottom:-35%;width:80%;height:110%;filter:blur(80px);opacity:.9;background:radial-gradient(closest-side,#F48AE6 0%,#A55BFF 35%,#5B2FE0 62%,transparent 100%)}
-.vy-side{left:-22%;top:20%;width:40%;height:70%;filter:blur(90px);opacity:.5;background:radial-gradient(closest-side,#7B4DFF,transparent)}
-.vy-arc{left:8%;top:46%;width:130%;height:120%;border-top:3px solid rgba(206,180,255,.95);filter:blur(5px);transform:rotate(-14deg);box-shadow:0 -18px 60px -10px rgba(160,110,255,.7)}
-.vy-arc2{left:4%;top:42%;width:136%;height:128%;border-top:28px solid rgba(140,90,255,.35);filter:blur(30px);transform:rotate(-14deg)}
-.vy-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,7,20,.75) 0%,rgba(10,7,20,.2) 50%,transparent)}
-@media(max-width:900px){.vy-glow{right:-40%;bottom:auto;top:-10%;width:140%;height:60%}.vy-arc,.vy-arc2{left:-30%;top:30%;width:180%}.vy-bg::after{background:linear-gradient(180deg,transparent 30%,rgba(10,7,20,.6) 60%)}}
-.voy .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,5vw,80px);align-items:center}
-.meter{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:22px}
-.meter div{padding:18px;border-radius:18px;background:rgba(255,255,255,.045);box-shadow:inset 0 0 0 1px var(--line)}
-.meter b{font:600 clamp(28px,4.6vh,40px) var(--hd);display:block;font-variant-numeric:tabular-nums;letter-spacing:-.03em}
-.meter small{color:var(--mut);font-size:14px}
-.meter i{display:block;height:6px;margin-top:12px;background:repeating-linear-gradient(90deg,#9C84F5 0 8px,transparent 8px 10px) left/var(--p) 100% no-repeat,repeating-linear-gradient(90deg,rgba(255,255,255,.13) 0 8px,transparent 8px 10px)}
-.note{color:var(--mut);font-size:13px;margin-top:10px}
-.plays{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-.plays span{padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px var(--line);font-size:14px}
-.voy .dev{--glow:rgba(156,132,245,.6)}
-.voy .dev img{image-rendering:pixelated}
-@media(max-width:900px){.voy .w{grid-template-columns:1fr}.voy .dev{order:-1}}
-</style>
-<section class="voy fit pg" id="voy" aria-labelledby="h-voy">
- <div class="vy-bg" id="vyBg" aria-hidden="true"><i class="vy-side"></i><i class="vy-glow"></i><i class="vy-arc2"></i><i class="vy-arc"></i></div>
- <div class="w">
-  <div>
-   <h2 id="h-voy" data-split>Um mascote de pixel que mostra seu uso do Claude.</h2>
+  <section class="ch" id="previsao" data-screen="clima" data-glow="#ff8a3d,#3a8fd0">
+   <h2>A previsão completa, a um toque.</h2>
+   <p class="lead">Na tela inicial, toque em Clima e escolha entre agora, hoje e os próximos dias.</p>
+   <ul class="list" id="wxList">
+    <li><button aria-pressed="true" data-screen="clima" data-glow="#ff8a3d,#3a8fd0"><strong>Agora</strong><span>Temperatura, sensação e as próximas horas, com o sol pelo arco.</span></button></li>
+    <li><button aria-pressed="false" data-screen="climadia" data-glow="#ffb35a,#5b6dff"><strong>Hoje</strong><span>A curva do dia, chuva, vento, nascer e pôr do sol.</span></button></li>
+    <li><button aria-pressed="false" data-screen="proximos" data-glow="#4a8bff,#ff8a3d"><strong>Próximos dias</strong><span>Mínima, máxima e chance de chuva dos próximos cinco dias.</span></button></li>
+   </ul>
+  </section>
+
+  <section class="ch" id="musica" data-screen="musica" data-glow="#EF2D68,#4440EC">
+   <h2>Toque a música do seu celular na Voyager.</h2>
+   <p class="lead">Conecte o celular por Bluetooth e escolha a música no app de sempre. O som sai pelo alto-falante da Voyager.</p>
+   <ul class="list compact" id="musList">
+    <li><button aria-pressed="true" data-screen="musica" data-glow="#EF2D68,#4440EC"><strong>Tocando</strong><span>Veja capa, nome e artista, e pause, volte ou avance com um toque.</span></button></li>
+    <li><button aria-pressed="false" data-screen="ilha" data-glow="#4440EC,#2fd3a0"><strong>Na tela inicial</strong><span>Uma faixa com a música aparece embaixo da hora e a esfera pulsa no ritmo.</span></button></li>
+   </ul>
+   <p class="sub">Diga “Voyager” no meio da música e o volume abaixa para ela ouvir.</p>
+  </section>
+
+  <section class="ch" id="agenda" data-screen="agenda" data-glow="#7B4DFF,#2fb4ff">
+   <h2>Seus compromissos aparecem na tela na hora certa.</h2>
+   <p class="lead">Um script na sua conta Google traz a agenda e as tarefas. Na hora marcada, o lembrete ocupa a tela com contagem regressiva.</p>
+   <ul class="list" id="agList">
+    <li><button aria-pressed="true" data-screen="agenda" data-glow="#7B4DFF,#2fb4ff"><strong>Agenda</strong><span>Hoje e amanhã numa lista, com local e horário.</span></button></li>
+    <li><button aria-pressed="false" data-screen="lembrete" data-glow="#E5484D,#FF8A3D"><strong>Lembrete</strong><span>Adie 5 minutos ou dê ok com um toque.</span></button></li>
+   </ul>
+  </section>
+
+  <section class="ch" id="voy" data-screen="voy" data-glow="#7A5CE3,#F48AE6">
+   <h2>Um mascote de pixel que mostra seu uso do Claude.</h2>
    <p class="lead">Um toque no canto da tela inicial abre o Voy. Ele trabalha no notebook enquanto o Claude trabalha, e mostra quanto você já usou da sessão e da semana.</p>
-   <div class="meter"><div><small>Sessão · 5 h</small><b>35%</b><i style="--p:35%"></i></div><div><small>Semanal</small><b>52%</b><i style="--p:52%"></i></div></div>
-   <p class="note">Números de exemplo.</p>
-   <p class="note" style="font-size:15px;margin-top:16px">Quando o Claude está parado, o Voy inventa o que fazer:</p>
-   <div class="plays" style="margin-top:10px"><span>Foguete</span><span>Videogame</span><span>Chef</span><span>Skate</span></div>
-   
-  </div>
-  <div class="dev"><div class="live" data-src="telas/live/voy.html" data-title="Tela do Voy com uso da sessão e da semana" data-fill="1"><img width="640" height="480" loading="lazy" src="telas/voy.webp?v=2814" alt="Tela do Voy com uso da sessão e da semana"></div></div>
+   <div><div class="meter"><div><small>Sessão · 5 h</small><b>35%</b><i style="--p:35%"></i></div><div><small>Semanal</small><b>52%</b><i style="--p:52%"></i></div></div><p class="note">Números de exemplo.</p></div>
+   <div><p class="sub">Quando o Claude está parado, o Voy inventa o que fazer:</p><div class="chips"><span>Foguete</span><span>Videogame</span><span>Chef</span><span>Skate</span></div></div>
+  </section>
+
+  <section class="ch" id="ajustes" data-screen="boot" data-glow="#4B0B6B,#A950B7">
+   <h2>Você ajusta tudo pela própria tela.</h2>
+   <p class="lead">Escolha o Wi-Fi, mude o volume e o tema ou abra o diagnóstico com o dedo, direto na Voyager.</p>
+   <ul class="list compact" id="ajList">
+    <li><button aria-pressed="true" data-screen="boot"><strong>Abertura</strong><span>Aparece enquanto ela conecta o Wi-Fi e carrega o clima e a agenda.</span></button></li>
+    <li><button aria-pressed="false" data-screen="wifi"><strong>Redes Wi-Fi</strong><span>Lista as redes por perto, com sinal e cadeado.</span></button></li>
+    <li><button aria-pressed="false" data-screen="senha"><strong>Senha</strong><span>Digite no teclado da tela. A Voyager guarda a senha só nela.</span></button></li>
+    <li><button aria-pressed="false" data-screen="conectando"><strong>Conectando</strong><span>A esfera gira até a rede responder.</span></button></li>
+    <li><button aria-pressed="false" data-screen="config"><strong>Configurações</strong><span>Ajuste o volume da voz e da música, o tema e a cidade do clima.</span></button></li>
+    <li><button aria-pressed="false" data-screen="micro"><strong>Microfone</strong><span>Desligue a escuta quando quiser silêncio.</span></button></li>
+    <li><button aria-pressed="false" data-screen="diag"><strong>Diagnóstico</strong><span>Mostra a memória, a temperatura do chip, o IP e há quanto tempo ela está ligada.</span></button></li>
+   </ul>
+  </section>
  </div>
+
+ <div class="device-col" aria-hidden="true">
+  <div class="device-wrap">
+   <div class="glow"></div>
+   <div class="device" id="device"><div class="screen" id="screen"></div></div>
+   <p class="caption" id="cap"></p>
+  </div>
+ </div>
+</div>
+
+<section class="full" id="dentro">
+ <h2>O ESP32-S3 cuida da conversa e o WROOM, do som.</h2>
+ <p class="lead">O S3 escuta o nome, fala com o Gemini e desenha a tela. O WROOM toca a voz e a música e recebe o Bluetooth do celular.</p>
+ <div class="specs">
+  <div><small>Wake word</small><b>61 kB</b><p>de rede neural para a palavra “Voyager”, rodando na placa</p></div>
+  <div><small>Memória</small><b>8 MB</b><p>de PSRAM para áudio, tela e modelo</p></div>
+  <div><small>Entre as placas</small><b>921 600</b><p>baud, para a voz chegar em tempo real</p></div>
+  <div><small>Custo mensal</small><b>R$ 0</b><p>por mês, só com serviços gratuitos</p></div>
+ </div>
+ <div class="priv">
+  <div><h3>A placa só usa a internet depois de ouvir “Voyager”.</h3><p>Até ela reconhecer o nome, o áudio fica na placa e não vai para o Gemini.</p></div>
+  <div><h3>Você confirma cada ação antes.</h3><p>Antes de enviar um e-mail, apagar ou criar algo, ela lê o pedido em voz alta e espera você confirmar.</p></div>
+  <div><h3>Os seus dados ficam na sua conta Google.</h3><p>Agenda, Tarefas e Gmail passam por um script que roda na conta de quem montou a Voyager, sem servidor de terceiros.</p></div>
+ </div>
+ <p class="honest">Depois do “Voyager”, a sua fala vai para o Gemini, do Google. Na cota gratuita, os termos do Google permitem usar esse conteúdo para melhorar os produtos deles, inclusive com revisão humana.</p>
 </section>
 
-<style>
-.aj{position:relative;isolation:isolate;overflow:hidden;padding:clamp(72px,9vh,110px) 0;background:radial-gradient(100% 60% at 50% 100%,rgba(75,11,107,.55),transparent 70%),#070914}
-
-.aj .nv{display:flex;gap:8px}
-.aj .nv button{width:48px;height:48px;display:grid;place-items:center;border-radius:50%;border:0;cursor:pointer;color:var(--ink);background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px var(--line);transition:background .2s}
-.aj .nv button:hover{background:rgba(255,255,255,.16)}
-/* carrossel em foco: a tela do meio nítida, as vizinhas menores e desfocadas; o mouse corre por elas */
-.aj .hd{display:block;text-align:center}
-.aj .hd .lead{margin-left:auto;margin-right:auto}
-@media(min-width:1200px){.aj .hd h2{max-width:none;font-size:clamp(40px,min(3.6vw,7vh),68px)}.aj .hd .lead{max-width:62ch}}
-.cf{--w:min(680px,64vw,calc((100svh - 470px) * 1.33));flex:none;position:relative;width:100%;height:calc(var(--w) * .75 + 24px);margin:clamp(24px,4vh,44px) auto 0;max-width:1400px;touch-action:pan-y;outline:none}
-.cf figure{position:absolute;left:50%;top:0;width:var(--w);margin:0;cursor:pointer;will-change:transform,filter;transform-origin:50% 50%}
-.cf figure.cur{cursor:pointer}
-.cf{user-select:none;-webkit-user-select:none;cursor:grab}
-.cf.drag,.cf.drag figure{cursor:grabbing}
-.cf img{-webkit-user-drag:none}
-.cf figcaption{display:none}
-.cf .dev{--glow:rgba(169,80,183,.45)}
-.cf:focus-visible{outline:2px solid #C7ADFA;outline-offset:8px;border-radius:24px}
-.cf-bar{display:flex;align-items:center;justify-content:center;gap:clamp(14px,3vw,32px);margin-top:clamp(18px,3vh,30px)}
-.cf-bar button{flex:none}
-.cf-cap{min-width:0;width:min(560px,70vw);text-align:center}
-.cf-cap b{display:block;font:600 24px var(--hd);letter-spacing:-.01em}
-.cf-cap span{display:block;color:var(--mut);font-size:17px;margin-top:4px;min-height:2.9em}
-.cf-dots{display:flex;justify-content:center;gap:6px;margin-top:10px}
-.cf-dots i{width:6px;height:6px;border-radius:3px;background:rgba(255,255,255,.25);transition:width .3s var(--ease),background .3s}
-.cf-dots i.on{width:20px;background:#C7ADFA}
-</style>
-<section class="aj fit pg" id="ajustes" aria-labelledby="h-aj">
- <div class="w hd">
-  <div><h2 id="h-aj" data-split>Você ajusta tudo pela própria tela.</h2><p class="lead">Escolha o Wi-Fi, mude o volume e o tema ou abra o diagnóstico com o dedo, direto na Voyager.</p></div>
-  
- </div>
- <div class="cf" id="strip" tabindex="0" role="group" aria-roledescription="carrossel" aria-label="Telas de ajustes. Arraste, clique nas telas ou use as setas para trocar."></div>
- <div class="w"><div class="cf-bar nv"><button id="ajP" aria-label="Anterior"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></button><div class="cf-cap" aria-live="polite"><b id="cfT"></b><span id="cfD"></span><div class="cf-dots" id="cfDots" aria-hidden="true"></div></div><button id="ajN" aria-label="Próxima"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button></div></div>
-</section>
-
-<style>
-.inn{position:relative;padding:clamp(72px,9vh,110px) 0;background:#070914}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:clamp(20px,3.2vh,40px);border-top:1px solid var(--line)}
-.stats div{padding:20px 22px 0 0}
-.stats div+div{padding-left:22px;border-left:1px solid var(--line)}
-.stats b{font:600 clamp(32px,min(4.4vw,6.4vh),64px)/1 var(--hd);display:block;letter-spacing:-.04em;font-variant-numeric:tabular-nums}
-.stats small{display:block;color:#CFC7E8;font-size:14px;margin-bottom:14px}
-.stats p{color:var(--mut);font-size:15px;margin-top:12px}
-.pri{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;margin-top:clamp(18px,3vh,32px)}
-.pri h3{font-size:22px;margin-bottom:10px;letter-spacing:-.02em}
-.pri p{color:var(--mut);font-size:16px}
-.honest{margin-top:clamp(14px,2.2vh,24px);padding:18px 22px;border-radius:16px;background:var(--glass);box-shadow:inset 0 0 0 1px var(--line);color:var(--mut);font-size:15px}
-@media(max-width:900px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.stats div:nth-child(3){padding-left:0;border-left:0}.pri{grid-template-columns:1fr}}
-</style>
-<section class="inn fit pg" id="dentro" aria-labelledby="h-in">
- <div class="w">
-  <h2 id="h-in" data-split>O ESP32-S3 cuida da conversa e o WROOM, do som.</h2>
-  <p class="lead">O S3 escuta o nome, fala com o Gemini e desenha a tela. O WROOM toca a voz e a música e recebe o Bluetooth do celular.</p>
-  <div class="stats">
-   <div><small>Wake word</small><b>61 kB</b><p>de rede neural para a palavra “Voyager”, rodando na placa</p></div>
-   <div><small>Memória</small><b>8 MB</b><p>de PSRAM para áudio, tela e modelo</p></div>
-   <div><small>Entre as placas</small><b>921 600</b><p>baud, para a voz chegar em tempo real</p></div>
-   <div><small>Custo mensal</small><b>R$ 0</b><p>por mês, só com serviços gratuitos</p></div>
-  </div>
-  <div class="pri">
-   <div><h3>A placa só usa a internet depois de ouvir “Voyager”.</h3><p>Até ela reconhecer o nome, o áudio fica na placa e não vai para o Gemini.</p></div>
-   <div><h3>Você confirma cada ação antes.</h3><p>Antes de enviar um e-mail, apagar ou criar algo, ela lê o pedido em voz alta e espera você confirmar.</p></div>
-   <div><h3>Os seus dados ficam na sua conta Google.</h3><p>Agenda, Tarefas e Gmail passam por um script que roda na conta de quem montou a Voyager, sem servidor de terceiros.</p></div>
-  </div>
-  <p class="honest">Depois do “Voyager”, a sua fala vai para o Gemini, do Google. Na cota gratuita, os termos do Google permitem usar esse conteúdo para melhorar os produtos deles, inclusive com revisão humana.</p>
- </div>
+<section class="full cta" id="montar">
+ <h2>Monte a sua em uma tarde.</h2>
+ <p class="lead">São 6 etapas e 34 ligações, cada fio direto de um pino ao outro com jumper fêmea-fêmea. O guia acende só os fios da etapa e lembra onde você parou.</p>
+ <ol class="track">
+  <li><b>1</b><span>As duas placas</span><small>4 ligações</small></li>
+  <li><b>2</b><span>S3 com WROOM</span><small>3 ligações</small></li>
+  <li><b>3</b><span>Tela 2,4"</span><small>9 ligações</small></li>
+  <li><b>4</b><span>Touch</span><small>5 ligações</small></li>
+  <li><b>5</b><span>Microfone</span><small>6 ligações</small></li>
+  <li><b>6</b><span>Som</span><small>7 ligações</small></li>
+ </ol>
+ <div class="row"><a class="btn pr" href="montagem.html#montagem">Abrir o guia de montagem</a><a class="btn" href="https://github.com/SamuelBKuchert8/voyager">Ver o código no GitHub</a></div>
 </section>
 </main>
+<footer>
+ <img src="img/logo-branco.svg" alt="Voyager" style="height:13px">
+ <nav><a href="montagem.html#montagem">Guia de montagem</a><a href="https://github.com/SamuelBKuchert8/voyager">GitHub</a><a href="https://github.com/SamuelBKuchert8/voyager/blob/main/LICENSE">Licença</a></nav>
+ <p>Projeto de TCC de Engenharia da Computação, FSG, Caxias do Sul. Por Samuel Bado Kuchert.</p>
+</footer>
 
-<style>
-/* fim: o Saturno do logo nasce no topo e as 6 etapas do guia seguem como uma órbita */
-.cta{position:relative;isolation:isolate;overflow:hidden;padding:clamp(76px,10vh,120px) 0 28px;text-align:center;background:radial-gradient(90% 55% at 50% 0%,rgba(105,71,129,.35),transparent 70%),radial-gradient(80% 60% at 50% 105%,rgba(248,203,208,.45) 0,rgba(156,109,159,.38) 18%,rgba(105,71,129,.28) 36%,rgba(64,46,102,.16) 54%,transparent 76%),#09081A}
-.saturn{position:relative;width:clamp(150px,22vh,230px);aspect-ratio:2/1;margin:0 auto clamp(14px,2.6vh,28px)}
-.saturn .ball{position:absolute;left:50%;top:50%;width:52%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(circle at 34% 28%,#ffffff 0,#d6b8f0 10%,#8fbff2 26%,#1f5fe0 52%,#0b1f6a 74%,#05061a 92%);box-shadow:0 0 0 1.5px rgba(210,75,255,.75),0 0 34px 6px rgba(123,77,255,.55),0 0 90px 20px rgba(210,75,255,.25)}
-.saturn svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-.cta h2{font-size:clamp(40px,min(6vw,9vh),96px)}
-.cta .lead{margin:clamp(12px,2vh,20px) auto 0;max-width:58ch}
-.track{list-style:none;margin:clamp(22px,4.4vh,48px) auto 0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;max-width:1080px;position:relative;counter-reset:s}
-.track::before{content:"";position:absolute;left:8%;right:8%;top:20px;height:1px;background:linear-gradient(90deg,transparent,rgba(199,173,250,.55) 12%,rgba(248,203,208,.55) 88%,transparent)}
-.track li{position:relative;display:grid;justify-items:center;gap:6px;padding:0 4px}
-.track b{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:600 16px var(--hd);background:#120d24;box-shadow:inset 0 0 0 1px rgba(199,173,250,.5),0 0 18px -4px rgba(199,173,250,.6);font-variant-numeric:tabular-nums}
-.track strong{font:600 15px/1.25 var(--hd);letter-spacing:-.01em}
-.track span{font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
-.cta .row{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin-top:clamp(22px,4vh,40px)}
-footer{margin-top:clamp(28px,6vh,72px);padding-top:18px;border-top:1px solid rgba(255,255,255,.16);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px 14px;align-items:center;text-align:left}
-footer img{height:20px}
-footer .fl{display:flex;flex-wrap:wrap;gap:4px}
-footer .fl a{color:#E8DDF0;font-size:14px;text-decoration:none;padding:0 10px;min-height:44px;display:inline-flex;align-items:center;border-radius:999px}
-footer .fl a:hover{background:rgba(255,255,255,.1)}
-footer p{color:#D9CFEA;font-size:13px}
-@media(max-width:760px){.track{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:22px}.track::before{display:none}}
-</style>
-<section class="cta fit pg" id="montar" aria-labelledby="h-cta">
- <div class="w">
-  <div class="saturn" aria-hidden="true"><svg viewBox="0 0 200 100"><defs><linearGradient id="rg" x1="0" x2="1"><stop offset="0" stop-color="#4C7EDC" stop-opacity=".2"/><stop offset=".4" stop-color="#C7ADFA"/><stop offset=".7" stop-color="#F8CBD0"/><stop offset="1" stop-color="#A950B7" stop-opacity=".2"/></linearGradient></defs><path id="ringBack" d="M10 69 A92 22 -12 0 1 190 31" fill="none" stroke="url(#rg)" stroke-width="2" opacity=".55"/></svg><div class="ball"></div><svg viewBox="0 0 200 100"><path id="ringE" d="M190 31 A92 22 -12 0 1 10 69" fill="none" stroke="url(#rg)" stroke-width="2.4" stroke-linecap="round"/></svg></div>
-  <h2 id="h-cta" data-split>Monte a sua em uma tarde.</h2>
-  <p class="lead">São 6 etapas e 34 ligações, cada fio direto de um pino ao outro com jumper fêmea-fêmea. O guia acende só os fios da etapa e lembra onde você parou.</p>
-  <ol class="track" aria-label="Etapas do guia de montagem">
-   <li><b>1</b><strong>As duas placas</strong><span>4 ligações</span></li>
-   <li><b>2</b><strong>S3 com WROOM</strong><span>3 ligações</span></li>
-   <li><b>3</b><strong>Tela 2,4"</strong><span>9 ligações</span></li>
-   <li><b>4</b><strong>Touch</strong><span>5 ligações</span></li>
-   <li><b>5</b><strong>Microfone</strong><span>6 ligações</span></li>
-   <li><b>6</b><strong>Som</strong><span>7 ligações</span></li>
-  </ol>
-  <div class="row"><a class="btn pr" href="montagem.html#montagem">Abrir o guia de montagem</a><a class="btn" href="https://github.com/SamuelBKuchert8/voyager">Ver o código no GitHub</a></div>
-  <footer><img src="img/logo-branco.svg" alt="Voyager"><div class="fl"><a href="montagem.html#montagem">Guia de montagem</a><a href="https://github.com/SamuelBKuchert8/voyager">GitHub</a><a href="https://github.com/SamuelBKuchert8/voyager/blob/main/LICENSE">Licença</a></div><p>Projeto de TCC de Engenharia da Computação, FSG, Caxias do Sul. Por Samuel Bado Kuchert.</p></footer>
- </div>
-</section>
-
-<script src="js/gsap.min.js"></script>
-<script src="js/ScrollTrigger.min.js"></script>
 <script>
 {
-class DCLogic{constructor(){this.props={};this.state={};}}
-
-class Component extends DCLogic {
-  // PADRÃO VOYAGER, VARIANTE ECO: fundo escuro com luz suave e a mesma esfera de vidro colorido nos 3 estados.
-  // Cada estado muda apenas o ANEL: cores do néon + o que sai da borda.
-  parado() { return (this.props.movimento ?? 'sempre') === 'sistema' && this.mq && this.mq.matches; }
-  start() {
-    if (this.running) return;
-    this.running = true;
-    if (this.t0 == null) this.t0 = performance.now();
-    this.mq = this.mq || window.matchMedia('(prefers-reduced-motion: reduce)');
-    const loop = () => { this.draw(); if (!this.parado()) this.raf = requestAnimationFrame(loop); else this.running = false; };
-    loop();
-  }
-  componentDidMount() { this.start(); }
-  componentDidUpdate() { if (!this.running) this.start(); }
-  componentWillUnmount() { cancelAnimationFrame(this.raf); this.running = false; }
-  voz(t) {
-    const frase = (t % 5.2) < 3.9 ? 1 : 0;
-    const sil = Math.pow(Math.abs(Math.sin(t * 6.1) * Math.sin(t * 2.3 + 0.7)), 0.6);
-    return frase * (0.25 + 0.75 * sil);
-  }
-  init() {
-    if (this.ok) return;
-    this.ok = true; this.L = 0; this.fase = 0; this.last = performance.now();
-    const W = 640, H = 480, cx = 320, cy = 232, R = 108, TAU = Math.PI * 2;
-    let s = 23; const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
-    // ---------- FUNDO PADRÃO: preto liso + vinheta ----------
-    const bg = document.createElement('canvas'); bg.width = W; bg.height = H;
-    const b = bg.getContext('2d');
-    b.fillStyle = '#020103'; b.fillRect(0, 0, W, H);
-    const luz = (x, y, r, cor, a) => {                                   // luz suave no fundo (fixa)
-      const g = b.createRadialGradient(x, y, 0, x, y, r);
-      g.addColorStop(0, `rgba(${cor},${a})`); g.addColorStop(1, `rgba(${cor},0)`);
-      b.fillStyle = g; b.fillRect(0, 0, W, H);
-    };
-    luz(cx, cy, 320, '80,55,170', 0.30);      // halo violeta atrás da esfera
-    luz(90, 70, 260, '40,70,200', 0.13);      // canto azul
-    luz(580, 420, 300, '160,60,150', 0.11);   // canto magenta
-    const v = b.createRadialGradient(cx, cy, 180, cx, cy, 430);
-    v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,0.6)');
-    b.fillStyle = v; b.fillRect(0, 0, W, H);
-    this.bg = bg;
-    // ---------- ESFERA PADRÃO: vidro com gradiente borrado multicolorido (fixo) ----------
-    const e = document.createElement('canvas'); e.width = W; e.height = H;
-    const o = e.getContext('2d');
-    const blob = (x, y, r, cor, a) => {
-      const g = o.createRadialGradient(x, y, 0, x, y, r);
-      g.addColorStop(0, `rgba(${cor},${a})`); g.addColorStop(1, `rgba(${cor},0)`);
-      o.fillStyle = g; o.fillRect(x - r, y - r, r * 2, r * 2);
-    };
-    o.save(); o.beginPath(); o.arc(cx, cy, R, 0, TAU); o.clip();
-    const lg = o.createLinearGradient(cx, cy - R, cx, cy + R);           // horizonte: escuro em cima, claro embaixo
-    lg.addColorStop(0, '#020008'); lg.addColorStop(0.28, '#05061a'); lg.addColorStop(0.45, '#0b1f6a');
-    lg.addColorStop(0.58, '#1f5fe0'); lg.addColorStop(0.7, '#8fbff2'); lg.addColorStop(0.82, '#d6b8f0'); lg.addColorStop(1, '#ffd2dc');
-    o.fillStyle = lg; o.fillRect(0, 0, W, H);
-    o.globalCompositeOperation = 'lighter';
-    blob(cx + R * 0.42, cy - R * 0.25, R * 0.55, '255,255,255', 0.55);   // reflexo branco (como no Pensando)
-    blob(cx - R * 0.45, cy - R * 0.05, R * 0.55, '60,90,255', 0.55);     // azul
-    blob(cx - R * 0.2, cy + R * 0.45, R * 0.5, '255,60,170', 0.35);      // magenta
-    blob(cx + R * 0.35, cy + R * 0.5, R * 0.45, '255,150,120', 0.25);    // pêssego
-    o.globalCompositeOperation = 'source-over';
-    const eg = o.createRadialGradient(cx - R * 0.05, cy - R * 0.22, 0, cx, cy - R * 0.2, R * 0.6);   // miolo escuro
-    eg.addColorStop(0, 'rgba(3,2,8,0.7)'); eg.addColorStop(1, 'rgba(3,2,8,0)');
-    o.fillStyle = eg; o.fillRect(0, 0, W, H);
-    o.restore();
-    const e2 = document.createElement('canvas'); e2.width = W; e2.height = H;   // o borrado do Eco
-    const o2 = e2.getContext('2d'); o2.filter = 'blur(7px)'; o2.drawImage(e, 0, 0);
-    this.esf = e2;
-    // ---------- GRANULADO (fixo) ----------
-    const g = document.createElement('canvas'); g.width = W; g.height = H;
-    const gc = g.getContext('2d'), d = gc.createImageData(W, H);
-    for (let i = 0; i < d.data.length; i += 4) { const q = rnd() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = q; d.data[i + 3] = 14; }
-    gc.putImageData(d, 0, 0); this.gr = g;
-    this.band = new Float32Array(14);
-    this.ph = Array.from({ length: 14 }, (_, i) => [1.1 + (i * 37 % 23) / 15, (i * 53 % 31) / 5]);
-  }
-  draw() {
-    const el = this.el; if (!el) return;
-    if (this.t0 == null) this.t0 = performance.now();
-    this.init();
-    const now = performance.now();
-    const dt = Math.min(0.05, (now - this.last) / 1000); this.last = now;
-    const t = this.parado() ? 2.0 : (now - this.t0) / 1000;
-    const MODE = window.__vMode || 'ouvindo';
-    const cx = 320, cy = 232, R = 108, TAU = Math.PI * 2, ALC = 66;
-    // a única coisa que muda entre os estados: as cores do néon do anel
-    const PAL = {
-      ouvindo:  { fio: '#F2E6FF', cores: ['#3D5BFF', '#7B4DFF', '#D24BFF', '#FF5FD0', '#3D5BFF'] },
-      pensando: { fio: '#FFFFFF', cores: ['#3050FF', '#C040FF', '#FF3060', '#50C8FF', '#3050FF'] },
-      falando:  { fio: '#FFF2DC', cores: ['#FF7A2A', '#FF4F8A', '#FFC24A', '#FF5A3C', '#FF7A2A'] },
-    }[MODE];
-    const p = this.props, base = p.nivel ?? 0.6, sim = (p.voz ?? 'simulada') === 'simulada';
-    const alvo = MODE === 'pensando' ? 0.25 + 0.15 * Math.sin(t * 2.4) : (sim ? this.voz(t) : 0.5) * base;
-    this.L += (alvo - this.L) * (1 - Math.exp(-dt * (alvo > this.L ? 14 : 5)));
-    const L = this.L;
-    this.fase += dt * (MODE === 'pensando' ? 1.4 : 0.18 + 0.6 * L);
-    const f = this.fase;
-    for (let i = 0; i < 14; i++) {
-      const [w, ph] = this.ph[i];
-      const n = 0.5 + 0.5 * Math.sin(t * w * 1.9 + ph) * Math.sin(t * w * 0.8 + ph * 2);
-      const a = MODE === 'pensando' ? 0 : L * (0.2 + 0.8 * n);
-      this.band[i] += (a - this.band[i]) * (1 - Math.exp(-dt * (a > this.band[i] ? 16 : 5)));
-    }
-    const E = (th) => {
-      const u = ((th % TAU) + TAU) % TAU / TAU * 14, i0 = Math.floor(u) % 14, fr = u - Math.floor(u);
-      const w = (1 - Math.cos(fr * Math.PI)) / 2;
-      return this.band[i0] * (1 - w) + this.band[(i0 + 1) % 14] * w;
-    };
-    const ctx = el.getContext('2d');
-    // 1) fundo + 2) esfera: sempre os mesmos
-    ctx.globalCompositeOperation = 'source-over'; ctx.filter = 'none'; ctx.globalAlpha = 1;
-    ctx.drawImage(this.bg, 0, 0);
-    let cg = PAL.cores[0];
-    if (ctx.createConicGradient) {
-      cg = ctx.createConicGradient(f * (MODE === 'pensando' ? 1.0 : 0.25), cx, cy);
-      PAL.cores.forEach((c, i) => cg.addColorStop(i / (PAL.cores.length - 1), c));
-    }
-    // 3a) o som sai da borda: brilho difuso + pontinhos (ouvindo e falando)
-    ctx.globalCompositeOperation = 'lighter';
-    if (MODE !== 'pensando') {
-      ctx.save(); ctx.filter = 'blur(18px)'; ctx.beginPath();
-      for (let i = 0; i <= 180; i++) {
-        const th = (i / 180) * TAU, r = R + 6 + E(th) * ALC * 0.85;
-        i ? ctx.lineTo(cx + Math.cos(th) * r, cy + Math.sin(th) * r) : ctx.moveTo(cx + Math.cos(th) * r, cy + Math.sin(th) * r);
-      }
-      ctx.closePath(); ctx.fillStyle = cg; ctx.globalAlpha = 0.28 + 0.25 * L; ctx.fill(); ctx.restore();
-      ctx.fillStyle = cg;
-      for (let r = R + 5; r < R + ALC + 6; r += 4.2) {
-        const passo = 4.2 / r, dr = (r - R) / ALC;
-        for (let th = (r * 0.37) % passo; th < TAU; th += passo) {
-          const e = E(th);
-          if (dr > e) continue;
-          ctx.globalAlpha = Math.min(1, (1 - dr / Math.max(0.05, e)) * (0.35 + 0.65 * (1 - dr)) * (0.55 + 0.45 * Math.min(1, e * 2.5)));
-          ctx.fillRect(cx + Math.cos(th) * r - 0.9, cy + Math.sin(th) * r - 0.9, 1.8, 1.8);
-        }
-      }
-      ctx.globalAlpha = 1;
-    }
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.drawImage(this.esf, 0, 0);
-    // 3b) o anel de néon fino (mesmo raio nos 3 estados)
-    ctx.globalCompositeOperation = 'lighter';
-    const anel = (cor, w, a, blur, a0 = 0, a1 = TAU, dx = 0) => {
-      ctx.save(); ctx.filter = `blur(${blur}px)`;
-      ctx.beginPath(); ctx.arc(cx + dx, cy, R, a0, a1); ctx.strokeStyle = cor; ctx.lineWidth = w; ctx.globalAlpha = Math.min(1, a); ctx.stroke();
-      ctx.restore();
-    };
-    anel(cg, 22, 0.35 + 0.35 * L, 14);
-    anel(cg, 8, 0.55 + 0.3 * L, 4);
-    if (MODE === 'pensando') { const a = f * 0.9; anel('#FF3048', 5, 0.7, 3, a, a + 2.4, 2); anel('#3050FF', 6, 0.7, 4, a + 3.1, a + 5.4, -2); }
-    if (MODE === 'falando') anel('#FF6A2A', 12, 0.35 + 0.3 * L, 8, Math.PI * 0.1, Math.PI * 0.9);   // mais quente embaixo
-    anel(PAL.fio, 3.2, 0.85 + 0.15 * L, 1.2);
-    // 4) granulado por cima (fixo)
-    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
-    ctx.drawImage(this.gr, 0, 0);
-  }
-  renderVals() {
-    return { cvRef: (el) => { this.el = el; if (el) { this.draw(); this.start(); } } };
-  }
-}
-
-
-const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const G=window.gsap,ST=window.ScrollTrigger;
-const MOTION=!RM&&!!G&&!!ST;
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/* ---------- céu do topo: First Light ---------- */
-const sky=$('#sky'),sx=sky.getContext('2d');
-const S={rise:MOTION?1:0,flare:MOTION?0:1,drift:0};
-let SW=0,SH=0,DPR=1,stars=[],grain=null;
-const rnd=(()=>{let s=7;return()=>(s=(s*16807)%2147483647)/2147483647})();
-function geo(){const mob=SW<700;const R=(mob?2.3:1.55)*Math.max(SW,SH*1.2);const cx=SW*(mob?.78:.9),top=SH*(mob?.74:.63);return{R,cx,cy:top+R}}
-function sizeSky(){DPR=Math.min(2,devicePixelRatio||1);SW=sky.clientWidth;SH=sky.clientHeight;sky.width=SW*DPR;sky.height=SH*DPR;
- stars=Array.from({length:Math.round(SW*SH/5200)},()=>({x:rnd()*SW,y:rnd()*SH,r:rnd()<.08?1.5:rnd()*.9+.3,a:rnd()*.7+.2,t:rnd()*6}));
- grain=document.createElement('canvas');grain.width=grain.height=180;const gc=grain.getContext('2d'),d=gc.createImageData(180,180);for(let i=0;i<d.data.length;i+=4){const q=rnd()*255;d.data[i]=d.data[i+1]=d.data[i+2]=q;d.data[i+3]=22}gc.putImageData(d,0,0);drawSky(0)}
-function drawSky(t){const c=sx;c.setTransform(DPR,0,0,DPR,0,0);const {R,cx,cy:cy0}=geo();const cy=cy0+S.rise*SH*.28-S.drift*SH*.08;
- const ang=-Math.PI/2-Math.asin(Math.min(.9,(cx-SW*(SW<700?.62:.68))/R));const fx=cx+Math.cos(ang)*R,fy=cy+Math.sin(ang)*R;
- const g=c.createRadialGradient(fx,fy,0,fx,fy,Math.max(SW,SH)*1.1);
- g.addColorStop(0,'#E8EAE5');g.addColorStop(.06,'#4C7EDC');g.addColorStop(.22,'#2859C2');g.addColorStop(.45,'#183687');g.addColorStop(.75,'#191D29');g.addColorStop(1,'#0b0d17');
- c.fillStyle=g;c.fillRect(0,0,SW,SH);
- const lg=c.createLinearGradient(0,0,SW*.6,SH*.7);lg.addColorStop(0,'rgba(7,9,20,.55)');lg.addColorStop(1,'rgba(7,9,20,0)');c.fillStyle=lg;c.fillRect(0,0,SW,SH);
- for(const s of stars){const tw=MOTION?.65+.35*Math.sin(t*1.3+s.t):1;c.globalAlpha=s.a*tw;c.fillStyle='#fff';c.fillRect(s.x,s.y,s.r,s.r)}c.globalAlpha=1;
- c.save();c.beginPath();c.arc(cx,cy,R,0,Math.PI*2);c.fillStyle='#0d101c';c.fill();
- const pg=c.createRadialGradient(fx,fy,0,fx,fy,R*.5);pg.addColorStop(0,'rgba(120,80,60,.55)');pg.addColorStop(.25,'rgba(60,40,48,.25)');pg.addColorStop(1,'rgba(25,29,41,0)');c.clip();c.fillStyle=pg;c.fillRect(0,0,SW,SH);c.restore();
- if(c.createConicGradient){const cg=c.createConicGradient(ang-Math.PI,cx,cy);const k=S.flare;
-  cg.addColorStop(0,'rgba(76,126,220,0)');cg.addColorStop(.38,`rgba(76,126,220,${.35*k})`);cg.addColorStop(.5,`rgba(232,234,229,${.95*k})`);cg.addColorStop(.62,`rgba(76,126,220,${.35*k})`);cg.addColorStop(1,'rgba(76,126,220,0)');
-  c.save();c.filter='blur(14px)';c.strokeStyle=cg;c.lineWidth=36;c.beginPath();c.arc(cx,cy,R+6,0,Math.PI*2);c.stroke();c.filter='none';c.lineWidth=1.6;c.beginPath();c.arc(cx,cy,R,0,Math.PI*2);c.stroke();c.restore()}
- const k=S.flare;if(k>0){const pulse=MOTION?1+.06*Math.sin(t*1.7):1,L=Math.min(SW,900)*.42*k*pulse;
-  const halo=c.createRadialGradient(fx,fy,0,fx,fy,190*k);halo.addColorStop(0,`rgba(255,250,240,${.9*k})`);halo.addColorStop(.12,`rgba(232,234,229,${.55*k})`);halo.addColorStop(1,'rgba(76,126,220,0)');c.fillStyle=halo;c.fillRect(fx-200,fy-200,400,400);
-  const sp=(dx,dy,len,w,col)=>{const sg=c.createLinearGradient(fx-dx*len,fy-dy*len,fx+dx*len,fy+dy*len);sg.addColorStop(0,'rgba(255,255,255,0)');sg.addColorStop(.5,col);sg.addColorStop(1,'rgba(255,255,255,0)');c.strokeStyle=sg;c.lineWidth=w;c.beginPath();c.moveTo(fx-dx*len,fy-dy*len);c.lineTo(fx+dx*len,fy+dy*len);c.stroke()};
-  sp(1,0,L,1.6,`rgba(255,255,255,${.9*k})`);sp(0,1,L*.8,1.4,`rgba(255,255,255,${.85*k})`);sp(1,0,L*.5,4,`rgba(170,240,200,${.25*k})`);
-  c.fillStyle='#fff';c.beginPath();c.arc(fx,fy,4*k,0,Math.PI*2);c.fill()}
- if(grain){c.fillStyle=c.createPattern(grain,'repeat');c.fillRect(0,0,SW,SH)}}
-sizeSky();addEventListener('resize',()=>{sizeSky();ST&&ST.refresh()});
-let heroVis=true;new IntersectionObserver(e=>{heroVis=e[0].isIntersecting}).observe($('.hero'));
-if(MOTION){const loop=t=>{if(heroVis)drawSky(t/1000);requestAnimationFrame(loop)};requestAnimationFrame(loop)}
+/* ---------- as telas da placa: todas empilhadas dentro da mesma Voyager ---------- */
+const SCR={
+ boot:['carreg_hz','abertura','Abertura'],
+ ouvindo:['ouvindo','listen','Ouvindo'],pensando:['pensando','think','Pensando'],falando:['falando','speak','Falando'],
+ inicio:['inicio','idle','Tela inicial'],clima:['clima','weather','Clima agora'],climadia:['climadia','clima_dia','Clima de hoje'],proximos:['proximos','proximos','Próximos dias'],
+ musica:['musica_lat','music','Música tocando'],ilha:['ilha','ilha','Tela inicial com música'],
+ agenda:['agenda','agenda','Agenda'],lembrete:['lembrete','lembrete','Lembrete'],
+ voy:['voy','voy','Voy',1],
+ wifi:['wifi','wifi','Redes Wi-Fi'],senha:['senha','senha','Senha'],conectando:['conectando','conectando','Conectando'],config:['config','config','Configurações'],micro:['micro','micro','Microfone'],diag:['diag','diag','Diagnóstico']};
+const screen=$('#screen'),cap=$('#cap'),EL={};
+for(const k in SCR){const[live,poster,,fill]=SCR[k];const d=document.createElement('div');d.className='scr';d.dataset.k=k;if(fill)d.dataset.fill='1';
+ d.innerHTML=`<img src="telas/${poster}.webp?v=2814" alt="" width="640" height="480" decoding="async" loading="${k==='boot'?'eager':'lazy'}">`;screen.appendChild(d);EL[k]=d}
+let cur=null;
+/* a tela visível roda; as outras ficam pausadas (o quadro seguinte só é entregue a quem está aparecendo) */
+const fit=d=>{if(d._f&&!d.dataset.fill)d._f.style.transform=`scale(${screen.clientWidth/640})`};
+const run=d=>{if(d._raf&&d===EL[cur]&&d._held.length)d._held.splice(0).forEach(cb=>d._raf(cb))};
+const load=d=>{if(d._f)return;const k=d.dataset.k,f=document.createElement('iframe');f.src=`telas/live/${SCR[k][0]}.html?movimento=sempre`;f.tabIndex=-1;f.setAttribute('aria-hidden','true');f.setAttribute('scrolling','no');f.title='';d.appendChild(f);d._f=f;fit(d);
+ f.addEventListener('load',()=>{try{const w=f.contentWindow,raf=w.requestAnimationFrame.bind(w);d._raf=raf;d._held=[];w.requestAnimationFrame=cb=>d===EL[cur]?raf(cb):(d._held.push(cb),0)}catch(e){}d.classList.add('ready')})};
+new ResizeObserver(()=>Object.values(EL).forEach(fit)).observe(screen);
+/* só a tela visível fica com a animação carregada: as outras voltam para a imagem parada depois da troca, para o site não pesar */
+const unload=d=>{if(!d._f)return;d._f.remove();d._f=null;d._raf=null;d._held=[];d.classList.remove('ready')};
+const show=k=>{if(!EL[k]||k===cur)return;cur=k;Object.values(EL).forEach(d=>{const on=d.dataset.k===k;d.classList.toggle('on',on);clearTimeout(d._u);if(!on&&d._f)d._u=setTimeout(()=>{if(d.dataset.k!==cur)unload(d)},700)});
+ load(EL[k]);run(EL[k]);cap.textContent=SCR[k][2]};
+const glow=g=>{if(!g)return;const[a,b]=g.split(',');document.documentElement.style.setProperty('--g1',a);document.documentElement.style.setProperty('--g2',b)};
 
-/* ---------- esfera da conversa (a mesma da placa) ---------- */
-/* as três telas reais da placa (Ouvindo, Pensando, Falando), cada uma com a sua animação; só a da vez roda */
-class EcoOuv extends DCLogic {
-  // PADRÃO VOYAGER, VARIANTE ECO: fundo escuro com luz suave e a mesma esfera de vidro colorido nos 3 estados.
-  // Cada estado muda apenas o ANEL: cores do néon + o que sai da borda.
-  parado() { return (this.props.movimento ?? 'sempre') === 'sistema' && this.mq && this.mq.matches; }
-  start() {
-    if (this.running) return;
-    this.running = true;
-    if (this.t0 == null) this.t0 = performance.now();
-    this.mq = this.mq || window.matchMedia('(prefers-reduced-motion: reduce)');
-    const loop = () => { this.draw(); if (!this.parado()) this.raf = requestAnimationFrame(loop); else this.running = false; };
-    loop();
-  }
-  componentDidMount() { this.start(); }
-  componentDidUpdate() { if (!this.running) this.start(); }
-  componentWillUnmount() { cancelAnimationFrame(this.raf); this.running = false; }
-  voz(t) {
-    const frase = (t % 5.2) < 3.9 ? 1 : 0;
-    const sil = Math.pow(Math.abs(Math.sin(t * 6.1) * Math.sin(t * 2.3 + 0.7)), 0.6);
-    return frase * (0.25 + 0.75 * sil);
-  }
-  init() {
-    if (this.ok) return;
-    this.ok = true; this.L = 0; this.fase = 0; this.last = performance.now();
-    const W = 640, H = 480, cx = 320, cy = 232, R = 108, TAU = Math.PI * 2;
-    let s = 23; const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
-    // ---------- FUNDO PADRÃO: preto liso + vinheta ----------
-    const bg = document.createElement('canvas'); bg.width = W; bg.height = H;
-    const b = bg.getContext('2d');
-    b.fillStyle = '#020103'; b.fillRect(0, 0, W, H);
-    const luz = (x, y, r, cor, a) => {                                   // luz suave no fundo (fixa)
-      const g = b.createRadialGradient(x, y, 0, x, y, r);
-      g.addColorStop(0, `rgba(${cor},${a})`); g.addColorStop(1, `rgba(${cor},0)`);
-      b.fillStyle = g; b.fillRect(0, 0, W, H);
-    };
-    luz(cx, cy, 320, '80,55,170', 0.30);      // halo violeta atrás da esfera
-    luz(90, 70, 260, '40,70,200', 0.13);      // canto azul
-    luz(580, 420, 300, '160,60,150', 0.11);   // canto magenta
-    const v = b.createRadialGradient(cx, cy, 180, cx, cy, 430);
-    v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,0.6)');
-    b.fillStyle = v; b.fillRect(0, 0, W, H);
-    this.bg = bg;
-    // ---------- ESFERA PADRÃO: vidro com gradiente borrado multicolorido (fixo) ----------
-    const e = document.createElement('canvas'); e.width = W; e.height = H;
-    const o = e.getContext('2d');
-    const blob = (x, y, r, cor, a) => {
-      const g = o.createRadialGradient(x, y, 0, x, y, r);
-      g.addColorStop(0, `rgba(${cor},${a})`); g.addColorStop(1, `rgba(${cor},0)`);
-      o.fillStyle = g; o.fillRect(x - r, y - r, r * 2, r * 2);
-    };
-    o.save(); o.beginPath(); o.arc(cx, cy, R, 0, TAU); o.clip();
-    const lg = o.createLinearGradient(cx, cy - R, cx, cy + R);           // horizonte: escuro em cima, claro embaixo
-    lg.addColorStop(0, '#020008'); lg.addColorStop(0.28, '#05061a'); lg.addColorStop(0.45, '#0b1f6a');
-    lg.addColorStop(0.58, '#1f5fe0'); lg.addColorStop(0.7, '#8fbff2'); lg.addColorStop(0.82, '#d6b8f0'); lg.addColorStop(1, '#ffd2dc');
-    o.fillStyle = lg; o.fillRect(0, 0, W, H);
-    o.globalCompositeOperation = 'lighter';
-    blob(cx + R * 0.42, cy - R * 0.25, R * 0.55, '255,255,255', 0.55);   // reflexo branco (como no Pensando)
-    blob(cx - R * 0.45, cy - R * 0.05, R * 0.55, '60,90,255', 0.55);     // azul
-    blob(cx - R * 0.2, cy + R * 0.45, R * 0.5, '255,60,170', 0.35);      // magenta
-    blob(cx + R * 0.35, cy + R * 0.5, R * 0.45, '255,150,120', 0.25);    // pêssego
-    o.globalCompositeOperation = 'source-over';
-    const eg = o.createRadialGradient(cx - R * 0.05, cy - R * 0.22, 0, cx, cy - R * 0.2, R * 0.6);   // miolo escuro
-    eg.addColorStop(0, 'rgba(3,2,8,0.7)'); eg.addColorStop(1, 'rgba(3,2,8,0)');
-    o.fillStyle = eg; o.fillRect(0, 0, W, H);
-    o.restore();
-    const e2 = document.createElement('canvas'); e2.width = W; e2.height = H;   // o borrado do Eco
-    const o2 = e2.getContext('2d'); o2.filter = 'blur(7px)'; o2.drawImage(e, 0, 0);
-    this.esf = e2;
-    // ---------- GRANULADO (fixo) ----------
-    const g = document.createElement('canvas'); g.width = W; g.height = H;
-    const gc = g.getContext('2d'), d = gc.createImageData(W, H);
-    for (let i = 0; i < d.data.length; i += 4) { const q = rnd() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = q; d.data[i + 3] = 14; }
-    gc.putImageData(d, 0, 0); this.gr = g;
-    this.band = new Float32Array(14);
-    this.ph = Array.from({ length: 14 }, (_, i) => [1.1 + (i * 37 % 23) / 15, (i * 53 % 31) / 5]);
-  }
-  draw() {
-    const el = this.el; if (!el) return;
-    if (this.t0 == null) this.t0 = performance.now();
-    this.init();
-    const now = performance.now();
-    const dt = Math.min(0.05, (now - this.last) / 1000); this.last = now;
-    const t = this.parado() ? 2.0 : (now - this.t0) / 1000;
-    const MODE = 'ouvindo';
-    const cx = 320, cy = 232, R = 108, TAU = Math.PI * 2, ALC = 66;
-    // a única coisa que muda entre os estados: as cores do néon do anel
-    const PAL = {
-      ouvindo:  { fio: '#F2E6FF', cores: ['#3D5BFF', '#7B4DFF', '#D24BFF', '#FF5FD0', '#3D5BFF'] },
-      pensando: { fio: '#FFFFFF', cores: ['#3050FF', '#C040FF', '#FF3060', '#50C8FF', '#3050FF'] },
-      falando:  { fio: '#FFF2DC', cores: ['#FF7A2A', '#FF4F8A', '#FFC24A', '#FF5A3C', '#FF7A2A'] },
-    }[MODE];
-    const p = this.props, base = p.nivel ?? 0.6, sim = (p.voz ?? 'simulada') === 'simulada';
-    const alvo = MODE === 'pensando' ? 0.25 + 0.15 * Math.sin(t * 2.4) : (sim ? this.voz(t) : 0.5) * base;
-    this.L += (alvo - this.L) * (1 - Math.exp(-dt * (alvo > this.L ? 14 : 5)));
-    const L = this.L;
-    this.fase += dt * (MODE === 'pensando' ? 1.4 : 0.18 + 0.6 * L);
-    const f = this.fase;
-    for (let i = 0; i < 14; i++) {
-      const [w, ph] = this.ph[i];
-      const n = 0.5 + 0.5 * Math.sin(t * w * 1.9 + ph) * Math.sin(t * w * 0.8 + ph * 2);
-      const a = MODE === 'pensando' ? 0 : L * (0.2 + 0.8 * n);
-      this.band[i] += (a - this.band[i]) * (1 - Math.exp(-dt * (a > this.band[i] ? 16 : 5)));
-    }
-    const E = (th) => {
-      const u = ((th % TAU) + TAU) % TAU / TAU * 14, i0 = Math.floor(u) % 14, fr = u - Math.floor(u);
-      const w = (1 - Math.cos(fr * Math.PI)) / 2;
-      return this.band[i0] * (1 - w) + this.band[(i0 + 1) % 14] * w;
-    };
-    const ctx = el.getContext('2d');
-    // 1) fundo + 2) esfera: sempre os mesmos
-    ctx.globalCompositeOperation = 'source-over'; ctx.filter = 'none'; ctx.globalAlpha = 1;
-    ctx.drawImage(this.bg, 0, 0);
-    let cg = PAL.cores[0];
-    if (ctx.createConicGradient) {
-      cg = ctx.createConicGradient(f * (MODE === 'pensando' ? 1.0 : 0.25), cx, cy);
-      PAL.cores.forEach((c, i) => cg.addColorStop(i / (PAL.cores.length - 1), c));
-    }
-    // 3a) o som sai da borda: brilho difuso + pontinhos (ouvindo e falando)
-    ctx.globalCompositeOperation = 'lighter';
-    if (MODE !== 'pensando') {
-      ctx.save(); ctx.filter = 'blur(18px)'; ctx.beginPath();
-      for (let i = 0; i <= 180; i++) {
-        const th = (i / 180) * TAU, r = R + 6 + E(th) * ALC * 0.85;
-        i ? ctx.lineTo(cx + Math.cos(th) * r, cy + Math.sin(th) * r) : ctx.moveTo(cx + Math.cos(th) * r, cy + Math.sin(th) * r);
-      }
-      ctx.closePath(); ctx.fillStyle = cg; ctx.globalAlpha = 0.28 + 0.25 * L; ctx.fill(); ctx.restore();
-      ctx.fillStyle = cg;
-      for (let r = R + 5; r < R + ALC + 6; r += 4.2) {
-        const passo = 4.2 / r, dr = (r - R) / ALC;
-        for (let th = (r * 0.37) % passo; th < TAU; th += passo) {
-          const e = E(th);
-          if (dr > e) continue;
-          ctx.globalAlpha = Math.min(1, (1 - dr / Math.max(0.05, e)) * (0.35 + 0.65 * (1 - dr)) * (0.55 + 0.45 * Math.min(1, e * 2.5)));
-          ctx.fillRect(cx + Math.cos(th) * r - 0.9, cy + Math.sin(th) * r - 0.9, 1.8, 1.8);
-        }
-      }
-      ctx.globalAlpha = 1;
-    }
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.drawImage(this.esf, 0, 0);
-    // 3b) o anel de néon fino (mesmo raio nos 3 estados)
-    ctx.globalCompositeOperation = 'lighter';
-    const anel = (cor, w, a, blur, a0 = 0, a1 = TAU, dx = 0) => {
-      ctx.save(); ctx.filter = `blur(${blur}px)`;
-      ctx.beginPath(); ctx.arc(cx + dx, cy, R, a0, a1); ctx.strokeStyle = cor; ctx.lineWidth = w; ctx.globalAlpha = Math.min(1, a); ctx.stroke();
-      ctx.restore();
-    };
-    anel(cg, 22, 0.35 + 0.35 * L, 14);
-    anel(cg, 8, 0.55 + 0.3 * L, 4);
-    if (MODE === 'pensando') { const a = f * 0.9; anel('#FF3048', 5, 0.7, 3, a, a + 2.4, 2); anel('#3050FF', 6, 0.7, 4, a + 3.1, a + 5.4, -2); }
-    if (MODE === 'falando') anel('#FF6A2A', 12, 0.35 + 0.3 * L, 8, Math.PI * 0.1, Math.PI * 0.9);   // mais quente embaixo
-    anel(PAL.fio, 3.2, 0.85 + 0.15 * L, 1.2);
-    // 4) granulado por cima (fixo)
-    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
-    ctx.drawImage(this.gr, 0, 0);
-  }
-  renderVals() {
-    return { cvRef: (el) => { this.el = el; if (el) { this.draw(); this.start(); } } };
-  }
+/* ---------- indicador que desliza: pílula nos menus, barra nas listas ---------- */
+function pillFor(wrap,items,isOn){const p=wrap.querySelector('.pill');const upd=()=>{const on=items.find(isOn);if(!on){p.style.opacity=0;return}p.style.opacity=1;p.style.width=on.offsetWidth+'px';p.style.height=on.offsetHeight+'px';p.style.transform=`translate(${on.offsetLeft}px,${on.offsetTop}px)`};addEventListener('resize',upd);return upd}
+function barFor(list){const b=document.createElement('i');b.className='bar';b.setAttribute('aria-hidden','true');list.appendChild(b);
+ const upd=()=>{const on=list.querySelector('[aria-pressed=true]');if(!on)return;b.style.height=(on.offsetHeight-16)+'px';b.style.transform=`translateY(${on.offsetTop+8}px)`};addEventListener('resize',upd);return upd}
+
+/* ---------- listas: escolher um item troca a tela da Voyager ---------- */
+const LISTS={};
+$$('.list').forEach(list=>{const bs=[...list.querySelectorAll('button')],upd=barFor(list);
+ const pick=(b,user)=>{bs.forEach(x=>x.setAttribute('aria-pressed',x===b));upd();show(b.dataset.screen);glow(b.dataset.glow||list.closest('.ch').dataset.glow);list.closest('.ch').dataset.screen=b.dataset.screen;
+  if(b.dataset.glow)list.closest('.ch').dataset.glow=b.dataset.glow;if(b.dataset.say)say(b.dataset.say);if(user)list._hold=true};
+ bs.forEach(b=>b.addEventListener('click',()=>pick(b,true)));
+ list.addEventListener('keydown',e=>{const i=bs.indexOf(document.activeElement);if(i<0)return;if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();const n=bs[(i+(e.key==='ArrowDown'?1:bs.length-1))%bs.length];n.focus();pick(n,true)}});
+ LISTS[list.id]={bs,pick,upd};requestAnimationFrame(upd)});
+const sayEl=$('#say');
+function say(t){if(sayEl.textContent===t)return;if(RM){sayEl.textContent=t;return}sayEl.classList.add('swap');clearTimeout(sayEl._t);sayEl._t=setTimeout(()=>{sayEl.textContent=t;sayEl.classList.remove('swap')},180)}
+
+/* ---------- capítulo atual: o que passa pela linha do meio da janela manda na tela ---------- */
+const CH=$$('.ch'),FULL=$$('.full'),navA=$$('#navTabs a'),navPill=pillFor($('#navTabs'),navA,a=>a.getAttribute('aria-current')==='true');
+let active=null;
+const setActive=sec=>{if(sec===active)return;active=sec;show(sec.dataset.screen);glow(sec.dataset.glow);
+ const id=sec.id==='previsao'?'clima':sec.id;navA.forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+id));navPill()};
+/* a cada rolagem, o capítulo que está cobrindo o meio da janela manda na tela (não depende de eventos que somem numa rolagem rápida) */
+let lastFull=null;
+const pickActive=()=>{const mid=innerHeight/2;
+ for(const sec of CH){const r=sec.getBoundingClientRect();if(r.top<=mid&&r.bottom>mid){sec.classList.add('seen');lastFull=null;setActive(sec);return}}
+ for(const sec of FULL){const r=sec.getBoundingClientRect();if(r.top<=mid&&r.bottom>mid){sec.classList.add('seen');if(lastFull!==sec){lastFull=sec;active=null;navA.forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+sec.id));navPill()}return}}};
+let pk=0;addEventListener('scroll',()=>{if(!pk)pk=requestAnimationFrame(()=>{pk=0;pickActive()})},{passive:true});
+addEventListener('scrollend',pickActive);addEventListener('resize',pickActive);requestAnimationFrame(pickActive);
+/* no celular a Voyager fica presa no alto, então o capítulo que manda é o que passa logo abaixo dela */
+const seen=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('seen')}),{rootMargin:'0px 0px -12% 0px'});[...CH,...FULL].forEach(s=>seen.observe(s));
+
+/* conversa: troca de estado sozinha enquanto está na tela, até a pessoa escolher um */
+setInterval(()=>{const L=LISTS.convList;if(active&&active.id==='conversa'&&!$('#convList')._hold){const i=L.bs.findIndex(b=>b.getAttribute('aria-pressed')==='true');L.pick(L.bs[(i+1)%L.bs.length])}},3600);
+
+/* abertura: a Voyager se materializa quando a primeira tela carrega */
+show('boot');glow('#4a5bff,#c04bd8');
+const ready=()=>document.documentElement.classList.add('ready');
+const im=EL.boot.querySelector('img');if(im.complete)requestAnimationFrame(ready);else{im.addEventListener('load',ready);setTimeout(ready,1200)}
 }
-
-class EcoPen extends DCLogic {
-  // PADRÃO VOYAGER, VARIANTE ECO: fundo escuro com luz suave e a mesma esfera de vidro colorido nos 3 estados.
-  // Cada estado muda apenas o ANEL: cores do néon + o que sai da borda.
-  parado() { return (this.props.movimento ?? 'sempre') === 'sistema' && this.mq && this.mq.matches; }
-  start() {
-    if (this.running) return;
-    this.running = true;
-    if (this.t0 == null) this.t0 = performance.now();
-    this.mq = this.mq || window.matchMedia('(prefers-reduced-motion: reduce)');
-    const loop = () => { this.draw(); if (!this.parado()) this.raf = requestAnimationFrame(loop); else this.running = false; };
-    loop();
-  }
-  componentDidMount() { this.start(); }
-  componentDidUpdate() { if (!this.running) this.start(); }
-  componentWillUnmount() { cancelAnimationFrame(this.raf); this.running = false; }
-  voz(t) {
-    const frase = (t % 5.2) < 3.9 ? 1 : 0;
-    const sil = Math.pow(Math.abs(Math.sin(t * 6.1) * Math.sin(t * 2.3 + 0.7)), 0.6);
-    return frase * (0.25 + 0.75 * sil);
-  }
-  init() {
-    if (this.ok) return;
-    this.ok = true; this.L = 0; this.fase = 0; this.last = performance.now();
-    const W = 640, H = 480, cx = 320, cy = 232, R = 108, TAU = Math.PI * 2;
-    let s = 23; const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
-    // ---------- FUNDO PADRÃO: preto liso + vinheta ----------
-    const bg = document.createElement('canvas'); bg.width = W; bg.height = H;
-    const b = bg.getContext('2d');
-    b.fillStyle = '#020103'; b.fillRect(0, 0, W, H);
-    const luz = (x, y, r, cor, a) => {                                   // luz suave no fundo (fixa)
-      const g = b.createRadialGradient(x, y, 0, x, y, r);
-      g.addColorStop(0, `rgba(${cor},${a})`); g.addColorStop(1, `rgba(${cor},0)`);
-      b.fillStyle = g; b.fillRect(0, 0, W, H);
-    };
-    luz(cx, cy, 320, '80,55,170', 0.30);      // halo violeta atrás da esfera
-    luz(90, 70, 260, '40,70,200', 0.13);      // canto azul
-    luz(580, 420, 300, '160,60,150', 0.11);   // canto magenta
-    const v = b.createRadialGradient(cx, cy, 180, cx, cy, 430);
-    v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,0.6)');
-    b.fillStyle = v; b.fillRect(0, 0, W, H);
-    this.bg = bg;
-    // ---------- ESFERA PADRÃO: vidro com gradiente borrado multicolorido (fixo) ----------
-    const e = document.createElement('canvas'); e.width = W; e.height = H;
-    const o = e.getContext('2d');
-    const blob = (x, y, r, cor, a) => {
-      const g = o.createRadialGradient(x, y, 0, x, y, r);
-      g.addColorStop(0, `rgba(${cor},${a})`); g.addColorStop(1, `rgba(${cor},0)`);
-      o.fillStyle = g; o.fillRect(x - r, y - r, r * 2, r * 2);
-    };
-    o.save(); o.beginPath(); o.arc(cx, cy, R, 0, TAU); o.clip();
-    const lg = o.createLinearGradient(cx, cy - R, cx, cy + R);           // horizonte: escuro em cima, claro embaixo
-    lg.addColorStop(0, '#020008'); lg.addColorStop(0.28, '#05061a'); lg.addColorStop(0.45, '#0b1f6a');
-    lg.addColorStop(0.58, '#1f5fe0'); lg.addColorStop(0.7, '#8fbff2'); lg.addColorStop(0.82, '#d6b8f0'); lg.addColorStop(1, '#ffd2dc');
-    o.fillStyle = lg; o.fillRect(0, 0, W, H);
-    o.globalCompositeOperation = 'lighter';
-    blob(cx + R * 0.42, cy - R * 0.25, R * 0.55, '255,255,255', 0.55);   // reflexo branco (como no Pensando)
-    blob(cx - R * 0.45, cy - R * 0.05, R * 0.55, '60,90,255', 0.55);     // azul
-    blob(cx - R * 0.2, cy + R * 0.45, R * 0.5, '255,60,170', 0.35);      // magenta
-    blob(cx + R * 0.35, cy + R * 0.5, R * 0.45, '255,150,120', 0.25);    // pêssego
-    o.globalCompositeOperation = 'source-over';
-    const eg = o.createRadialGradient(cx - R * 0.05, cy - R * 0.22, 0, cx, cy - R * 0.2, R * 0.6);   // miolo escuro
-    eg.addColorStop(0, 'rgba(3,2,8,0.7)'); eg.addColorStop(1, 'rgba(3,2,8,0)');
-    o.fillStyle = eg; o.fillRect(0, 0, W, H);
-    o.restore();
-    const e2 = document.createElement('canvas'); e2.width = W; e2.height = H;   // o borrado do Eco
-    const o2 = e2.getContext('2d'); o2.filter = 'blur(7px)'; o2.drawImage(e, 0, 0);
-    this.esf = e2;
-    // ---------- GRANULADO (fixo) ----------
-    const g = document.createElement('canvas'); g.width = W; g.height = H;
-    const gc = g.getContext('2d'), d = gc.createImageData(W, H);
-    for (let i = 0; i < d.data.length; i += 4) { const q = rnd() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = q; d.data[i + 3] = 14; }
-    gc.putImageData(d, 0, 0); this.gr = g;
-    this.band = new Float32Array(14);
-    this.ph = Array.from({ length: 14 }, (_, i) => [1.1 + (i * 37 % 23) / 15, (i * 53 % 31) / 5]);
-  }
-  draw() {
-    const el = this.el; if (!el) return;
-    if (this.t0 == null) this.t0 = performance.now();
-    this.init();
-    const now = performance.now();
-    const dt = Math.min(0.05, (now - this.last) / 1000); this.last = now;
-    const t = this.parado() ? 2.0 : (now - this.t0) / 1000;
-    const MODE = 'pensando';
-    const cx = 320, cy = 232, R = 108, TAU = Math.PI * 2, ALC = 66;
-    // a única coisa que muda entre os estados: as cores do néon do anel
-    const PAL = {
-      ouvindo:  { fio: '#F2E6FF', cores: ['#3D5BFF', '#7B4DFF', '#D24BFF', '#FF5FD0', '#3D5BFF'] },
-      pensando: { fio: '#FFFFFF', cores: ['#3050FF', '#C040FF', '#FF3060', '#50C8FF', '#3050FF'] },
-      falando:  { fio: '#FFF2DC', cores: ['#FF7A2A', '#FF4F8A', '#FFC24A', '#FF5A3C', '#FF7A2A'] },
-    }[MODE];
-    const p = this.props, base = p.nivel ?? 0.6, sim = (p.voz ?? 'simulada') === 'simulada';
-    const alvo = MODE === 'pensando' ? 0.25 + 0.15 * Math.sin(t * 2.4) : (sim ? this.voz(t) : 0.5) * base;
-    this.L += (alvo - this.L) * (1 - Math.exp(-dt * (alvo > this.L ? 14 : 5)));
-    const L = this.L;
-    this.fase += dt * (MODE === 'pensando' ? 1.4 : 0.18 + 0.6 * L);
-    const f = this.fase;
-    for (let i = 0; i < 14; i++) {
-      const [w, ph] = this.ph[i];
-      const n = 0.5 + 0.5 * Math.sin(t * w * 1.9 + ph) * Math.sin(t * w * 0.8 + ph * 2);
-      const a = MODE === 'pensando' ? 0 : L * (0.2 + 0.8 * n);
-      this.band[i] += (a - this.band[i]) * (1 - Math.exp(-dt * (a > this.band[i] ? 16 : 5)));
-    }
-    const E = (th) => {
-      const u = ((th % TAU) + TAU) % TAU / TAU * 14, i0 = Math.floor(u) % 14, fr = u - Math.floor(u);
-      const w = (1 - Math.cos(fr * Math.PI)) / 2;
-      return this.band[i0] * (1 - w) + this.band[(i0 + 1) % 14] * w;
-    };
-    const ctx = el.getContext('2d');
-    // 1) fundo + 2) esfera: sempre os mesmos
-    ctx.globalCompositeOperation = 'source-over'; ctx.filter = 'none'; ctx.globalAlpha = 1;
-    ctx.drawImage(this.bg, 0, 0);
-    let cg = PAL.cores[0];
-    if (ctx.createConicGradient) {
-      cg = ctx.createConicGradient(f * (MODE === 'pensando' ? 1.0 : 0.25), cx, cy);
-      PAL.cores.forEach((c, i) => cg.addColorStop(i / (PAL.cores.length - 1), c));
-    }
-    // 3a) o som sai da borda: brilho difuso + pontinhos (ouvindo e falando)
-    ctx.globalCompositeOperation = 'lighter';
-    if (MODE !== 'pensando') {
-      ctx.save(); ctx.filter = 'blur(18px)'; ctx.beginPath();
-      for (let i = 0; i <= 180; i++) {
-        const th = (i / 180) * TAU, r = R + 6 + E(th) * ALC * 0.85;
-        i ? ctx.lineTo(cx + Math.cos(th) * r, cy + Math.sin(th) * r) : ctx.moveTo(cx + Math.cos(th) * r, cy + Math.sin(th) * r);
-      }
-      ctx.closePath(); ctx.fillStyle = cg; ctx.globalAlpha = 0.28 + 0.25 * L; ctx.fill(); ctx.restore();
-      ctx.fillStyle = cg;
-      for (let r = R + 5; r < R + ALC + 6; r += 4.2) {
-        const passo = 4.2 / r, dr = (r - R) / ALC;
-        for (let th = (r * 0.37) % passo; th < TAU; th += passo) {
-          const e = E(th);
-          if (dr > e) continue;
-          ctx.globalAlpha = Math.min(1, (1 - dr / Math.max(0.05, e)) * (0.35 + 0.65 * (1 - dr)) * (0.55 + 0.45 * Math.min(1, e * 2.5)));
-          ctx.fillRect(cx + Math.cos(th) * r - 0.9, cy + Math.sin(th) * r - 0.9, 1.8, 1.8);
-        }
-      }
-      ctx.globalAlpha = 1;
-    }
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.drawImage(this.esf, 0, 0);
-    // 3b) o anel de néon fino (mesmo raio nos 3 estados)
-    ctx.globalCompositeOperation = 'lighter';
-    const anel = (cor, w, a, blur, a0 = 0, a1 = TAU, dx = 0) => {
-      ctx.save(); ctx.filter = `blur(${blur}px)`;
-      ctx.beginPath(); ctx.arc(cx + dx, cy, R, a0, a1); ctx.strokeStyle = cor; ctx.lineWidth = w; ctx.globalAlpha = Math.min(1, a); ctx.stroke();
-      ctx.restore();
-    };
-    anel(cg, 22, 0.35 + 0.35 * L, 14);
-    anel(cg, 8, 0.55 + 0.3 * L, 4);
-    if (MODE === 'pensando') {
-      // dois cometas de luz correndo no anel, em sentidos opostos (vindos do Pensando galáxia)
-      const cometa = (th, len, dir, cor) => {
-        for (let k = 0; k < 40; k++) {
-          const u = k / 40, a0 = th - dir * u * len, a1 = th - dir * (u + 1 / 40) * len, w = Math.pow(1 - u, 1.6);
-          ctx.beginPath(); ctx.arc(cx, cy, R, Math.min(a0, a1), Math.max(a0, a1));
-          ctx.strokeStyle = `rgb(${cor})`; ctx.lineWidth = 12; ctx.globalAlpha = 0.14 * w; ctx.stroke();
-          ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 2.4; ctx.globalAlpha = 0.95 * w; ctx.stroke();
-        }
-        const hx = cx + Math.cos(th) * R, hy = cy + Math.sin(th) * R;
-        const dg = ctx.createRadialGradient(hx, hy, 0, hx, hy, 26);
-        dg.addColorStop(0, 'rgba(255,255,255,.95)'); dg.addColorStop(0.25, `rgba(${cor},.55)`); dg.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.globalAlpha = 1; ctx.fillStyle = dg; ctx.beginPath(); ctx.arc(hx, hy, 26, 0, TAU); ctx.fill();
-      };
-      cometa(t * 2.4, 2.2, 1, '255,90,200');
-      cometa(-t * 1.5 + Math.PI, 1.4, -1, '90,140,255');
-      ctx.globalAlpha = 1;
-    }
-    if (MODE === 'falando') anel('#FF6A2A', 12, 0.35 + 0.3 * L, 8, Math.PI * 0.1, Math.PI * 0.9);   // mais quente embaixo
-    anel(PAL.fio, 3.2, 0.85 + 0.15 * L, 1.2);
-    // 4) granulado por cima (fixo)
-    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
-    ctx.drawImage(this.gr, 0, 0);
-  }
-  renderVals() {
-    return { cvRef: (el) => { this.el = el; if (el) { this.draw(); this.start(); } } };
-  }
-}
-
-class EcoFal extends DCLogic {
-  // PADRÃO VOYAGER, VARIANTE ECO: fundo escuro com luz suave e a mesma esfera de vidro colorido nos 3 estados.
-  // Cada estado muda apenas o ANEL: cores do néon + o que sai da borda.
-  parado() { return (this.props.movimento ?? 'sempre') === 'sistema' && this.mq && this.mq.matches; }
-  start() {
-    if (this.running) return;
-    this.running = true;
-    if (this.t0 == null) this.t0 = performance.now();
-    this.mq = this.mq || window.matchMedia('(prefers-reduced-motion: reduce)');
-    const loop = () => { this.draw(); if (!this.parado()) this.raf = requestAnimationFrame(loop); else this.running = false; };
-    loop();
-  }
-  componentDidMount() { this.start(); }
-  componentDidUpdate() { if (!this.running) this.start(); }
-  componentWillUnmount() { cancelAnimationFrame(this.raf); this.running = false; }
-  voz(t) {
-    const frase = (t % 5.2) < 3.9 ? 1 : 0;
-    const sil = Math.pow(Math.abs(Math.sin(t * 6.1) * Math.sin(t * 2.3 + 0.7)), 0.6);
-    return frase * (0.25 + 0.75 * sil);
-  }
-  init() {
-    if (this.ok) return;
-    this.ok = true; this.L = 0; this.fase = 0; this.last = performance.now();
-    const W = 640, H = 480, cx = 320, cy = 232, R = 108, TAU = Math.PI * 2;
-    let s = 23; const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
-    // ---------- FUNDO PADRÃO: preto liso + vinheta ----------
-    const bg = document.createElement('canvas'); bg.width = W; bg.height = H;
-    const b = bg.getContext('2d');
-    b.fillStyle = '#020103'; b.fillRect(0, 0, W, H);
-    const luz = (x, y, r, cor, a) => {                                   // luz suave no fundo (fixa)
-      const g = b.createRadialGradient(x, y, 0, x, y, r);
-      g.addColorStop(0, `rgba(${cor},${a})`); g.addColorStop(1, `rgba(${cor},0)`);
-      b.fillStyle = g; b.fillRect(0, 0, W, H);
-    };
-    luz(cx, cy, 320, '80,55,170', 0.30);      // halo violeta atrás da esfera
-    luz(90, 70, 260, '40,70,200', 0.13);      // canto azul
-    luz(580, 420, 300, '160,60,150', 0.11);   // canto magenta
-    const v = b.createRadialGradient(cx, cy, 180, cx, cy, 430);
-    v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,0.6)');
-    b.fillStyle = v; b.fillRect(0, 0, W, H);
-    this.bg = bg;
-    // ---------- ESFERA PADRÃO: vidro com gradiente borrado multicolorido (fixo) ----------
-    const e = document.createElement('canvas'); e.width = W; e.height = H;
-    const o = e.getContext('2d');
-    const blob = (x, y, r, cor, a) => {
-      const g = o.createRadialGradient(x, y, 0, x, y, r);
-      g.addColorStop(0, `rgba(${cor},${a})`); g.addColorStop(1, `rgba(${cor},0)`);
-      o.fillStyle = g; o.fillRect(x - r, y - r, r * 2, r * 2);
-    };
-    o.save(); o.beginPath(); o.arc(cx, cy, R, 0, TAU); o.clip();
-    const lg = o.createLinearGradient(cx, cy - R, cx, cy + R);           // horizonte: escuro em cima, claro embaixo
-    lg.addColorStop(0, '#020008'); lg.addColorStop(0.28, '#05061a'); lg.addColorStop(0.45, '#0b1f6a');
-    lg.addColorStop(0.58, '#1f5fe0'); lg.addColorStop(0.7, '#8fbff2'); lg.addColorStop(0.82, '#d6b8f0'); lg.addColorStop(1, '#ffd2dc');
-    o.fillStyle = lg; o.fillRect(0, 0, W, H);
-    o.globalCompositeOperation = 'lighter';
-    blob(cx + R * 0.42, cy - R * 0.25, R * 0.55, '255,255,255', 0.55);   // reflexo branco (como no Pensando)
-    blob(cx - R * 0.45, cy - R * 0.05, R * 0.55, '60,90,255', 0.55);     // azul
-    blob(cx - R * 0.2, cy + R * 0.45, R * 0.5, '255,60,170', 0.35);      // magenta
-    blob(cx + R * 0.35, cy + R * 0.5, R * 0.45, '255,150,120', 0.25);    // pêssego
-    o.globalCompositeOperation = 'source-over';
-    const eg = o.createRadialGradient(cx - R * 0.05, cy - R * 0.22, 0, cx, cy - R * 0.2, R * 0.6);   // miolo escuro
-    eg.addColorStop(0, 'rgba(3,2,8,0.7)'); eg.addColorStop(1, 'rgba(3,2,8,0)');
-    o.fillStyle = eg; o.fillRect(0, 0, W, H);
-    o.restore();
-    const e2 = document.createElement('canvas'); e2.width = W; e2.height = H;   // o borrado do Eco
-    const o2 = e2.getContext('2d'); o2.filter = 'blur(7px)'; o2.drawImage(e, 0, 0);
-    this.esf = e2;
-    // ---------- GRANULADO (fixo) ----------
-    const g = document.createElement('canvas'); g.width = W; g.height = H;
-    const gc = g.getContext('2d'), d = gc.createImageData(W, H);
-    for (let i = 0; i < d.data.length; i += 4) { const q = rnd() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = q; d.data[i + 3] = 14; }
-    gc.putImageData(d, 0, 0); this.gr = g;
-    this.band = new Float32Array(14);
-    this.ph = Array.from({ length: 14 }, (_, i) => [1.1 + (i * 37 % 23) / 15, (i * 53 % 31) / 5]);
-  }
-  draw() {
-    const el = this.el; if (!el) return;
-    if (this.t0 == null) this.t0 = performance.now();
-    this.init();
-    const now = performance.now();
-    const dt = Math.min(0.05, (now - this.last) / 1000); this.last = now;
-    const t = this.parado() ? 2.0 : (now - this.t0) / 1000;
-    const MODE = 'falando';
-    const cx = 320, cy = 232, R = 108, TAU = Math.PI * 2, ALC = 66;
-    // a única coisa que muda entre os estados: as cores do néon do anel
-    const PAL = {
-      ouvindo:  { fio: '#F2E6FF', cores: ['#3D5BFF', '#7B4DFF', '#D24BFF', '#FF5FD0', '#3D5BFF'] },
-      pensando: { fio: '#FFFFFF', cores: ['#3050FF', '#C040FF', '#FF3060', '#50C8FF', '#3050FF'] },
-      falando:  { fio: '#FFF2DC', cores: ['#FF7A2A', '#FF4F8A', '#FFC24A', '#FF5A3C', '#FF7A2A'] },
-    }[MODE];
-    const p = this.props, base = p.nivel ?? 0.6, sim = (p.voz ?? 'simulada') === 'simulada';
-    const alvo = MODE === 'pensando' ? 0.25 + 0.15 * Math.sin(t * 2.4) : (sim ? this.voz(t) : 0.5) * base;
-    this.L += (alvo - this.L) * (1 - Math.exp(-dt * (alvo > this.L ? 14 : 5)));
-    const L = this.L;
-    this.fase += dt * (MODE === 'pensando' ? 1.4 : 0.18 + 0.6 * L);
-    const f = this.fase;
-    for (let i = 0; i < 14; i++) {
-      const [w, ph] = this.ph[i];
-      const n = 0.5 + 0.5 * Math.sin(t * w * 1.9 + ph) * Math.sin(t * w * 0.8 + ph * 2);
-      const a = MODE === 'pensando' ? 0 : L * (0.2 + 0.8 * n);
-      this.band[i] += (a - this.band[i]) * (1 - Math.exp(-dt * (a > this.band[i] ? 16 : 5)));
-    }
-    const E = (th) => {
-      const u = ((th % TAU) + TAU) % TAU / TAU * 14, i0 = Math.floor(u) % 14, fr = u - Math.floor(u);
-      const w = (1 - Math.cos(fr * Math.PI)) / 2;
-      return this.band[i0] * (1 - w) + this.band[(i0 + 1) % 14] * w;
-    };
-    const ctx = el.getContext('2d');
-    // 1) fundo + 2) esfera: sempre os mesmos
-    ctx.globalCompositeOperation = 'source-over'; ctx.filter = 'none'; ctx.globalAlpha = 1;
-    ctx.drawImage(this.bg, 0, 0);
-    let cg = PAL.cores[0];
-    if (ctx.createConicGradient) {
-      cg = ctx.createConicGradient(f * (MODE === 'pensando' ? 1.0 : 0.25), cx, cy);
-      PAL.cores.forEach((c, i) => cg.addColorStop(i / (PAL.cores.length - 1), c));
-    }
-    // 3a) o som sai da borda: brilho difuso + pontinhos (ouvindo e falando)
-    ctx.globalCompositeOperation = 'lighter';
-    if (MODE !== 'pensando') {
-      ctx.save(); ctx.filter = 'blur(18px)'; ctx.beginPath();
-      for (let i = 0; i <= 180; i++) {
-        const th = (i / 180) * TAU, r = R + 6 + E(th) * ALC * 0.85;
-        i ? ctx.lineTo(cx + Math.cos(th) * r, cy + Math.sin(th) * r) : ctx.moveTo(cx + Math.cos(th) * r, cy + Math.sin(th) * r);
-      }
-      ctx.closePath(); ctx.fillStyle = cg; ctx.globalAlpha = 0.28 + 0.25 * L; ctx.fill(); ctx.restore();
-      ctx.fillStyle = cg;
-      for (let r = R + 5; r < R + ALC + 6; r += 4.2) {
-        const passo = 4.2 / r, dr = (r - R) / ALC;
-        for (let th = (r * 0.37) % passo; th < TAU; th += passo) {
-          const e = E(th);
-          if (dr > e) continue;
-          ctx.globalAlpha = Math.min(1, (1 - dr / Math.max(0.05, e)) * (0.35 + 0.65 * (1 - dr)) * (0.55 + 0.45 * Math.min(1, e * 2.5)));
-          ctx.fillRect(cx + Math.cos(th) * r - 0.9, cy + Math.sin(th) * r - 0.9, 1.8, 1.8);
-        }
-      }
-      ctx.globalAlpha = 1;
-    }
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.drawImage(this.esf, 0, 0);
-    // 3b) o anel de néon fino (mesmo raio nos 3 estados)
-    ctx.globalCompositeOperation = 'lighter';
-    const anel = (cor, w, a, blur, a0 = 0, a1 = TAU, dx = 0) => {
-      ctx.save(); ctx.filter = `blur(${blur}px)`;
-      ctx.beginPath(); ctx.arc(cx + dx, cy, R, a0, a1); ctx.strokeStyle = cor; ctx.lineWidth = w; ctx.globalAlpha = Math.min(1, a); ctx.stroke();
-      ctx.restore();
-    };
-    anel(cg, 22, 0.35 + 0.35 * L, 14);
-    anel(cg, 8, 0.55 + 0.3 * L, 4);
-    if (MODE === 'pensando') { const a = f * 0.9; anel('#FF3048', 5, 0.7, 3, a, a + 2.4, 2); anel('#3050FF', 6, 0.7, 4, a + 3.1, a + 5.4, -2); }
-    if (MODE === 'falando') anel('#FF6A2A', 12, 0.35 + 0.3 * L, 8, Math.PI * 0.1, Math.PI * 0.9);   // mais quente embaixo
-    anel(PAL.fio, 3.2, 0.85 + 0.15 * L, 1.2);
-    // 4) granulado por cima (fixo)
-    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
-    ctx.drawImage(this.gr, 0, 0);
-  }
-  renderVals() {
-    return { cvRef: (el) => { this.el = el; if (el) { this.draw(); this.start(); } } };
-  }
-}
-
-const cvbox=$('#cvbox'),LAY=$$('#cvbox .scr'),ORBS=[new EcoOuv(),new EcoPen(),new EcoFal()];
-const fitCv=()=>{const s=cvbox.clientWidth/640;LAY.forEach(l=>l.style.transform=`scale(${s})`)};new ResizeObserver(fitCv).observe(cvbox);fitCv();
-let ecoVis=false,act=0;
-ORBS.forEach((o,k)=>{o.props={nivel:0.7,voz:'simulada',movimento:'sempre'};const p0=o.parado.bind(o);o.parado=()=>!ecoVis||act!==k||p0();o.renderVals().cvRef(LAY[k].querySelector('canvas'))});
-new IntersectionObserver(e=>{ecoVis=e[0].isIntersecting;if(ecoVis&&!ORBS[act].running)ORBS[act].start()}).observe(cvbox);
-const MODES=['ouvindo','pensando','falando'],LAB=['OUVINDO','PENSANDO','FALANDO'];
-const TXT=['Ouvindo…','Vendo a previsão…','Amanhã faz 25° em Caxias do Sul, com 10% de chance de chuva.'];
-const AUR=[['#3D5BFF','#7B4DFF','#D24BFF','#FF5FD0'],['#3050FF','#C040FF','#FF3060','#50C8FF'],['#FFC24A','#FF7A2A','#FF4F8A','#FFB347']];
-const sb=$$('#steps button'),cBg=$$('#convBg i'),cTxt=$('#convTxt'),cDev=$('#convDev');
-let ci=-1;
-const setConv=i=>{if(i===ci)return;ci=i;act=i;LAY.forEach((l,k)=>l.style.opacity=k===i?1:0);if(!ORBS[i].running)ORBS[i].start();
- sb.forEach((b,k)=>b.setAttribute('aria-pressed',k===i));cBg.forEach((b,k)=>b.classList.toggle('on',k===i));{const alt=!cDev.classList.contains('alt'),p=alt?'b':'a';AUR[i].forEach((c,k)=>cDev.style.setProperty(`--${p}${k+1}`,c));cDev.classList.toggle('alt',alt)}cTxt.textContent=TXT[i]};
-setConv(0);
-/* as telas da placa sempre animam (também com "reduzir movimento" ligado no sistema): a conversa troca de estado sozinha */
-let convVis=false,cHold=false;new IntersectionObserver(e=>{convVis=e[0].isIntersecting}).observe($('.cv-stage'));
-setInterval(()=>{if(convVis&&!cHold)setConv((ci+1)%3)},3600);
-
-/* ---------- clima ---------- */
-const GR=(a,b,c,d,x='78%')=>`radial-gradient(95% 75% at ${x} 60%,${a} 0,${b} 18%,${c} 38%,${d} 62%,transparent 85%)`;
-const CL=[
- {h:'05:40',n:'Madrugada',w:'17°, céu limpo',k:'limpo',bg:GR('rgba(232,234,229,.35)','rgba(76,126,220,.45)','rgba(40,89,194,.35)','rgba(24,54,135,.25)')},
- {h:'07:10',n:'Manhã',w:'26°, ensolarado',k:'limpo',bg:GR('rgba(248,203,208,.5)','rgba(156,109,159,.42)','rgba(76,126,220,.3)','rgba(24,54,135,.2)')},
- {h:'12:30',n:'Meio-dia',w:'24°, parcialmente nublado',k:'nuvens',bg:GR('rgba(140,180,240,.5)','rgba(76,126,220,.45)','rgba(40,89,194,.32)','rgba(24,54,135,.2)')},
- {h:'15:20',n:'Tarde nublada',w:'23°, nublado',k:'nuvens',bg:GR('rgba(130,145,190,.4)','rgba(70,86,140,.35)','rgba(40,52,95,.3)','rgba(20,26,50,.2)')},
- {h:'16:40',n:'Chuva',w:'18°, chuva',k:'chuva',bg:GR('rgba(76,126,220,.4)','rgba(40,89,194,.35)','rgba(24,54,135,.3)','rgba(12,18,40,.2)')},
- {h:'17:30',n:'Tempestade',w:'19°, tempestade',k:'tempestade',bg:GR('rgba(169,80,183,.4)','rgba(105,71,129,.35)','rgba(64,46,102,.3)','rgba(20,12,36,.2)')},
- {h:'19:45',n:'Anoitecer',w:'19°, nublado',k:'nuvens',bg:GR('rgba(246,50,55,.35)','rgba(142,59,220,.38)','rgba(118,30,245,.25)','rgba(30,10,60,.2)')},
- {h:'21:10',n:'Noite de chuva',w:'16°, chuva',k:'chuva',bg:GR('rgba(40,89,194,.38)','rgba(24,54,135,.3)','rgba(14,26,70,.25)','rgba(8,10,25,.2)')},
- {h:'23:20',n:'Tempestade à noite',w:'16°, tempestade',k:'tempestade',bg:GR('rgba(199,173,250,.3)','rgba(169,80,183,.3)','rgba(75,11,107,.28)','rgba(20,4,30,.2)')}
-];
-const WX=[['limpo','Céu limpo'],['nuvens','Nuvens'],['chuva','Chuva'],['tempestade','Tempestade']];
-const cB=$('#climaBg');
-cB.innerHTML=CL.map(c=>`<i style="background:${c.bg}"></i>`).join('');
-const bgI=[...cB.children];
-/* timelapse: a tela inicial Eco de verdade, com a hora, o sol ou a lua, as nuvens e a chuva andando junto com a rolagem */
-const NOME=['Céu limpo','Ensolarado','Parcialmente nublado','Nublado','Chuva','Tempestade','Nublado','Chuva','Tempestade'];
-class EcoHome extends DCLogic {
-  // PADRÃO ECO v9 — a v8 com gotas menores (as grandes têm no máximo 10 px, 5 na placa), a chuva de néon da v6
-  // de volta dentro da esfera, e o tempo passando por todos como na v6. A janela molhada só aparece na chuva e na tempestade.
-  // (v8) — a tela vira uma janela molhada, como na foto: na chuva, o vidro embaça de leve e gotas de
-  // vários tamanhos grudam nele. Cada gota é uma lentinha que mostra a cena de cabeça para baixo (refração),
-  // com borda escura e brilho. Poucas gotas grandes, longe do relógio e dos textos; três escorrem devagar,
-  // param, voltam a descer e deixam um rastro com gotinhas. Quanto mais chuva, mais gotas aparecem.
-  // (v7) — a v6 com a chuva de vidro molhado: na chuva, gotas grudam na esfera (que é de vidro) e na tela,
-  // cada uma com a borda escura, o reflexo branco em cima e a luz refratada embaixo; duas escorrem devagar nas laterais,
-  // param, voltam a descer e deixam um rastro molhado. Quanto mais chuva, mais gotas aparecem.
-  // ---
-  // (v6) PADRÃO ECO v6 — o mesmo da v5, mas o tempo mora DENTRO da esfera, no estilo do Eco (como no clima):
-  // a esfera muda de cor (quente no sol, cinza no nublado, azul na chuva, violeta na tempestade), o anel acompanha a cor,
-  // faixas de névoa passam dentro dela, a chuva são pontinhos de néon caindo dentro dela e o raio acende a esfera.
-  // No fundo só ficam pontinhos de néon caindo devagar na chuva. Sem nuvens cinza no fundo.
-  // ---
-  // (v5) (Noite): o layout da v3, igual. O que muda é dentro dela:
-  // de dia o cometa vira um sol pequeno com rastro dourado; de noite, uma lua com rastro lilás e o céu cheio de estrelas.
-  // O tempo aparece no fundo: luz no pé da tela com a cor do tempo, nuvens passando na frente da esfera, chuva fina e
-  // o clarão do raio. O atalho Clima mostra o ícone e a temperatura do tempo. "Passar por todos" troca a cada 5 s (prévia).
-  // ---
-  // (base v3): fundo e esfera do Eco (esfera menor, respirando), com a órbita da tela
-  // inicial antiga: uma elipse pontilhada inclinada com um cometa rosa e uma lua pequena girando. O que passa
-  // atrás da esfera some atrás dela. Estrelas fixas piscando devagar.
-  icones() { return {"sol": "<svg width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#FFC27A\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"4\"></circle><path d=\"M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8\"></path></svg>", "parcial": "<svg width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#E4DEF6\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M8 3v1.5M3 8h1.5M4.5 4.5l1 1M11.5 4.5l-1 1\"></path><path d=\"M5.6 10.5A3.2 3.2 0 0 1 11 7.2\"></path><path d=\"M8.5 19h9a3.3 3.3 0 0 0 .4-6.6 5 5 0 0 0-9.6 1.3A2.7 2.7 0 0 0 8.5 19z\"></path></svg>", "nuvem": "<svg width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#E4DEF6\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7 18h10.5a4,4 0 0,0 .5-8 6,6 0 0,0-11.6 1.5A3.3 3.3 0 0 0 7 18z\"></path></svg>", "chuva": "<svg width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#E4DEF6\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7 15h10.5a4,4 0 0,0 .5-8 6,6 0 0,0-11.6 1.5A3.3 3.3 0 0 0 7 15z\"></path><path d=\"M9 18l-1 2.5M13 18l-1 2.5M17 18l-1 2.5\"></path></svg>", "raio": "<svg width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#E4DEF6\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M7 15h10.5a4,4 0 0,0 .5-8 6,6 0 0,0-11.6 1.5A3.3 3.3 0 0 0 7 15z\"></path><path d=\"M12.5 16l-2 3.5h3l-2 3.5\"></path></svg>", "lua": "<svg width=\"26\" height=\"26\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#E4DEF6\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M19.5 14.5A8 8 0 1 1 9.5 4.5a6.5 6.5 0 0 0 10 10z\"></path></svg>"}; }
-  periodo() { return 'Noite'; }
-  lista() { return ["Céu limpo", "Nublado", "Chuva", "Tempestade"]; }
-  // quanto de cada camada cada tempo tem: nuvem, nuvem escura, chuva, raio, brilho do sol/lua, cor do pé da tela, alfa
-  camadas(nome) {
-    const n = this.periodo() === 'Noite';
-    return ({
-      'Ensolarado':           { qu: 1, ci: 0, az: 0, vi: 0, nv: 0,    esc: 0,   ch: 0, ra: 0, as: 1,    cor: [255, 170, 95],  a: 0.20, temp: 26, ic: 'sol' },
-      'Parcialmente nublado': { qu: 0.5, ci: 0.35, az: 0, vi: 0, nv: 0.55, esc: 0,   ch: 0, ra: 0, as: 0.85, cor: [235, 160, 120], a: 0.16, temp: 24, ic: 'parcial' },
-      'Céu limpo':            { qu: 0, ci: 0, az: 0, vi: 0, nv: 0,    esc: 0,   ch: 0, ra: 0, as: 1,    cor: [70, 80, 200],   a: 0.20, temp: 17, ic: 'lua' },
-      'Nublado':              { qu: 0, ci: 0.85, az: 0, vi: 0, nv: 1,    esc: 0.1, ch: 0, ra: 0, as: 0.5,  cor: n ? [90, 95, 160] : [160, 155, 195], a: 0.16, temp: n ? 19 : 23, ic: 'nuvem' },
-      'Chuva':                { qu: 0, ci: 0.25, az: 1, vi: 0, nv: 1,    esc: 0.6, ch: 1, ra: 0, as: 0.3,  cor: [70, 115, 200],  a: 0.20, temp: n ? 16 : 18, ic: 'chuva' },
-      'Tempestade':           { qu: 0, ci: 0.15, az: 0.35, vi: 1, nv: 1,    esc: 1,   ch: 1, ra: 1, as: 0.25, cor: [110, 70, 185],  a: 0.22, temp: n ? 16 : 19, ic: 'raio' },
-    })[nome];
-  }
-  // tempo de agora e a mistura com o anterior (troca suave de 1 s)
-  estado(t) {
-    const L = this.lista(), escolha = this.props.tempo ?? 'Passar por todos';
-    if (escolha !== 'Passar por todos' && L.includes(escolha)) { const c = this.camadas(escolha); return { nome: escolha, c, ...c }; }
-    const i = Math.floor(t / 5) % L.length, j = (i + L.length - 1) % L.length;
-    const u = Math.min(1, (t % 5) / 1), k = u * u * (3 - 2 * u);
-    const A = this.camadas(L[j]), B = this.camadas(L[i]), m = {};
-    ['nv', 'esc', 'ch', 'ra', 'as', 'a', 'qu', 'ci', 'az', 'vi'].forEach((q) => { m[q] = A[q] + (B[q] - A[q]) * (t < 5 && i === 0 ? 1 : k); });
-    const kk = t < 5 && i === 0 ? 1 : k;
-    m.cor = A.cor.map((v, q) => Math.round(v + (B.cor[q] - v) * kk));
-    return { nome: L[i], c: B, ...m };
-  }
-  // atualiza o atalho Clima e a etiqueta de prévia quando o tempo muda
-  rotulos(e) {
-    if (e.nome === this.ultimo) return;
-    this.ultimo = e.nome;
-    const nome = e.nome === 'Céu limpo' ? 'Céu limpo' : e.nome;
-    const ic = this.periodo() === 'Noite' && e.c.ic === 'parcial' ? 'nuvem' : e.c.ic;
-    if (this.subEl) this.subEl.textContent = `${e.c.temp}° · ${nome}`;
-    if (this.icEl) this.icEl.innerHTML = this.icones()[ic];
-    if (this.prevEl) this.prevEl.textContent = `Prévia · ${this.periodo()} · ${nome}`;
-  }
-  parado() { return (this.props.movimento ?? 'sempre') === 'sistema' && this.mq && this.mq.matches; }
-  start() {
-    if (this.running) return;
-    this.running = true;
-    if (this.t0 == null) this.t0 = performance.now();
-    this.mq = this.mq || window.matchMedia('(prefers-reduced-motion: reduce)');
-    const loop = () => { this.draw(); if (!this.parado()) this.raf = requestAnimationFrame(loop); else this.running = false; };
-    loop();
-  }
-  componentDidMount() { this.start(); }
-  componentDidUpdate() { if (!this.running) this.start(); }
-  componentWillUnmount() { cancelAnimationFrame(this.raf); this.running = false; }
-  init() {
-    if (this.ok) return;
-    this.ok = true;
-    const W = 640, H = 480, cx = 320, cy = 118, R = 54, TAU = Math.PI * 2;
-    let s = 23; const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
-    const bg = document.createElement('canvas'); bg.width = W; bg.height = H;
-    const b = bg.getContext('2d');
-    b.fillStyle = '#020103'; b.fillRect(0, 0, W, H);
-    const luz = (x, y, r, cor, a) => {
-      const g = b.createRadialGradient(x, y, 0, x, y, r);
-      g.addColorStop(0, `rgba(${cor},${a})`); g.addColorStop(1, `rgba(${cor},0)`);
-      b.fillStyle = g; b.fillRect(0, 0, W, H);
-    };
-    luz(cx, cy + 60, 340, '80,55,170', 0.30);
-    luz(90, 70, 260, '40,70,200', 0.13);
-    luz(580, 420, 300, '160,60,150', 0.11);
-    const v = b.createRadialGradient(320, 240, 180, 320, 240, 430);
-    v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,0.6)');
-    b.fillStyle = v; b.fillRect(0, 0, W, H);
-    this.bg = bg;
-    const S = 2 * R + 40, c0 = S / 2;
-    const e = document.createElement('canvas'); e.width = S; e.height = S;
-    const o = e.getContext('2d');
-    const blob = (x, y, r, cor, a) => {
-      const g = o.createRadialGradient(x, y, 0, x, y, r);
-      g.addColorStop(0, `rgba(${cor},${a})`); g.addColorStop(1, `rgba(${cor},0)`);
-      o.fillStyle = g; o.fillRect(x - r, y - r, r * 2, r * 2);
-    };
-    o.save(); o.beginPath(); o.arc(c0, c0, R, 0, TAU); o.clip();
-    const lg = o.createLinearGradient(c0, c0 - R, c0, c0 + R);
-    lg.addColorStop(0, '#020008'); lg.addColorStop(0.28, '#05061a'); lg.addColorStop(0.45, '#0b1f6a');
-    lg.addColorStop(0.58, '#1f5fe0'); lg.addColorStop(0.7, '#8fbff2'); lg.addColorStop(0.82, '#d6b8f0'); lg.addColorStop(1, '#ffd2dc');
-    o.fillStyle = lg; o.fillRect(0, 0, S, S);
-    o.globalCompositeOperation = 'lighter';
-    blob(c0 + R * 0.42, c0 - R * 0.25, R * 0.55, '255,255,255', 0.55);
-    blob(c0 - R * 0.45, c0 - R * 0.05, R * 0.55, '60,90,255', 0.55);
-    blob(c0 - R * 0.2, c0 + R * 0.45, R * 0.5, '255,60,170', 0.35);
-    blob(c0 + R * 0.35, c0 + R * 0.5, R * 0.45, '255,150,120', 0.25);
-    o.globalCompositeOperation = 'source-over';
-    const eg = o.createRadialGradient(c0 - R * 0.05, c0 - R * 0.22, 0, c0, c0 - R * 0.2, R * 0.6);
-    eg.addColorStop(0, 'rgba(3,2,8,0.7)'); eg.addColorStop(1, 'rgba(3,2,8,0)');
-    o.fillStyle = eg; o.fillRect(0, 0, S, S);
-    o.restore();
-    const e2 = document.createElement('canvas'); e2.width = S; e2.height = S;
-    const o2 = e2.getContext('2d'); o2.filter = 'blur(4px)'; o2.drawImage(e, 0, 0);
-    this.esf = e2; this.S = S;
-    const g = document.createElement('canvas'); g.width = W; g.height = H;
-    const gc = g.getContext('2d'), d = gc.createImageData(W, H);
-    for (let i = 0; i < d.data.length; i += 4) { const q = rnd() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = q; d.data[i + 3] = 14; }
-    gc.putImageData(d, 0, 0); this.gr = g;
-    const nv = document.createElement('canvas'); nv.width = 200; nv.height = 110;
-    const nc = nv.getContext('2d'); nc.filter = 'blur(12px)'; nc.fillStyle = '#FFFFFF';
-    [[62, 68, 30], [100, 50, 40], [140, 66, 30], [100, 76, 36]].forEach(([x, y, r]) => { nc.beginPath(); nc.arc(x, y, r, 0, TAU); nc.fill(); });
-    this.nuv = nv;
-    this.nvs = [];
-    for (let i = 0; i < 7; i++) this.nvs.push([rnd() * 900, 30 + rnd() * 280, 0.8 + rnd() * 0.8, 5 + rnd() * 9]);
-    // gota no vidro: sprite de 48 px (raio 20), desenhada em vários tamanhos
-    const gs = document.createElement('canvas'); gs.width = 48; gs.height = 48;
-    const gx = gs.getContext('2d'), G = 24, GR = 20;
-    let rg = gx.createRadialGradient(G, G + GR * 0.25, 0, G, G, GR);
-    rg.addColorStop(0, 'rgba(225,238,255,0.55)'); rg.addColorStop(0.55, 'rgba(140,170,220,0.22)'); rg.addColorStop(0.85, 'rgba(20,32,60,0.45)'); rg.addColorStop(1, 'rgba(4,8,20,0.75)');
-    gx.fillStyle = rg; gx.beginPath(); gx.arc(G, G, GR, 0, TAU); gx.fill();
-    gx.strokeStyle = 'rgba(235,245,255,0.55)'; gx.lineWidth = 2.4;                 // luz refratada embaixo
-    gx.beginPath(); gx.arc(G, G, GR - 3, Math.PI * 0.2, Math.PI * 0.8); gx.stroke();
-    rg = gx.createRadialGradient(G - 7, G - 8, 0, G - 7, G - 8, 6);                 // reflexo em cima
-    rg.addColorStop(0, 'rgba(255,255,255,1)'); rg.addColorStop(1, 'rgba(255,255,255,0)');
-    gx.fillStyle = rg; gx.beginPath(); gx.arc(G - 7, G - 8, 6, 0, TAU); gx.fill();
-    this.gs = gs;
-    // v8: janela molhada. A cena de cada quadro é copiada aqui para as gotas mostrarem ela invertida.
-    this.cena = document.createElement('canvas'); this.cena.width = 640; this.cena.height = 480;
-    // aro da gota: borda escura, luz refratada embaixo e reflexo em cima (sprite 64 px, raio 28)
-    const ar = document.createElement('canvas'); ar.width = 64; ar.height = 64;
-    const ax = ar.getContext('2d'), A0 = 32, AR = 28;
-    let ag = ax.createRadialGradient(A0, A0 - 3, AR * 0.45, A0, A0, AR);
-    ag.addColorStop(0, 'rgba(0,0,0,0)'); ag.addColorStop(0.7, 'rgba(6,8,22,0.18)'); ag.addColorStop(0.92, 'rgba(2,3,12,0.7)'); ag.addColorStop(1, 'rgba(2,3,12,0)');
-    ax.fillStyle = ag; ax.beginPath(); ax.arc(A0, A0, AR, 0, TAU); ax.fill();
-    ax.strokeStyle = 'rgba(225,235,255,0.6)'; ax.lineWidth = 2.2;
-    ax.beginPath(); ax.arc(A0, A0, AR - 4, Math.PI * 0.18, Math.PI * 0.82); ax.stroke();
-    ag = ax.createRadialGradient(A0 - 9, A0 - 11, 0, A0 - 9, A0 - 11, 7);
-    ag.addColorStop(0, 'rgba(255,255,255,0.95)'); ag.addColorStop(1, 'rgba(255,255,255,0)');
-    ax.fillStyle = ag; ax.beginPath(); ax.arc(A0 - 9, A0 - 11, 7, 0, TAU); ax.fill();
-    this.aro = ar;
-    // gotas paradas [x, y, raio, achatamento, opacidade]. Grandes não ficam atrás do relógio, da data
-    // nem dos textos dos atalhos (o vidro dos atalhos pode ter gota).
-    const ok = (x, y, r) => {
-      if (x > 120 - r && x < 520 + r && y > 168 - r && y < 326 + r) return false;
-      if (y > 360 - r && y < 442 + r && [128, 320, 512].some((c) => Math.abs(x - c) < 78 + r)) return false;
-      return x > r && x < 640 - r && y > r && y < 480 - r;
-    };
-    this.vg = [[302, 94, 5.5, 1.06, 0.95], [338, 132, 4.5, 1.1, 0.9], [314, 146, 3, 1.05, 0.85], [346, 98, 2.5, 1, 0.8]];   // umas na esfera
-    [[5, 7, 10], [12, 4.5, 6.5], [30, 2, 3.5]].forEach(([n, r0, r1]) => {
-      for (let c = 0, k2 = 0; c < n && k2 < 3000; k2++) {
-        const x = rnd() * 640, y = rnd() * 480, r = r0 + rnd() * (r1 - r0);
-        if (!ok(x, y, r)) continue;
-        if (this.vg.some(([px, py, pr]) => Math.hypot(px - x, py - y) < pr + r + 26)) continue;
-        this.vg.push([x, y, r, 1 + rnd() * 0.14, 0.75 + rnd() * 0.25]); c++;
-      }
-    });
-    for (let i = this.vg.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [this.vg[i], this.vg[j]] = [this.vg[j], this.vg[i]]; }
-    // gotinhas de vapor, bem pequenas, em qualquer lugar
-    this.vp = [];
-    for (let i = 0; i < 60; i++) this.vp.push([rnd() * 640, rnd() * 480, 0.9 + rnd() * 1.4, rnd()]);
-    // gotas que escorrem: [x, raio, velocidade, fase] (laterais e meio de baixo, fora dos textos)
-    this.ve = [[34, 6.5, 16, 0.3], [604, 5.5, 13, 4.1], [222, 4.5, 11, 7.7]];
-    this.gotas = [];
-    for (let i = 0; i < 110; i++) this.gotas.push([rnd() * 760, rnd(), 0.6 + rnd() * 0.6]);
-    // estrelas: fora do relógio e dos atalhos
-    this.st = [];
-    while (this.st.length < 34) {
-      const x = rnd() * W, y = rnd() * 330;
-      if (y > 178 && y < 330 && x > 150 && x < 490) continue;
-      if (Math.hypot(x - cx, (y - cy) * 1.6) < 150) continue;
-      this.st.push([x, y, rnd(), rnd() < 0.15]);
-    }
-  }
-  // ponto da órbita: elipse rx x ry, inclinada rot; devolve x, y e se está na frente (embaixo) da esfera
-  orb(th, rx, ry, rot) {
-    const x = Math.cos(th) * rx, y = Math.sin(th) * ry;
-    return [320 + x * Math.cos(rot) - y * Math.sin(rot), 118 + x * Math.sin(rot) + y * Math.cos(rot), Math.sin(th) > 0];
-  }
-  draw() {
-    const el = this.el; if (!el) return;
-    if (this.t0 == null) this.t0 = performance.now();
-    this.init();
-    const t = this.parado() ? 2.2 : (performance.now() - this.t0) / 1000;
-    const cx = 320, cy = 118, R = 54, TAU = Math.PI * 2;
-    const resp = 0.5 - 0.5 * Math.cos(t * TAU / 6);
-    const k = 0.97 + 0.05 * resp;
-    const ctx = el.getContext('2d');
-    ctx.globalCompositeOperation = 'source-over'; ctx.filter = 'none'; ctx.globalAlpha = 1;
-    ctx.drawImage(this.bg, 0, 0);
-    const E = this.estado(t); this.rotulos(E);
-    const noite = this.periodo() === 'Noite';
-    const ft = t % 4.5, clarao = E.ra * (ft < 0.08 ? 1 : ft > 0.16 && ft < 0.26 ? 0.6 : 0);
-    // pé da tela com a cor do tempo (e um céu um pouco mais claro de dia)
-    const pg = ctx.createLinearGradient(0, 200, 0, 480);
-    pg.addColorStop(0, `rgba(${E.cor},0)`); pg.addColorStop(1, `rgba(${E.cor},${E.a + 0.2 * clarao})`);
-    ctx.fillStyle = pg; ctx.fillRect(0, 200, 640, 280);
-    if (!noite) {
-      const dg = ctx.createRadialGradient(320, 0, 0, 320, 0, 420);
-      dg.addColorStop(0, `rgba(110,140,255,${0.14 * E.as})`); dg.addColorStop(1, 'rgba(110,140,255,0)');
-      ctx.fillStyle = dg; ctx.fillRect(0, 0, 640, 420);
-    }
-    if (clarao) { ctx.fillStyle = `rgba(190,170,255,${0.10 * clarao})`; ctx.fillRect(0, 0, 640, 480); }
-    // de noite o céu fica cheio de estrelas; de dia elas quase somem; nuvens e chuva tapam
-    this.estrela = (noite ? 1 : 0.3) * (1 - 0.5 * E.nv);
-    // estrelas piscando
-    ctx.fillStyle = '#FFFFFF';
-    this.st.forEach(([x, y, q, cruz]) => {
-      ctx.globalAlpha = (0.18 + 0.5 * (0.5 + 0.5 * Math.sin(t * (0.6 + q) + q * 20))) * this.estrela;
-      if (cruz) { ctx.fillRect(x - 4, y - 0.6, 8, 1.2); ctx.fillRect(x - 0.6, y - 4, 1.2, 8); }
-      else ctx.fillRect(x - 0.8, y - 0.8, 1.6, 1.6);
-    });
-    ctx.globalAlpha = 1;
-    // órbitas: pontilhado (metade de trás agora, metade da frente depois da esfera)
-    const O1 = [128, 30, -0.2], O2 = [176, 44, 0.16];
-    const pontilhado = (O, frente, a) => {
-      ctx.fillStyle = '#D8CCFF';
-      for (let i = 0; i < 120; i++) {
-        const [x, y, f] = this.orb(i / 120 * TAU, ...O);
-        if (f !== frente) continue;
-        ctx.globalAlpha = a * (f ? 1 : 0.55); ctx.fillRect(x - 0.9, y - 0.9, 1.8, 1.8);
-      }
-      ctx.globalAlpha = 1;
-    };
-    const th1 = t * 0.55, th2 = -t * 0.22 + 2.2;
-    // o corpo da órbita: sol (dia) ou lua (noite), com rastro; fica mais apagado quando o tempo fecha
-    const cometa = (frente) => {
-      const [hx, hy, f] = this.orb(th1, ...O1);
-      if (f !== frente) return;
-      const vis = 0.35 + 0.65 * E.as;
-      const rastro = noite ? '#B7A8FF' : '#FFB45F';
-      ctx.globalCompositeOperation = 'lighter';
-      for (let j = 18; j >= 0; j--) {
-        const [x, y] = this.orb(th1 - j * 0.035, ...O1), w = 1 - j / 19;
-        ctx.globalAlpha = 0.42 * w * w * vis; ctx.fillStyle = rastro;
-        ctx.beginPath(); ctx.arc(x, y, 1.5 + 4 * w, 0, TAU); ctx.fill();
-      }
-      const R2 = noite ? 22 : 30;
-      const dg = ctx.createRadialGradient(hx, hy, 0, hx, hy, R2);
-      if (noite) { dg.addColorStop(0, 'rgba(210,200,255,.55)'); dg.addColorStop(1, 'rgba(180,160,255,0)'); }
-      else { dg.addColorStop(0, 'rgba(255,250,235,1)'); dg.addColorStop(0.22, 'rgba(255,210,120,.85)'); dg.addColorStop(0.5, 'rgba(255,150,70,.3)'); dg.addColorStop(1, 'rgba(255,140,60,0)'); }
-      ctx.globalAlpha = (f ? 1 : 0.6) * vis; ctx.fillStyle = dg; ctx.beginPath(); ctx.arc(hx, hy, R2, 0, TAU); ctx.fill();
-      ctx.globalCompositeOperation = 'source-over';
-      if (noite) {   // lua crescente
-        ctx.save(); ctx.globalAlpha = (f ? 1 : 0.6) * vis;
-        ctx.beginPath(); ctx.arc(hx, hy, 6.5, 0, TAU); ctx.arc(hx + 3.6, hy - 2.6, 5.6, 0, TAU, true);
-        ctx.fillStyle = '#F1EDFF'; ctx.fill('evenodd'); ctx.restore();
-      }
-      ctx.globalAlpha = 1;
-    };
-    const lua = (frente) => {
-      const [x, y, f] = this.orb(th2, ...O2);
-      if (f !== frente) return;
-      const lg = ctx.createRadialGradient(x - 2, y - 2, 0, x, y, 8);
-      lg.addColorStop(0, '#FFFFFF'); lg.addColorStop(1, '#B9B0E6');
-      const hg = ctx.createRadialGradient(x, y, 6, x, y, 18);
-      hg.addColorStop(0, 'rgba(200,190,255,.35)'); hg.addColorStop(1, 'rgba(200,190,255,0)');
-      ctx.globalAlpha = f ? 1 : 0.7;
-      ctx.fillStyle = hg; ctx.beginPath(); ctx.arc(x, y, 18, 0, TAU); ctx.fill();
-      ctx.fillStyle = lg; ctx.beginPath(); ctx.arc(x, y, 7, 0, TAU); ctx.fill();
-      ctx.globalAlpha = 1;
-    };
-    pontilhado(O1, false, 0.45);
-    cometa(false);
-    // esfera respirando + brilho
-    ctx.globalCompositeOperation = 'lighter';
-    const hg = ctx.createRadialGradient(cx, cy, R * 0.8, cx, cy, R * 2.4);
-    hg.addColorStop(0, `rgba(120,90,230,${0.12 + 0.10 * resp})`); hg.addColorStop(1, 'rgba(120,90,230,0)');
-    ctx.fillStyle = hg; ctx.fillRect(cx - R * 2.5, cy - R * 2.5, R * 5, R * 5);
-    ctx.globalCompositeOperation = 'source-over';
-    const S = this.S * k;
-    ctx.drawImage(this.esf, cx - S / 2, cy - S / 2, S, S);
-    // o tempo dentro da esfera
-    ctx.save();
-    ctx.beginPath(); ctx.arc(cx, cy, R * k - 0.5, 0, TAU); ctx.clip();
-    const tinge = (modo, cor, a) => { if (a < 0.01) return; ctx.globalCompositeOperation = modo; ctx.globalAlpha = a; ctx.fillStyle = cor; ctx.fillRect(cx - R * 1.2, cy - R * 1.2, R * 2.4, R * 2.4); };
-    tinge('saturation', '#808080', 0.75 * E.ci);           // nublado: tira a cor
-    tinge('soft-light', '#FFB070', 0.75 * E.qu);           // sol: esquenta
-    tinge('color', '#3F78E8', 0.55 * E.az);                // chuva: azul
-    tinge('color', '#7A48E0', 0.55 * E.vi);                // tempestade: violeta
-    ctx.globalAlpha = 1;
-    ctx.globalCompositeOperation = 'lighter';
-    if (E.qu > 0.01) {                                      // sol: brilho quente pulsando embaixo
-      const sg = ctx.createRadialGradient(cx + R * 0.15, cy + R * 0.55, 0, cx, cy + R * 0.5, R * 0.9);
-      sg.addColorStop(0, `rgba(255,190,110,${(0.35 + 0.15 * resp) * E.qu})`); sg.addColorStop(1, 'rgba(255,150,90,0)');
-      ctx.fillStyle = sg; ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
-    }
-    if (E.nv > 0.01) {                                      // névoa: 3 faixas macias atravessando a esfera
-      ctx.filter = 'blur(6px)';
-      for (let i = 0; i < 3; i++) {
-        const yy = cy - R * 0.45 + i * R * 0.42, xx = cx + Math.sin(t * (0.25 + i * 0.07) + i * 2) * R * 0.55;
-        ctx.globalAlpha = (0.16 + 0.06 * i) * E.nv;
-        ctx.fillStyle = noite ? '#9C98D6' : '#E8E4FA';
-        ctx.beginPath(); ctx.ellipse(xx, yy, R * 0.95, R * 0.13, 0, 0, TAU); ctx.fill();
-      }
-      ctx.filter = 'none';
-    }
-    if (E.ch > 0.01) {                                      // chuva: pontinhos de néon caindo dentro da esfera (da v6)
-      for (let i = 0; i < 26; i++) {
-        const [x0, y0, v] = this.gotas[i];
-        const x = cx - R + (x0 / 760) * R * 2, y = cy - R + ((y0 * R * 2 + t * 70 * v * (1 + 0.6 * E.ra)) % (R * 2));
-        for (let j = 0; j < 3; j++) {
-          ctx.globalAlpha = E.ch * (0.85 - j * 0.28); ctx.fillStyle = j ? '#6FA0FF' : '#E6F0FF';
-          ctx.beginPath(); ctx.arc(x - j * 0.8, y - j * 4.5, 1.3 - j * 0.3, 0, TAU); ctx.fill();
-        }
-      }
-    }
-    if (E.nv < 0.5 && noite) {                              // noite limpa: estrelinhas dentro da esfera
-      ctx.fillStyle = '#FFFFFF';
-      for (let i = 0; i < 9; i++) {
-        const [x0, y0, v] = this.gotas[40 + i];
-        ctx.globalAlpha = (1 - 2 * E.nv) * (0.3 + 0.6 * (0.5 + 0.5 * Math.sin(t * (1 + v) + i)));
-        ctx.fillRect(cx - R * 0.6 + (x0 / 760) * R * 1.2, cy - R * 0.7 + y0 * R * 0.6, 1.6, 1.6);
-      }
-    }
-    if (clarao > 0) {                                       // raio: a esfera acende por dentro
-      ctx.globalAlpha = 0.55 * clarao; ctx.fillStyle = '#E9E2FF'; ctx.fillRect(cx - R, cy - R, R * 2, R * 2);
-      if (clarao > 0.5) {
-        ctx.globalAlpha = 1; ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.moveTo(cx + 8, cy - R * 0.7); ctx.lineTo(cx - 4, cy - 4); ctx.lineTo(cx + 8, cy); ctx.lineTo(cx - 6, cy + R * 0.6); ctx.stroke();
-      }
-    }
-    ctx.restore();
-    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.filter = 'none';
-    let cg = '#7B4DFF';
-    if (ctx.createConicGradient) {
-      cg = ctx.createConicGradient(t * 0.15, cx, cy);
-      const hx = (s) => [1, 3, 5].map((q) => parseInt(s.slice(q, q + 2), 16));
-      const mx = (a, b, u) => a.map((v, q) => Math.round(v + (b[q] - v) * u));
-      const base = ['#3D5BFF', '#7B4DFF', '#D24BFF', '#FF5FD0'].map(hx);
-      const alvo = { qu: ['#FF9F45', '#FF6F61', '#FF5FB0', '#FFC36B'], ci: ['#8E8AB8', '#A9A3D1', '#C7C1E6', '#9C97C8'], az: ['#2F6BFF', '#4FB7FF', '#3D5BFF', '#8FD3FF'], vi: ['#6A3DFF', '#B04BFF', '#3D3DD9', '#D24BFF'] };
-      let cs = base;
-      ['ci', 'qu', 'az', 'vi'].forEach((q) => { const u = Math.min(1, E[q]); if (u > 0.01) cs = cs.map((c, i) => mx(c, hx(alvo[q][i]), u)); });
-      [...cs, cs[0]].forEach((c, i, a) => cg.addColorStop(i / (a.length - 1), `rgb(${c})`));
-    }
-    ctx.globalCompositeOperation = 'lighter';
-    const rr = R * k;
-    const anel = (cor, w, a, blur) => {
-      ctx.save(); ctx.filter = `blur(${blur}px)`;
-      ctx.beginPath(); ctx.arc(cx, cy, rr, 0, TAU); ctx.strokeStyle = cor; ctx.lineWidth = w; ctx.globalAlpha = Math.min(1, a); ctx.stroke();
-      ctx.restore();
-    };
-    anel(cg, 14, 0.22 + 0.12 * resp, 9);
-    anel(cg, 5, 0.40 + 0.15 * resp, 3);
-    anel('#F2E6FF', 2, 0.70 + 0.15 * resp + 0.3 * clarao, 1);
-    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
-    pontilhado(O1, true, 0.6);
-    cometa(true);
-    if (E.ch > 0.01) this.janela(ctx, t, E.ch);
-    ctx.drawImage(this.gr, 0, 0);
-  }
-  // janela molhada: vidro embaçado de leve, vapor e gotas que funcionam como lentes
-  janela(ctx, t, ch) {
-    const TAU = Math.PI * 2, cz = this.cena.getContext('2d');
-    cz.globalCompositeOperation = 'copy'; cz.drawImage(this.el, 0, 0); cz.globalCompositeOperation = 'source-over';
-    ctx.save();
-    ctx.filter = `blur(${(1.4 * ch).toFixed(2)}px)`; ctx.drawImage(this.cena, 0, 0); ctx.filter = 'none';
-    ctx.fillStyle = `rgba(150,175,230,${0.05 * ch})`; ctx.fillRect(0, 0, 640, 480);
-    this.vp.forEach(([x, y, r, q], i) => {
-      if (i / this.vp.length > ch) return;
-      ctx.globalAlpha = 0.5 + 0.3 * q;
-      ctx.fillStyle = 'rgba(0,0,12,0.45)'; ctx.beginPath(); ctx.arc(x, y + r * 0.35, r, 0, TAU); ctx.fill();
-      ctx.fillStyle = 'rgba(205,220,255,0.55)'; ctx.beginPath(); ctx.arc(x, y, r * 0.8, 0, TAU); ctx.fill();
-    });
-    const lente = (x, y, r, ry, a) => {
-      ctx.save(); ctx.globalAlpha = a;
-      ctx.beginPath(); ctx.ellipse(x, y, r, r * ry, 0, 0, TAU); ctx.clip();
-      ctx.fillStyle = 'rgba(30,40,70,0.35)'; ctx.fillRect(x - r, y - r * ry, r * 2, r * 2 * ry);
-      ctx.translate(x, y); ctx.scale(-0.3, -0.3 / ry); ctx.drawImage(this.cena, -x, -y);
-      ctx.restore();
-      ctx.globalAlpha = a; ctx.drawImage(this.aro, x - r * 1.143, y - r * ry * 1.143, r * 2.286, r * ry * 2.286);
-    };
-    this.vg.forEach(([x, y, r, ry, a], i) => { if (i / this.vg.length <= ch) lente(x, y, r, ry, a * Math.min(1, ch * 1.5)); });
-    this.ve.forEach(([x0, r, v, ph]) => {
-      const andou = v * (t + ph * 3 + Math.sin(t * 1.2 + ph) / 1.2);       // velocidade 1 + cos: desce, quase para, desce
-      const y = (ph * 60 + andou) % 620 - 60, x = x0 + Math.sin(y * 0.025 + ph) * 4;
-      const tg = ctx.createLinearGradient(0, y - 110, 0, y);
-      tg.addColorStop(0, 'rgba(190,210,255,0)'); tg.addColorStop(1, 'rgba(190,210,255,0.2)');
-      ctx.globalAlpha = ch; ctx.strokeStyle = tg; ctx.lineWidth = r * 0.8; ctx.lineCap = 'round';
-      ctx.beginPath();
-      for (let s = 0; s <= 10; s++) { const yy = y - 110 + s * 11; const xx = x0 + Math.sin(yy * 0.025 + ph) * 4; s ? ctx.lineTo(xx, yy) : ctx.moveTo(xx, yy); }
-      ctx.stroke();
-      for (let j = 1; j <= 5; j++) {                                        // gotinhas que ficam no rastro
-        const yy = y - j * 18, xx = x0 + Math.sin(yy * 0.025 + ph) * 4 + (j % 2 ? 2 : -2);
-        lente(xx, yy, r * (0.36 - j * 0.04), 1, ch * (1 - j * 0.15));
-      }
-      lente(x, y, r, 1.15, ch);
-    });
-    ctx.restore();
-    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; ctx.filter = 'none';
-  }
-  renderVals() {
-    this.ultimo = null;
-    return {
-      cvRef: (el) => { this.el = el; if (el) { this.draw(); this.start(); } },
-      icRef: (el) => { this.icEl = el; this.ultimo = null; },
-      subRef: (el) => { this.subEl = el; this.ultimo = null; },
-      prevRef: (el) => { this.prevEl = el; this.ultimo = null; },
-    };
-  }
-}
-
-class Lapse extends EcoHome{
- periodo(){return this.per||'Noite'}
- estado(t){const P=this.pos||0,i=Math.floor(P)%9,j=(i+1)%9,u=P-i,k=u*u*(3-2*u);
-  const A=this.camadas(NOME[i]),B=this.camadas(NOME[j]),m={};
-  ['nv','esc','ch','ra','as','a','qu','ci','az','vi'].forEach(q=>{m[q]=A[q]+(B[q]-A[q])*k});
-  m.cor=A.cor.map((v,q)=>Math.round(v+(B.cor[q]-v)*k));const n=k<.5?i:j;return{nome:NOME[n],c:k<.5?A:B,...m}}
-}
-const lapse=new Lapse();lapse.props={movimento:'sempre'};
-const lcv=$('#lapseCv'),lclk=$('#lapseClk'),sbx=$('#scrbox'),scr=sbx.querySelector('.scr');
-const fit=()=>{scr.style.transform=`scale(${sbx.clientWidth/640})`};new ResizeObserver(fit).observe(sbx);fit();
-let lpVis=false;new IntersectionObserver(e=>{lpVis=e[0].isIntersecting;if(lpVis&&!lapse.running)lapse.start()}).observe(sbx);
-const lp0=lapse.parado.bind(lapse);lapse.parado=()=>!lpVis||lp0();
-const v=lapse.renderVals();v.icRef($('#lapseIc'));v.subRef($('#lapseSub'));
-const T0=performance.now();lapse.t0=T0;
-let li=-1;
-const PER=['Noite','Dia','Dia','Dia','Dia','Dia','Noite','Noite','Noite'];
-const clkEls=[$('#clk'),$('#clkCap')];
-const setPos=P=>{P=((P%9)+9)%9;const n=Math.round(P)%9;
- lapse.pos=P;lapse.per=PER[n];
- if(n!==li){li=n;const c=CL[n];lclk.textContent=c.h;
-  bgI.forEach((b,k)=>b.classList.toggle('on',k===n));
-  if(RM){clkEls[0].textContent=c.n;clkEls[1].textContent=c.h+' · '+c.w}
-  else{clkEls.forEach(e=>e.classList.add('swap'));setTimeout(()=>{clkEls[0].textContent=c.n;clkEls[1].textContent=c.h+' · '+c.w;clkEls.forEach(e=>e.classList.remove('swap'))},220)}}
- if(!lapse.running)lapse.draw()};
-lapse.renderVals().cvRef(lcv);v.icRef($('#lapseIc'));v.subRef($('#lapseSub'));
-setPos(0);
-/* prévia: cada cena fica alguns segundos e passa para a próxima numa transição suave (só com a seção na tela) */
-const HOLD=4.2,TR=1.4;let sc=0,acc=0,lt=performance.now();
-const lpTick=t=>{const dt=Math.min(.1,(t-lt)/1000);lt=t;
- if(lpVis){acc+=dt;if(acc>=HOLD+TR){acc=0;sc=(sc+1)%9}
-  const u=Math.max(0,(acc-HOLD)/TR);setPos(sc+u)}
- requestAnimationFrame(lpTick)};requestAnimationFrame(lpTick);
-
-/* ---------- música ---------- */
-const mb=$$('#musSeg button'),mI=$('#musDev .live.fade');
-mb.forEach(b=>b.addEventListener('click',()=>{mb.forEach(x=>x.setAttribute('aria-pressed',x===b));mI.classList.toggle('on',b.dataset.i==='1');wakeAll();$('#musDev').style.setProperty('--glow',b.dataset.i==='1'?'rgba(68,64,236,.7)':'rgba(239,45,104,.7)')}));
-
-/* ---------- ajustes ---------- */
-const AJ=[['abertura','Abertura','Aparece enquanto ela conecta o Wi-Fi e carrega o clima e a agenda.'],['wifi','Redes Wi-Fi','Lista as redes por perto, com sinal e cadeado.'],['senha','Senha','Digite no teclado da tela. A Voyager guarda a senha só nela.'],['conectando','Conectando','A esfera gira até a rede responder.'],['config','Configurações','Ajuste o volume da voz e da música, o tema e a cidade do clima.'],['micro','Microfone','Desligue a escuta quando quiser silêncio.'],['diag','Diagnóstico','Mostra a memória, a temperatura do chip, o IP e há quanto tempo ela está ligada.']];
-const sp=$('#strip');
-const LV={abertura:'carreg_hz',wifi:'wifi',senha:'senha',conectando:'conectando',config:'config',micro:'micro',diag:'diag'};
-sp.innerHTML=AJ.map(([f,t,d])=>`<figure><div class="dev"><div class="live" data-src="telas/live/${LV[f]}.html" data-title="Tela ${t}"><img width="640" height="480" loading="lazy" src="telas/${f}.webp?v=2813" alt="Tela ${t}"></div></div><figcaption><b>${t}</b>${d}</figcaption></figure>`).join('');
-const CF=[...sp.children],N=CF.length;let cfPos=0,cfT=0,cfCur=-1,cfRun=false;
-$('#cfDots').innerHTML=CF.map(()=>'<i></i>').join('');const cfDots=[...$('#cfDots').children];
-const cfDraw=()=>{CF.forEach((f,i)=>{const d=i-cfPos,a=Math.min(Math.abs(d),2.6);
-  f.style.transform=`translateX(calc(-50% + ${d*74}%)) scale(${1-Math.min(a,2)*.17})`;
-  f.style.filter=a<.02?'none':`blur(${Math.min(a,2)*4}px) brightness(${1-Math.min(a,2)*.32})`;
-  f.style.zIndex=100-Math.round(a*10);f.style.opacity=Math.abs(d)>2.4?0:1;f.style.pointerEvents=Math.abs(d)>2.4?'none':''});
- const c=Math.max(0,Math.min(N-1,Math.round(cfPos)));if(c!==cfCur){cfCur=c;CF.forEach((f,i)=>f.classList.toggle('cur',i===c));
-  $('#cfT').textContent=AJ[c][1];$('#cfD').textContent=AJ[c][2];cfDots.forEach((d,i)=>d.classList.toggle('on',i===c));try{wakeAll()}catch(e){}}};
-const cfTick=()=>{if(!isFinite(cfPos))cfPos=cfT;const k=cfT-cfPos;if(Math.abs(k)<.001){cfPos=cfT;cfRun=false;cfDraw();return}cfPos+=k*.12;cfDraw();requestAnimationFrame(cfTick)};
-const cfGo=t=>{if(!isFinite(t))return;cfT=Math.max(0,Math.min(N-1,t));if(RM){cfPos=cfT;cfDraw();return}if(!cfRun){cfRun=true;requestAnimationFrame(cfTick)}};
-cfDraw();
-$('#ajP').addEventListener('click',()=>cfGo(Math.round(cfT)-1));$('#ajN').addEventListener('click',()=>cfGo(Math.round(cfT)+1));
-sp.addEventListener('keydown',e=>{if(e.key==='ArrowRight'){cfGo(Math.round(cfT)+1);e.preventDefault()}if(e.key==='ArrowLeft'){cfGo(Math.round(cfT)-1);e.preventDefault()}});
-/* arrastar com o botão esquerdo do mouse (ou o dedo) passa as telas; um clique simples numa tela do lado traz ela para o meio,
-   e na tela do meio a metade direita avança e a esquerda volta */
-let cfDrag=null;
-sp.addEventListener('pointerdown',e=>{if(e.button!==0)return;const fw=CF[0].getBoundingClientRect().width||1;
- cfDrag={x:e.clientX,pos:cfPos,fw,moved:false,id:e.pointerId};sp.setPointerCapture(e.pointerId);sp.classList.add('drag')});
-sp.addEventListener('pointermove',e=>{if(!cfDrag||e.pointerId!==cfDrag.id)return;const dx=e.clientX-cfDrag.x;if(Math.abs(dx)>6)cfDrag.moved=true;
- if(!cfDrag.moved)return;cfPos=cfT=Math.max(-.3,Math.min(N-.7,cfDrag.pos-dx/(cfDrag.fw*.74)));cfDraw()});
-const cfEnd=e=>{if(!cfDrag||e.pointerId!==cfDrag.id)return;const d=cfDrag;cfDrag=null;sp.classList.remove('drag');
- if(d.moved){const dx=e.clientX-d.x;let t=Math.round(cfPos);if(t===Math.round(d.pos)&&Math.abs(dx)>d.fw*.12)t+=dx<0?1:-1;cfGo(t);return}
- if(e.type!=='pointerup')return;
- const el=document.elementFromPoint(e.clientX,e.clientY),f=el&&el.closest('.cf figure');if(!f)return;const i=CF.indexOf(f);
- if(i!==Math.round(cfT)){cfGo(i);return}const r=f.getBoundingClientRect();cfGo(e.clientX<r.left+r.width/2?(i===0?N-1:i-1):(i===N-1?0:i+1))};
-sp.addEventListener('pointerup',cfEnd);sp.addEventListener('pointercancel',cfEnd);
-sp.addEventListener('dragstart',e=>e.preventDefault());
-
-/* ---------- telas animadas: carregam quando chegam perto e só rodam enquanto aparecem ---------- */
-const LIVES=$$('.live');
-const liveOn=L=>L._vis&&!(L.classList.contains('fade')&&!L.classList.contains('on'))&&!(L.closest('.cf figure')&&!L.closest('.cf figure.cur'));
-const fitL=L=>{if(L._f&&!L.dataset.fill)L._f.style.transform=`scale(${L.clientWidth/640})`};
-const wake=L=>{if(L._raf&&liveOn(L)&&L._held.length)L._held.splice(0).forEach(cb=>L._raf(cb))};
-function wakeAll(){LIVES.forEach(wake)}
-const loadL=L=>{const f=document.createElement('iframe');f.src=L.dataset.src+'?movimento=sempre';f.title=L.dataset.title;f.tabIndex=-1;f.setAttribute('aria-hidden','true');f.setAttribute('scrolling','no');L.appendChild(f);L._f=f;fitL(L);
- f.addEventListener('load',()=>{try{const w=f.contentWindow,raf=w.requestAnimationFrame.bind(w);L._raf=raf;L._held=[];w.requestAnimationFrame=cb=>liveOn(L)?raf(cb):(L._held.push(cb),0)}catch(e){}L.classList.add('ready')})};
-{const lro=new ResizeObserver(es=>es.forEach(e=>fitL(e.target)));
- const lio=new IntersectionObserver(es=>es.forEach(e=>{const L=e.target;L._vis=e.isIntersecting;if(L._vis&&!L._f)loadL(L);wake(L)}),{rootMargin:'150px'});
- LIVES.forEach(L=>{lro.observe(L);lio.observe(L)})}
-
-/* ---------- uma página por vez (telas grandes): roda, teclado ou barra levam sempre a uma página inteira ---------- */
-{
- const PAGES=$$('.pg'),BIGQ=matchMedia('(min-width:900px) and (min-height:600px)');
- const topOf=i=>Math.round(PAGES[i].getBoundingClientRect().top+scrollY);
- const cur=()=>{const y=scrollY+innerHeight*.5;let k=0;PAGES.forEach((p,i)=>{if(topOf(i)<=y)k=i});return k};
- let lock=false,lastW=0,target=0;
- const goPage=i=>{i=Math.max(0,Math.min(PAGES.length-1,i));target=topOf(i);lock=true;window.scrollTo({top:target,behavior:RM?'auto':'smooth'});
-  const wait=()=>{if(Math.abs(scrollY-target)<2&&performance.now()-lastW>260){lock=false}else requestAnimationFrame(wait)};requestAnimationFrame(wait);setTimeout(()=>{lock=false},1600)};
- /* um gesto = uma página: a inércia do touchpad não pula páginas, só um novo gesto (depois de uma pausa) */
- addEventListener('wheel',e=>{if(!BIGQ.matches||e.ctrlKey)return;if(Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
-  e.preventDefault();const now=performance.now(),gap=now-lastW;lastW=now;if(lock||Math.abs(e.deltaY)<4)return;if(gap<140)return;goPage(cur()+(e.deltaY>0?1:-1))},{passive:false});
- addEventListener('keydown',e=>{if(!BIGQ.matches||e.defaultPrevented)return;const t=e.target;if(t.closest&&t.closest('input,textarea,select,.cf,[contenteditable]'))return;
-  const m={PageDown:1,ArrowDown:1,' ':e.shiftKey?-1:1,PageUp:-1,ArrowUp:-1}[e.key];
-  if(m){e.preventDefault();if(!lock)goPage(cur()+m)}else if(e.key==='Home'){e.preventDefault();goPage(0)}else if(e.key==='End'){e.preventDefault();goPage(PAGES.length-1)}});
- let st=0;addEventListener('scroll',()=>{if(!BIGQ.matches||lock)return;clearTimeout(st);st=setTimeout(()=>{if(!lock){const i=cur();if(Math.abs(scrollY-topOf(i))>2)goPage(i)}},220)},{passive:true});
-}
-
-/* ---------- menu ---------- */
-const mbt=$('#mb'),mm=$('#mm');
-const closeM=()=>{mm.hidden=true;mbt.setAttribute('aria-expanded','false')};
-mbt.addEventListener('click',()=>{const o=mm.hidden;mm.hidden=!o;mbt.setAttribute('aria-expanded',o)});
-mm.addEventListener('click',e=>{if(e.target.closest('a'))closeM()});
-addEventListener('keydown',e=>{if(e.key==='Escape')closeM()});
-const nl=$$('.ln a[href^="#"]');
-const so=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)nl.forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+e.target.id))}),{rootMargin:'-45% 0px -50% 0px'});
-nl.forEach(a=>{const s=$(a.getAttribute('href'));if(s)so.observe(s)});
-
-/* ---------- sem movimento: controles diretos ---------- */
-if(!MOTION){
- sb.forEach(b=>b.addEventListener('click',()=>{cHold=true;setConv(+b.dataset.i)}));
-} else {
- /* ---------- movimento: GSAP + ScrollTrigger + Lenis ---------- */
- G.registerPlugin(ST);
-const goY=y=>window.scrollTo({top:y,behavior:'smooth'});
-
- /* títulos palavra por palavra (o título inteiro continua no aria-label) */
- $$('h2[data-split]').forEach(h=>{const txt=h.textContent.trim();h.setAttribute('aria-label',txt);
-  h.innerHTML=txt.split(/\s+/).map(w=>`<span class="wd" aria-hidden="true"><span>${w}</span></span>`).join(' ');
-  G.from(h.querySelectorAll('.wd>span'),{yPercent:110,duration:1,ease:'expo.out',stagger:.07,scrollTrigger:{trigger:h,start:'top 85%',once:true}});
-  const lead=h.parentElement.querySelector('.lead');if(lead)G.from(lead,{opacity:0,y:18,duration:.9,ease:'expo.out',delay:.25,scrollTrigger:{trigger:h,start:'top 85%',once:true}})});
-
- /* abertura: o planeta sobe, a estrela nasce na borda, o texto entra em seguida */
- const tl=G.timeline({defaults:{ease:'expo.out'}});
- tl.to(S,{rise:0,duration:2.2},0).to(S,{flare:1,duration:1.6,ease:'power2.out'},.9)
-   .from('.h-in',{opacity:0,y:26,filter:'blur(8px)',duration:1.2,stagger:.1},.35).from('.hint',{opacity:0,duration:1},1.6);
- G.to(S,{drift:1,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:.6}});
- G.to('.hero .w',{y:-80,opacity:.2,ease:'none',scrollTrigger:{trigger:'.hero',start:'top top',end:'bottom top',scrub:.6}});
-
- /* conversa presa: a rolagem passa por ouvindo, pensando e falando */
- /* tela grande: as duas seções ficam presas e a rolagem conduz. Celular: nada preso, a rolagem passa o dia e a conversa anda sozinha. */
- const BIG='(min-width:900px) and (min-height:640px)';let cst=null,lst=null,cAuto=null;
- 
- const small=()=>!matchMedia(BIG).matches;
- sb.forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.i;cHold=true;setConv(i)}));
-
-
-
- /* faixa da música e anel do fim seguem a rolagem */
- G.fromTo('#vyBg .vy-arc,#vyBg .vy-arc2',{yPercent:6,rotate:-18},{yPercent:-6,rotate:-10,ease:'none',scrollTrigger:{trigger:'.voy',start:'top bottom',end:'bottom top',scrub:.8}});
- G.fromTo('#agRb',{xPercent:-8,rotate:-10},{xPercent:8,rotate:-2,ease:'none',scrollTrigger:{trigger:'.ag',start:'top bottom',end:'bottom top',scrub:.8}});
- G.fromTo('#ribbon',{xPercent:-12,rotate:10},{xPercent:10,rotate:26,ease:'none',scrollTrigger:{trigger:'.mus',start:'top bottom',end:'bottom top',scrub:.8}});
- const ringE=$('#ringE'),len=ringE.getTotalLength();ringE.style.strokeDasharray=len;
- G.fromTo(ringE,{strokeDashoffset:len},{strokeDashoffset:0,duration:1.4,ease:'expo.out',scrollTrigger:{trigger:'.cta',start:'top 60%',once:true}});
- G.from('.saturn .ball',{scale:.9,opacity:0,duration:1.2,ease:'expo.out',scrollTrigger:{trigger:'.cta',start:'top 60%',once:true}});
- G.from('.track li',{opacity:0,y:14,duration:.8,ease:'expo.out',stagger:.07,delay:.35,scrollTrigger:{trigger:'.cta',start:'top 60%',once:true}});
- G.from('.ag .planet',{yPercent:12,ease:'none',scrollTrigger:{trigger:'.ag',start:'top bottom',end:'bottom bottom',scrub:.8}});
-
- addEventListener('load',()=>ST.refresh());
- document.fonts&&document.fonts.ready.then(()=>ST.refresh());
-}
-}
-</script>
-<style id="ritmo">
-/* ritmo comum das páginas: o título sempre começa 52 px abaixo do menu e o conteúdo para pelo menos 112 px antes da borda de baixo */
-@media(min-width:900px) and (min-height:600px){
- .pg{padding-top:120px!important;padding-bottom:112px!important}
- .pg:not(.cards){display:flex!important;flex-direction:column;justify-content:flex-start!important;align-items:stretch!important}
- .pg:not(.cards)>*{flex:none}
- .pg .w{width:100%}
- .cards{align-content:center!important}
- .ag .w{text-align:center}.ag h2,.ag .lead{margin-left:auto;margin-right:auto}.ag .grid{margin-left:auto;margin-right:auto}
- .conv .w,.mus .w,.voy .w,.cl-stage .w{align-items:start!important}
- .mus .w>:last-child,.voy .w>:last-child{align-self:center}
- .cv-stage{min-height:0!important;height:auto!important;padding:0!important}
-}
-</style>
-<script>
-/* cada página ajusta o tamanho do conteúdo para caber entre as mesmas margens: 52 px abaixo do menu e 112 px acima da borda */
-{const mq=matchMedia('(min-width:900px) and (min-height:600px)');
-const kids=el=>[...el.children].filter(k=>{const p=getComputedStyle(k).position;return p!=='absolute'&&p!=='fixed'&&k.tagName!=='SCRIPT'&&k.tagName!=='STYLE'});
-function fit(){document.querySelectorAll('.pg').forEach(el=>{const ks=kids(el);ks.forEach(k=>k.style.zoom='');if(!mq.matches||!ks.length)return;
- const avail=el.clientHeight-120-112;let z=1;
- for(let n=0;n<3;n++){const r0=el.getBoundingClientRect();let t=1e9,b=-1e9;ks.forEach(k=>{const r=k.getBoundingClientRect();t=Math.min(t,r.top);b=Math.max(b,r.bottom)});
-  const h=b-t;if(h<=0)break;const nz=Math.max(.72,Math.min(1.12,z*avail/h));if(Math.abs(nz-z)<.004)break;z=nz;ks.forEach(k=>k.style.zoom=z)}});
- try{wakeAll()}catch(e){}}
-let ft;const go=()=>{clearTimeout(ft);ft=setTimeout(fit,120)};addEventListener('resize',go);addEventListener('load',fit);document.fonts&&document.fonts.ready.then(fit);setTimeout(fit,400)}
 </script>
 </body>
 </html>

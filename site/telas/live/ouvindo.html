@@ -1,0 +1,193 @@
+<!doctype html><html><head><script>/* no site, as telas da placa sempre animam */(()=>{const m=window.matchMedia.bind(window);window.matchMedia=q=>/reduced-motion/.test(q)?m("not all"):m(q)})()</script><meta charset="utf-8">
+<style>@font-face{font-family:"Space Grotesk";src:url(../../fonts/space-grotesk.woff2) format("woff2");font-weight:300 700}
+@font-face{font-family:"Inter";src:url(../../fonts/inter.woff2) format("woff2");font-weight:100 900}
+@font-face{font-family:"Sora";src:url(../../fonts/inter.woff2) format("woff2");font-weight:100 900}
+[data-ref=prevRef]{display:none!important}</style>
+
+
+<style>
+body{margin:0;background:#020103}
+</style>
+<script>
+class DCLogic{constructor(){this.props={};this.state={};}setState(s,cb){Object.assign(this.state,s);cb&&cb();}forceUpdate(){}}
+</script></head><body>
+<template id="T">
+<div style="width: 640px; height: 480px; position: relative; overflow: hidden; background: #020103; font-family: Sora, system-ui, sans-serif; color: #F3EEFB">
+<canvas data-ref="cvRef" width="640" height="480" style="position: absolute; inset: 0; width: 640px; height: 480px" role="img" aria-label="Esfera de vidro colorido com anel de néon azul e rosa; a voz sai da borda em pontinhos"></canvas>
+<p style="position: absolute; left: 0; right: 0; bottom: 22px; margin: 0; text-align: center; font-size: 20px; font-weight: 300; letter-spacing: 0.22em; color: #E4DBFF; opacity: 0.9">OUVINDO</p>
+</div>
+</template><div id="R"></div>
+<script>
+class Component extends DCLogic {
+  // PADRÃO VOYAGER, VARIANTE ECO: fundo escuro com luz suave e a mesma esfera de vidro colorido nos 3 estados.
+  // Cada estado muda apenas o ANEL: cores do néon + o que sai da borda.
+  parado() { return (this.props.movimento ?? 'sempre') === 'sistema' && this.mq && this.mq.matches; }
+  start() {
+    if (this.running) return;
+    this.running = true;
+    if (this.t0 == null) this.t0 = performance.now();
+    this.mq = this.mq || window.matchMedia('(prefers-reduced-motion: reduce)');
+    const loop = () => { this.draw(); if (!this.parado()) this.raf = requestAnimationFrame(loop); else this.running = false; };
+    loop();
+  }
+  componentDidMount() { this.start(); }
+  componentDidUpdate() { if (!this.running) this.start(); }
+  componentWillUnmount() { cancelAnimationFrame(this.raf); this.running = false; }
+  voz(t) {
+    const frase = (t % 5.2) < 3.9 ? 1 : 0;
+    const sil = Math.pow(Math.abs(Math.sin(t * 6.1) * Math.sin(t * 2.3 + 0.7)), 0.6);
+    return frase * (0.25 + 0.75 * sil);
+  }
+  init() {
+    if (this.ok) return;
+    this.ok = true; this.L = 0; this.fase = 0; this.last = performance.now();
+    const W = 640, H = 480, cx = 320, cy = 232, R = 108, TAU = Math.PI * 2;
+    let s = 23; const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+    // ---------- FUNDO PADRÃO: preto liso + vinheta ----------
+    const bg = document.createElement('canvas'); bg.width = W; bg.height = H;
+    const b = bg.getContext('2d');
+    b.fillStyle = '#020103'; b.fillRect(0, 0, W, H);
+    const luz = (x, y, r, cor, a) => {                                   // luz suave no fundo (fixa)
+      const g = b.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, `rgba(${cor},${a})`); g.addColorStop(1, `rgba(${cor},0)`);
+      b.fillStyle = g; b.fillRect(0, 0, W, H);
+    };
+    luz(cx, cy, 320, '80,55,170', 0.30);      // halo violeta atrás da esfera
+    luz(90, 70, 260, '40,70,200', 0.13);      // canto azul
+    luz(580, 420, 300, '160,60,150', 0.11);   // canto magenta
+    const v = b.createRadialGradient(cx, cy, 180, cx, cy, 430);
+    v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,0.6)');
+    b.fillStyle = v; b.fillRect(0, 0, W, H);
+    this.bg = bg;
+    // ---------- ESFERA PADRÃO: vidro com gradiente borrado multicolorido (fixo) ----------
+    const e = document.createElement('canvas'); e.width = W; e.height = H;
+    const o = e.getContext('2d');
+    const blob = (x, y, r, cor, a) => {
+      const g = o.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, `rgba(${cor},${a})`); g.addColorStop(1, `rgba(${cor},0)`);
+      o.fillStyle = g; o.fillRect(x - r, y - r, r * 2, r * 2);
+    };
+    o.save(); o.beginPath(); o.arc(cx, cy, R, 0, TAU); o.clip();
+    const lg = o.createLinearGradient(cx, cy - R, cx, cy + R);           // horizonte: escuro em cima, claro embaixo
+    lg.addColorStop(0, '#020008'); lg.addColorStop(0.28, '#05061a'); lg.addColorStop(0.45, '#0b1f6a');
+    lg.addColorStop(0.58, '#1f5fe0'); lg.addColorStop(0.7, '#8fbff2'); lg.addColorStop(0.82, '#d6b8f0'); lg.addColorStop(1, '#ffd2dc');
+    o.fillStyle = lg; o.fillRect(0, 0, W, H);
+    o.globalCompositeOperation = 'lighter';
+    blob(cx + R * 0.42, cy - R * 0.25, R * 0.55, '255,255,255', 0.55);   // reflexo branco (como no Pensando)
+    blob(cx - R * 0.45, cy - R * 0.05, R * 0.55, '60,90,255', 0.55);     // azul
+    blob(cx - R * 0.2, cy + R * 0.45, R * 0.5, '255,60,170', 0.35);      // magenta
+    blob(cx + R * 0.35, cy + R * 0.5, R * 0.45, '255,150,120', 0.25);    // pêssego
+    o.globalCompositeOperation = 'source-over';
+    const eg = o.createRadialGradient(cx - R * 0.05, cy - R * 0.22, 0, cx, cy - R * 0.2, R * 0.6);   // miolo escuro
+    eg.addColorStop(0, 'rgba(3,2,8,0.7)'); eg.addColorStop(1, 'rgba(3,2,8,0)');
+    o.fillStyle = eg; o.fillRect(0, 0, W, H);
+    o.restore();
+    const e2 = document.createElement('canvas'); e2.width = W; e2.height = H;   // o borrado do Eco
+    const o2 = e2.getContext('2d'); o2.filter = 'blur(7px)'; o2.drawImage(e, 0, 0);
+    this.esf = e2;
+    // ---------- GRANULADO (fixo) ----------
+    const g = document.createElement('canvas'); g.width = W; g.height = H;
+    const gc = g.getContext('2d'), d = gc.createImageData(W, H);
+    for (let i = 0; i < d.data.length; i += 4) { const q = rnd() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = q; d.data[i + 3] = 14; }
+    gc.putImageData(d, 0, 0); this.gr = g;
+    this.band = new Float32Array(14);
+    this.ph = Array.from({ length: 14 }, (_, i) => [1.1 + (i * 37 % 23) / 15, (i * 53 % 31) / 5]);
+  }
+  draw() {
+    const el = this.el; if (!el) return;
+    if (this.t0 == null) this.t0 = performance.now();
+    this.init();
+    const now = performance.now();
+    const dt = Math.min(0.05, (now - this.last) / 1000); this.last = now;
+    const t = this.parado() ? 2.0 : (now - this.t0) / 1000;
+    const MODE = 'ouvindo';
+    const cx = 320, cy = 232, R = 108, TAU = Math.PI * 2, ALC = 66;
+    // a única coisa que muda entre os estados: as cores do néon do anel
+    const PAL = {
+      ouvindo:  { fio: '#F2E6FF', cores: ['#3D5BFF', '#7B4DFF', '#D24BFF', '#FF5FD0', '#3D5BFF'] },
+      pensando: { fio: '#FFFFFF', cores: ['#3050FF', '#C040FF', '#FF3060', '#50C8FF', '#3050FF'] },
+      falando:  { fio: '#FFF2DC', cores: ['#FF7A2A', '#FF4F8A', '#FFC24A', '#FF5A3C', '#FF7A2A'] },
+    }[MODE];
+    const p = this.props, base = p.nivel ?? 0.6, sim = (p.voz ?? 'simulada') === 'simulada';
+    const alvo = MODE === 'pensando' ? 0.25 + 0.15 * Math.sin(t * 2.4) : (sim ? this.voz(t) : 0.5) * base;
+    this.L += (alvo - this.L) * (1 - Math.exp(-dt * (alvo > this.L ? 14 : 5)));
+    const L = this.L;
+    this.fase += dt * (MODE === 'pensando' ? 1.4 : 0.18 + 0.6 * L);
+    const f = this.fase;
+    for (let i = 0; i < 14; i++) {
+      const [w, ph] = this.ph[i];
+      const n = 0.5 + 0.5 * Math.sin(t * w * 1.9 + ph) * Math.sin(t * w * 0.8 + ph * 2);
+      const a = MODE === 'pensando' ? 0 : L * (0.2 + 0.8 * n);
+      this.band[i] += (a - this.band[i]) * (1 - Math.exp(-dt * (a > this.band[i] ? 16 : 5)));
+    }
+    const E = (th) => {
+      const u = ((th % TAU) + TAU) % TAU / TAU * 14, i0 = Math.floor(u) % 14, fr = u - Math.floor(u);
+      const w = (1 - Math.cos(fr * Math.PI)) / 2;
+      return this.band[i0] * (1 - w) + this.band[(i0 + 1) % 14] * w;
+    };
+    const ctx = el.getContext('2d');
+    // 1) fundo + 2) esfera: sempre os mesmos
+    ctx.globalCompositeOperation = 'source-over'; ctx.filter = 'none'; ctx.globalAlpha = 1;
+    ctx.drawImage(this.bg, 0, 0);
+    let cg = PAL.cores[0];
+    if (ctx.createConicGradient) {
+      cg = ctx.createConicGradient(f * (MODE === 'pensando' ? 1.0 : 0.25), cx, cy);
+      PAL.cores.forEach((c, i) => cg.addColorStop(i / (PAL.cores.length - 1), c));
+    }
+    // 3a) o som sai da borda: brilho difuso + pontinhos (ouvindo e falando)
+    ctx.globalCompositeOperation = 'lighter';
+    if (MODE !== 'pensando') {
+      ctx.save(); ctx.filter = 'blur(18px)'; ctx.beginPath();
+      for (let i = 0; i <= 180; i++) {
+        const th = (i / 180) * TAU, r = R + 6 + E(th) * ALC * 0.85;
+        i ? ctx.lineTo(cx + Math.cos(th) * r, cy + Math.sin(th) * r) : ctx.moveTo(cx + Math.cos(th) * r, cy + Math.sin(th) * r);
+      }
+      ctx.closePath(); ctx.fillStyle = cg; ctx.globalAlpha = 0.28 + 0.25 * L; ctx.fill(); ctx.restore();
+      ctx.fillStyle = cg;
+      for (let r = R + 5; r < R + ALC + 6; r += 4.2) {
+        const passo = 4.2 / r, dr = (r - R) / ALC;
+        for (let th = (r * 0.37) % passo; th < TAU; th += passo) {
+          const e = E(th);
+          if (dr > e) continue;
+          ctx.globalAlpha = Math.min(1, (1 - dr / Math.max(0.05, e)) * (0.35 + 0.65 * (1 - dr)) * (0.55 + 0.45 * Math.min(1, e * 2.5)));
+          ctx.fillRect(cx + Math.cos(th) * r - 0.9, cy + Math.sin(th) * r - 0.9, 1.8, 1.8);
+        }
+      }
+      ctx.globalAlpha = 1;
+    }
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.drawImage(this.esf, 0, 0);
+    // 3b) o anel de néon fino (mesmo raio nos 3 estados)
+    ctx.globalCompositeOperation = 'lighter';
+    const anel = (cor, w, a, blur, a0 = 0, a1 = TAU, dx = 0) => {
+      ctx.save(); ctx.filter = `blur(${blur}px)`;
+      ctx.beginPath(); ctx.arc(cx + dx, cy, R, a0, a1); ctx.strokeStyle = cor; ctx.lineWidth = w; ctx.globalAlpha = Math.min(1, a); ctx.stroke();
+      ctx.restore();
+    };
+    anel(cg, 22, 0.35 + 0.35 * L, 14);
+    anel(cg, 8, 0.55 + 0.3 * L, 4);
+    if (MODE === 'pensando') { const a = f * 0.9; anel('#FF3048', 5, 0.7, 3, a, a + 2.4, 2); anel('#3050FF', 6, 0.7, 4, a + 3.1, a + 5.4, -2); }
+    if (MODE === 'falando') anel('#FF6A2A', 12, 0.35 + 0.3 * L, 8, Math.PI * 0.1, Math.PI * 0.9);   // mais quente embaixo
+    anel(PAL.fio, 3.2, 0.85 + 0.15 * L, 1.2);
+    // 4) granulado por cima (fixo)
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    ctx.drawImage(this.gr, 0, 0);
+  }
+  renderVals() {
+    return { cvRef: (el) => { this.el = el; if (el) { this.draw(); this.start(); } } };
+  }
+}
+
+function ev(e,s){try{return Function(...Object.keys(s),'return ('+e+')')(...Object.values(s));}catch(x){return '';}}
+function rnd(t,s){
+ t=t.replace(/<sc-for list="\{\{\s*([^}]+?)\s*\}\}" as="(\w+)"[^>]*>([\s\S]*?)<\/sc-for>/g,(m,l,a,inner)=>(ev(l,s)||[]).map(it=>rnd(inner,Object.assign({},s,{[a]:it}))).join(''));
+ t=t.replace(/<sc-if value="\{\{\s*([^}]+?)\s*\}\}"[^>]*>([\s\S]*?)<\/sc-if>/g,(m,e,inner)=>ev(e,s)?inner:'');
+ return t.replace(/\{\{\s*([^}]+?)\s*\}\}/g,(m,e)=>{const v=ev(e,s);return v==null?'':(typeof v==='object'||typeof v==='function')?'':v;});
+}
+const P={"nivel": {"editor": "range", "default": 0.6, "min": 0, "max": 1, "step": 0.05, "section": "Simulação"}, "voz": {"editor": "enum", "options": ["simulada", "parada"], "default": "simulada", "section": "Simulação"}, "movimento": {"editor": "enum", "options": ["sempre", "sistema"], "default": "sempre", "section": "Simulação"}, "$preview": {"width": 640, "height": 480}};const props={};for(const k in P){if(k[0]!=='$')props[k]=P[k].default;}
+const q=new URLSearchParams(location.search);for(const [k,v] of q)props[k]=isNaN(+v)?v:+v;
+const c=new Component();c.props=props;const vals=c.renderVals?c.renderVals():{};
+document.getElementById('R').innerHTML=rnd(document.getElementById('T').innerHTML,vals);
+document.querySelectorAll('[data-ref]').forEach(el=>{const f=vals[el.dataset.ref];f&&f(el);});
+c.componentDidMount&&c.componentDidMount();window.__c=c;
+</script></body></html>
