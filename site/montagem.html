@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Voyager · Guia de montagem</title>
-<meta name="description" content="Guia interativo de montagem da Voyager: ESP32-S3, ESP32-WROOM, tela touch de 2,4 polegadas, microfone INMP441 e amplificador MAX98357A, em 6 etapas e 34 ligações.">
+<meta name="description" content="Guia interativo de montagem da Voyager: ESP32-S3, ESP32-WROOM, tela touch de 2,4 polegadas, microfone INMP441 e amplificador MAX98357A, em 6 etapas e 40 ligações.">
 <meta name="theme-color" content="#070914">
 <meta property="og:title" content="Voyager · Guia de montagem">
 <meta property="og:image" content="https://samuelbkuchert8.github.io/voyager/site/img/og.jpg">
@@ -242,7 +242,7 @@ footer .cred{margin-top:48px;font-size:14px;color:var(--mut2)}
   <div>
    <h1>Monte a sua Voyager.</h1>
    <p class="lead">Você liga cada fio direto de um pino ao outro com jumper fêmea-fêmea, sem protoboard e sem solda. O guia acende só os fios da etapa em que você está e guarda onde você parou.</p>
-   <ul class="facts"><li><b>6</b><span>etapas</span></li><li><b>34</b><span>ligações</span></li><li><b>2</b><span>placas ESP32</span></li></ul>
+   <ul class="facts"><li><b>6</b><span>etapas</span></li><li><b>40</b><span>ligações</span></li><li><b>2</b><span>placas ESP32</span></li></ul>
    <div class="row"><a class="btn pr" href="#guia">Começar a montagem</a><a class="btn" href="#preparar">Preparar o computador</a></div>
   </div>
   <div class="kit">
@@ -311,7 +311,7 @@ footer .cred{margin-top:48px;font-size:14px;color:var(--mut2)}
 <script>
 {
 /* ================= dados ================= */
-const C={pw:'#c98a3a',gnd:'#3f4451',v3:'#c0504d',tft:'#4f70b8',tch:'#3d8d8f',mic:'#3e9a6e',snd:'#7b5fb3',lnk:'#b0617f'};
+const C={btn:'#f5c542',pw:'#c98a3a',gnd:'#3f4451',v3:'#c0504d',tft:'#4f70b8',tch:'#3d8d8f',mic:'#3e9a6e',snd:'#7b5fb3',lnk:'#b0617f'};
 const FILL={mic:['#eef7f1','#8cc3a5'],tft:['#eef3fb','#8ea6d6'],amp:['#f3eefb','#9c86cc'],bat:['#fbf7e8','#c9ad55']};
 const LEG=[['tft','Tela'],['tch','Touch'],['mic','Microfone'],['snd','Amplificador'],['lnk','Ligação S3 ↔ WROOM'],['v3','3V3'],['gnd','GND'],['pw','5V']];
 // escala real: 6 px por mm (passo dos pinos 2,54 mm = 15,24 px). Placas deitadas, antena à esquerda.
@@ -332,8 +332,8 @@ const BAD={s3:['35','36','37']};
 const TFTP=['VCC','GND','CS','RESET','DC','SDI(MOSI)','SCK','LED','SDO(MISO)','T_CLK','T_CS','T_DIN','T_DO','T_IRQ'];
 const MICP=['SCK','WS','L/R','SD','VDD','GND'];
 const AMPP=['LRC','BCLK','DIN','GAIN','SD','GND','VIN'];
-const BATP=['5V','GND','5V','GND','5V','GND'];
-const CN={tft:'Tela 2,4"',mic:'INMP441',amp:'MAX98357A',term:'MAX98357A',spk:'Alto-falante',bat:'Bateria'};
+const BATP=['5V+','5V−','5V+','5V−'];
+const CN={tft:'Tela 2,4"',mic:'INMP441',amp:'MAX98357A',term:'MAX98357A',spk:'Alto-falante',bat:'Placa de carga',hold:'Suporte 18650',btn:'Botão traseiro',cap:'Capacitor 1000 µF'};
 function bpin(b,s,k){const B=BRD[b],a=B[s],i=typeof k==='number'?k:a.indexOf(k);if(i<0)throw b+s+k;return[B.px+i*P,s==='L'?B.yL:B.yR,0,s==='L'?1:-1,i]}
 const MIC={cx:694,cy:858,r:7*MM};const TFT={x:120,y:466,w:72*MM,h:43*MM};
 function cpin(c,l){
@@ -342,18 +342,18 @@ function cpin(c,l){
  if(c==='amp'){const i=AMPP.indexOf(l);return[928+i*P,118,0,-1]}
  if(c==='term')return[l==='+'?950:986,226,0,1];
  if(c==='spk')return[l==='+'?792:752,292,0,1];
- if(c==='bat')return[480+l*P,332,0,1];
+ if(c==='bat')return[[518,558,538,578][l]??560,300,0,1];
  throw c+l}
 const pt=e=>e[0]==='b'?bpin(e[1],e[2],e[3]):cpin(e[1],e[2]);
 const gp=l=>/^\d+$/.test(l)?'GPIO'+l:l==='TX2'?'GPIO17 (TX2)':l==='RX2'?'GPIO16 (RX2)':l;
-const lab=e=>e[0]==='b'?`${BRD[e[1]].nome} ${gp(typeof e[3]==='number'?BRD[e[1]][e[2]][e[3]]:e[3])}`:e[1]==='bat'?`Bateria ${BATP[e[2]]}`:`${CN[e[1]]} ${e[2]}`;
+const lab=e=>e[0]==='b'?`${BRD[e[1]].nome} ${gp(typeof e[3]==='number'?BRD[e[1]][e[2]][e[3]]:e[3])}`:e[1]==='bat'?`Placa de carga ${typeof e[2]==='number'?BATP[e[2]]:e[2]}`:`${CN[e[1]]} ${e[2]}`;
 /* ligações: [etapa, cor, de, para, observação, forma]
    forma: 'bus' fio reto por baixo (faixa automática) | 't' etiqueta nas duas pontas | 'u' ponte curta | 's' reto | {up:y} por cima | 'din' rota do DIN */
 const W=[
- [1,'pw',['p','bat',0],['b','s3','L','5V'],'5 V da bateria no pino 5V do S3','t'],
- [1,'gnd',['p','bat',1],['b','s3','R',21],'GND da bateria no G do fim do J3','t'],
- [1,'pw',['p','bat',2],['b','wr','R','VIN'],'5 V da bateria no VIN do WROOM','t'],
- [1,'gnd',['p','bat',3],['b','wr','R','GND'],'GND comum entre as placas','t'],
+ [1,'pw',['p','bat',0],['b','s3','L','5V'],'fio vermelho soldado no 5V+ da placa de carga, até o pino 5V do S3','t'],
+ [1,'gnd',['p','bat',1],['b','s3','R',21],'fio preto soldado no 5V−, até o G do fim do J3','t'],
+ [1,'pw',['p','bat',2],['b','wr','R','VIN'],'segundo fio vermelho no mesmo 5V+, até o VIN do WROOM','t'],
+ [1,'gnd',['p','bat',3],['b','wr','R','GND'],'segundo fio preto no mesmo 5V−: GND comum entre as placas','t'],
  [2,'lnk',['b','s3','L','17'],['b','wr','L','RX2'],'TX do S3 no RX2 do WROOM (cruzado)',{over:704}],
  [2,'lnk',['b','s3','L','18'],['b','wr','L','TX2'],'RX do S3 no TX2 do WROOM (cruzado)',{over:716}],
  [3,'v3',['p','tft','VCC'],['b','wr','L','3V3'],'3,3 V vindo do 3V3 do WROOM (no 3V3 do S3 não funcionou nos testes)','left'],
@@ -383,11 +383,17 @@ const W=[
  [6,'snd',['p','amp','DIN'],['b','wr','L','22'],'áudio para o amplificador (fica na outra fileira do WROOM)',{din:1}],
  [6,'pw',['p','term','+'],['p','spk','+'],'borne + no + do alto-falante',{spk:310}],
  [6,'gnd',['p','term','−'],['p','spk','−'],'borne − no − do alto-falante',{spk:320}],
- [2,'gnd',['b','s3','R',21],['b','wr','L','GND'],'GND comum entre as duas placas',{gg:1}]
+ [2,'gnd',['b','s3','R',21],['b','wr','L','GND'],'GND comum entre as duas placas',{gg:1}],
+ [1,'pw',['p','hold','+'],['p','bat','B+'],'fio vermelho do suporte em paralelo no B+ (entre 3,0 e 4,2 V, nunca 7 ou 8 V)','t'],
+ [1,'gnd',['p','hold','−'],['p','bat','B−'],'fio preto do suporte no B−','t'],
+ [1,'btn',['p','btn','1'],['p','bat','K'],'botão de pressão 12 mm sem trava, na tampa de trás: um toque liga, dois toques rápidos desligam','t'],
+ [1,'gnd',['p','btn','2'],['p','bat','5V−'],'outro terminal do botão no 5V− (tanto faz qual terminal)','t'],
+ [6,'pw',['p','cap','+ (perna comprida)'],['p','amp','VIN'],'soldado por baixo do amplificador, junto com o fio que já está no VIN (não tire nenhum fio)','t'],
+ [6,'gnd',['p','cap','− (lado da faixa)'],['p','amp','GND'],'no GND do amplificador. Segura os picos do som para as placas não reiniciarem na bateria','t']
 ];
 
 /* cores reais dos jumpers da montagem do Samuel, na ordem de W (null = cor não anotada) */
-const JCOL=[null, null, null, null, 'laranja', 'amarelo', 'vermelho', 'laranja', 'amarelo', 'verde', 'azul', 'roxo', 'cinza', 'amarelo', 'laranja', 'branco', 'cinza', 'roxo', 'azul', 'verde', 'vermelho', 'preto', 'branco', 'verde', 'marrom', 'roxo', 'vermelho', 'preto', 'azul', 'verde', 'roxo', null, null, 'preto'];
+const JCOL=[null, null, null, null, 'laranja', 'amarelo', 'vermelho', 'laranja', 'amarelo', 'verde', 'azul', 'roxo', 'cinza', 'amarelo', 'laranja', 'branco', 'cinza', 'roxo', 'azul', 'verde', 'vermelho', 'preto', 'branco', 'verde', 'marrom', 'roxo', 'vermelho', 'preto', 'azul', 'verde', 'roxo', null, null, 'preto', null, null, null, null, null, null];
 document.querySelectorAll('[data-st]').forEach(e=>{const n=W.filter(w=>w[0]===+e.dataset.st).length;e.textContent=n+(n===1?' fio':' fios')});
 const JHEX={vermelho:'#e5484d',preto:'#1f1d2b',laranja:'#f28c28',amarelo:'#f5c542',verde:'#30a46c',azul:'#3e82f7',roxo:'#8e4ec6',cinza:'#8b8d98',branco:'#f4f4f6',marrom:'#8d5a3b'};
 const wcol=(w,i)=>JCOL[i]?JHEX[JCOL[i]]:C[w[1]];
@@ -395,12 +401,12 @@ const jdot=i=>{const c=JCOL[i];return c?`<span class="jdot" style="background:${
 const USE={1:['bat','s3','wr'],2:['s3','wr'],3:['tft','s3'],4:['tft','s3'],5:['mic','s3'],6:['amp','spk','wr']};
 const STEPS=[
  {n:'Preparar o computador',t:'Preparar o computador',d:'Instale as ferramentas e crie as chaves gratuitas. Nada disso pede cartão de crédito.',how:['Instale o <b>VS Code</b> e a extensão <b>PlatformIO IDE</b>.','Baixe o repositório: são dois projetos, <code>firmware/s3</code> e <code>firmware/wroom</code>.','Crie a chave do Gemini em <b>aistudio.google.com</b> e a do Groq em <b>console.groq.com</b>.','Copie <code>include/secrets.example.h</code> para <code>include/secrets.h</code> e preencha o Wi-Fi e as chaves. Esse arquivo nunca vai para o GitHub.'],note:'O modelo da wake word “Voyager” já vem pronto em include/voyager_model.h.'},
- {n:'Só as placas',t:'As duas placas e a energia',d:'O Battery Shield tem mais de um pino de 5 V e de GND: um par para cada placa e um para o amplificador (etapa 6). Se o seu tiver só um par, emende os fios.',note:'Com o Wi-Fi forte, o S3 puxa picos de corrente. Se a fonte ou o cabo for fraco, a placa reinicia por queda de tensão (brownout).'},
+ {n:'Só as placas',t:'As duas placas e a energia',d:'Duas pilhas Samsung 18650 num suporte em paralelo vão no B+ e B− da placa de carga e boost (USB-C, 5 V e 2 A). Do 5V+ saem dois fios vermelhos: um no 5V do S3 e outro no VIN do WROOM. Do 5V− saem dois pretos, um para cada GND. O botão atrás da caixa vai no K e no 5V−: um toque liga, dois toques rápidos desligam.',note:'Use fio 22 AWG, curto e soldado: fio fino derruba a tensão e a placa reinicia (brownout). O USB-C fica num furo da tampa e carrega como celular, com a Voyager ligada ou não. Para gravar pelo cabo USB do PC, desligue no botão antes.'},
  {n:'Ligação S3 ↔ WROOM',t:'Ligação entre as placas',d:'A UART a 921600 baud leva a voz do S3 ao WROOM e traz os dados da música de volta. Os fios são cruzados: TX no RX.',note:'Se a voz não tocar, troque esses dois fios de lugar: é o erro mais comum.'},
  {n:'Tela 2,4"',t:'Tela 2,4" ST7789',d:'A tela usa o SPI2 do S3 a 40 MHz. Use fios curtos: nos testes com fios longos a 80 MHz, a imagem saía com riscos.',note:'Esta ST7789 já vem com as cores certas (TFT_INVERT 0) e fica deitada com rotação 3.'},
  {n:'Touch',t:'Touch resistivo XPT2046',d:'Os pinos T_ ficam na mesma barra da tela, mas usam outro barramento SPI. Assim, a tela e o toque não disputam os mesmos fios.',note:'A calibração fica em display.cpp (TOUCH_RAW_*). Se o toque sair espelhado, troque esses valores.'},
  {n:'Microfone INMP441',t:'Microfone INMP441',d:'O microfone fica no S3, que escuta a palavra “Voyager” o tempo todo, sem internet.',note:'Deixe o microfone longe do alto-falante, com o furo virado para fora da caixa.'},
- {n:'Som',t:'Amplificador e alto-falante',d:'O WROOM recebe o áudio e toca no MAX98357A. Deixe GAIN e SD soltos: o ganho fica em 9 dB.',note:'Use um alto-falante de 4 a 8 Ω e até 3 W.'},
+ {n:'Som',t:'Amplificador e alto-falante',d:'O WROOM recebe o áudio e toca no MAX98357A. Deixe GAIN e SD soltos: o ganho fica em 9 dB. Na bateria, solde um capacitor de 1000 µF 10 V no VIN e no GND do amplificador, por baixo da plaquinha roxa, sem tirar nenhum fio.',note:'O capacitor é a caixa d’água do som: na batida forte, ele entrega a energia na hora e a tensão não cai, então as placas não reiniciam. A perna do lado da faixa (−) vai no GND; ao contrário, ele estoura. Use um alto-falante de 4 a 8 Ω e até 3 W.'},
  {n:'Gravar o firmware',t:'Gravar o firmware',d:'Grave cada placa pelo seu próprio projeto. Os comandos estão na seção “Gravar o firmware”, abaixo.',how:['Grave primeiro o <code>firmware/wroom</code> e depois o <code>firmware/s3</code>.','Feche o Monitor antes do Upload: ele prende a porta COM.','No Monitor deve aparecer <code>Pronto … Diga "voyager"</code>.','No celular, pareie o Bluetooth <b>Voyager</b> para tocar música.'],note:'Se o S3 não entrar em gravação: segure BOOT, aperte RST, solte BOOT e grave de novo.'},
  {n:'Google (opcional)',t:'Ponte Google Agenda, Tarefas e Gmail',d:'Você roda um Google Apps Script na sua própria conta para fazer a ponte. Ele é gratuito, fica sempre ligado e dispensa servidor.',how:['Em <b>script.google.com</b>, crie um projeto e cole <code>ponte_agenda/voyager_ponte.gs</code>.','Em Propriedades do script, crie <code>TOKEN</code> com uma senha longa.','Ative os serviços Google Calendar API e Tasks API.','Implante como App da Web e ponha a URL com <code>?token=…</code> em <code>include/agenda_secret.h</code>.'],note:'A Voyager pergunta “confirma?” antes de criar, editar ou apagar um evento e antes de enviar um e-mail.'}
 ];
@@ -482,20 +488,37 @@ function note(x,y,a,b,col){return T(x,y,a,`font-size="10.5" font-weight="700" fi
 function vlab(x,y,l,an='start'){return T(x,y,l,`text-anchor="${an}" font-size="9" font-weight="500" fill="#1f2430" transform="rotate(-90 ${x} ${y})"`)}
 const ttl=(x,y,a,b)=>T(x,y,a,`font-size="15" font-weight="700" fill="#EDE9F8" font-family="Space Grotesk, Inter, sans-serif"`)+T(x,y+15,b,`font-size="10.5" fill="#9C93BE"`);
 function comps(){let h='';
- // bateria: Battery Shield V8, 100 × 50 mm, duas 18650 (65 × 18 mm)
- const bx=30,by=40,bw=100*MM,bh=50*MM;
- h+=`<g data-c="bat"><rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="6" fill="#1f5fa8" stroke="#123f72" stroke-width="1.5"/>`;
- for(const k of[0,1]){const cy=by+52+k*20*MM;h+=`<rect x="${bx+22}" y="${cy}" width="${65*MM}" height="${18*MM}" rx="${9*MM}" fill="#2aa36b" stroke="#16704a"/><rect x="${bx+22}" y="${cy}" width="${12*MM}" height="${18*MM}" rx="0" fill="#178553" opacity=".6"/><rect x="${bx+22+65*MM}" y="${cy+18*MM/2-14}" width="10" height="28" rx="3" fill="#c9c9c9"/>`+T(bx+22+65*MM/2,cy+18*MM/2+5,'18650 · 3,7 V',`text-anchor="middle" font-size="13" font-weight="700" fill="#effff6"`)}
- h+=`<rect x="${bx-6}" y="${by+20}" width="16" height="30" rx="3" fill="#b3b7bf" stroke="#6b6f76"/><rect x="${bx-6}" y="${by+bh-70}" width="22" height="44" rx="3" fill="#b3b7bf" stroke="#6b6f76"/>`+T(bx+22,by+40,'micro-USB (carga)',`font-size="9" fill="#d8e7fb"`)+T(bx+22,by+bh-48,'USB-A',`font-size="9" fill="#d8e7fb"`);
- h+=T(bx+22,by+bh-14,'Battery Shield V8 · 100 × 50 mm',`font-size="11" font-weight="700" fill="#e7f0fb"`);
- for(let i=0;i<6;i++){const x=480-7*P+i*P;h+=hdr(x,by+bh-8,'#8a94a6')+vlab(x+3,by+bh-18,i%2?'GND':'3V','start').replace('fill="#1f2430"','fill="#d8e7fb"')}
- BATP.forEach((l,i)=>{const p=cpin('bat',i);h+=hdr(p[0],p[1],l==='5V'?C.pw:C.gnd)+vlab(p[0]+3,p[1]-10,l).replace('fill="#1f2430"','fill="#ffffff"')});
+ // energia: suporte 2× 18650 em paralelo (75 × 40 mm) + placa de carga e boost USB-C 5 V 2 A + botão traseiro
+ const bx=30,by=56,bw=75*MM,bh=40*MM;
+ h+=`<g data-c="bat"><rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="8" fill="#1b1b21" stroke="#3a3a46" stroke-width="1.5"/>`;
+ for(const k of[0,1]){const cy=by+18+k*108;h+=`<rect x="${bx+30}" y="${cy}" width="${65*MM}" height="${16*MM}" rx="${8*MM}" fill="#f2a7d8" stroke="#c46fa7"/><rect x="${bx+30+65*MM}" y="${cy+16*MM/2-12}" width="8" height="24" rx="2" fill="#c9c9d1"/>`+T(bx+30+65*MM/2,cy+16*MM/2-2,'Samsung INR18650-35E',`text-anchor="middle" font-size="13" font-weight="700" fill="#4a1238"`)+T(bx+30+65*MM/2,cy+16*MM/2+14,'3500 mAh · 3,6 V',`text-anchor="middle" font-size="10.5" fill="#6d2a58"`)}
+ h+=`<rect x="${bx+12}" y="${by+14}" width="8" height="${bh-28}" rx="2" fill="#d4af37"/><rect x="${bx+bw-20}" y="${by+14}" width="8" height="${bh-28}" rx="2" fill="#d4af37"/>`;
+ h+=T(bx,by+bh+20,'Suporte 2× 18650 em paralelo · 75 × 40 mm',`font-size="11" font-weight="700" fill="#e7e3f5"`)+T(bx,by+bh+34,'3,0 a 4,2 V nos fios (em série daria 7 a 8 V: não serve)',`font-size="9.5" fill="#B3AACF"`);
+ // placa de carga e boost (de pé), USB-C em cima
+ const qx=510,qy=60,qw=120,qh=162;
+ h+=`<path d="M${bx+bw} 100H${qx+6}" stroke="#e5484d" stroke-width="3" fill="none"/><path d="M${bx+bw} 130H${qx+6}" stroke="#8a86a3" stroke-width="4.6" fill="none"/><path d="M${bx+bw} 130H${qx+6}" stroke="#1f1d2b" stroke-width="3" fill="none"/>`;
+ h+=`<rect x="${qx}" y="${qy}" width="${qw}" height="${qh}" rx="6" fill="#141418" stroke="#4a4a58" stroke-width="1.5"/>`;
+ h+=`<rect x="${qx+qw/2-18}" y="${qy-8}" width="36" height="16" rx="5" fill="#c9c9d1" stroke="#7a7a84"/>`+T(qx+qw/2,qy-14,'USB-C (furo na tampa de trás)',`text-anchor="middle" font-size="9.5" font-weight="600" fill="#CFC7E8"`);
+ h+=T(qx+qw/2+8,qy+28,'Carga + boost',`text-anchor="middle" font-size="11" font-weight="700" fill="#f3eefb"`);
+ for(let k=0;k<4;k++)h+=`<rect x="${qx+64+k*12}" y="${qy+40}" width="8" height="5" rx="1" fill="#5ad1ff"/>`;
+ h+=`<rect x="${qx+42}" y="${qy+58}" width="40" height="40" rx="4" fill="#5b5d66" stroke="#2c2d33"/>`+T(qx+qw/2+2,qy+118,'5 V · 2 A',`text-anchor="middle" font-size="10" font-weight="600" fill="#CFC7E8"`);
+ for(const[l,y]of[['B+',100],['B−',130]])h+=`<circle cx="${qx+6}" cy="${y}" r="6" fill="#d4af37"/>`+T(qx+16,y+4,l,`font-size="10" font-weight="700" fill="#f3eefb"`);
+ for(const[l,x]of[['5V+',528],['5V−',568],['K',620]])h+=`<circle cx="${x}" cy="${qy+qh-8}" r="6" fill="#d4af37"/>`+T(x,qy+qh-20,l,`text-anchor="middle" font-size="10" font-weight="700" fill="${l==='K'?'#f5c542':'#f3eefb'}"`);
+ // 4 fios de saída: dois do 5V+ e dois do 5V−, cada um até uma placa
+ const ry=qy+qh-2,sy=240;
+ const wire=(d,c)=>(c==='#1f1d2b'?`<path d="${d}" stroke="#8a86a3" stroke-width="4.6" fill="none" stroke-linejoin="round"/>`:'')+`<path d="${d}" stroke="${c}" stroke-width="3" fill="none" stroke-linejoin="round"/>`;
+ h+=wire(`M528 ${ry}V${sy}H518V300M528 ${sy}H538V300`,'#e5484d')+wire(`M568 ${ry}V${sy}H558V300M568 ${sy}H578V300`,'#1f1d2b');
+ // botão traseiro: K e 5V−
+ h+=wire(`M620 ${ry}V284`,'#f5c542')+wire(`M604 284V232H568`,'#1f1d2b');
+ h+=`<circle cx="612" cy="300" r="16" fill="#3b3b44" stroke="#9a9aa8" stroke-width="2"/><circle cx="612" cy="300" r="10" fill="#c9c9d1"/>`+T(636,330,'Botão traseiro',`font-size="11" font-weight="700" fill="#f3eefb"`)+T(636,344,'12 mm, sem trava',`font-size="9.5" fill="#B3AACF"`)+T(636,358,'1 toque liga · 2 desligam',`font-size="9.5" fill="#B3AACF"`);
+ BATP.forEach((l,i)=>{const p=cpin('bat',i);h+=hdr(p[0],p[1],i%2?C.gnd:C.pw)+vlab(p[0]+3,p[1]+12,['S3 5V','S3 GND','WROOM VIN','WROOM GND'][i],'end').replace('fill="#1f2430"','fill="#ffffff"')});
  h+='</g>';
  // amplificador MAX98357A: 17,8 × 18 mm, pinos em cima, borne embaixo
  const ax=916,ay=110;h+=`<g data-c="amp"><rect x="${ax}" y="${ay}" width="${17.8*MM}" height="${18*MM}" rx="4" fill="#7b4fbf" stroke="#4e2e83" stroke-width="1.5"/><rect x="${ax+38}" y="${ay+40}" width="22" height="22" rx="2" fill="#141414"/>`;
  h+=`<rect x="${ax+22}" y="${ay+18*MM-14}" width="64" height="18" rx="3" fill="#1d7f4c" stroke="#0f5232"/><circle cx="950" cy="${ay+18*MM-5}" r="5" fill="#ddd"/><circle cx="986" cy="${ay+18*MM-5}" r="5" fill="#ddd"/>`;
  AMPP.forEach((l,i)=>{const p=cpin('amp',l),loose=l==='GAIN'||l==='SD';h+=hdr(p[0],p[1],loose?'#b8bdc8':'#e8c46a')+vlab(p[0]+3,p[1]+10,l,'end').replace('fill="#1f2430"','fill="#fff"')});
- h+=ttl(ax,344,'MAX98357A','amplificador I2S')+`</g>`;
+ h+=`<g><title>Capacitor 1000 µF 10 V no VIN e GND (faixa no GND)</title><rect x="993" y="99" width="36" height="12" rx="4" fill="#2c4fa3" stroke="#9fb4ea" stroke-width="1"/><rect x="993" y="99" width="7" height="12" rx="2" fill="#cfd6e6"/></g>`;
+ h+=ttl(ax,344,'MAX98357A','amplificador I2S')+T(ax,378,'+ capacitor 1000 µF',`font-size="10" font-weight="700" fill="#9fb4ea"`)+T(ax,391,'no VIN e GND (faixa no GND)',`font-size="9.5" fill="#B3AACF"`)+`</g>`;
  // alto-falante 40 mm
  h+=`<g data-c="spk"><rect x="664" y="72" width="216" height="216" rx="6" fill="#3a3d46" stroke="#1c1e24" stroke-width="2"/>`+[[676,84],[868,84],[676,276],[868,276]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="4" fill="#eef0f3"/>`).join('')+`<circle cx="772" cy="180" r="${15*MM}" fill="#2a2a2e"/><circle cx="772" cy="180" r="${9*MM}" fill="#3a3a41"/><circle cx="772" cy="180" r="${7*MM}" fill="#202024"/><circle cx="772" cy="180" r="${3*MM}" fill="#55555c"/>`;
  h+=`<rect x="744" y="282" width="16" height="12" rx="2" fill="#c9c9c9"/><rect x="784" y="282" width="16" height="12" rx="2" fill="#c9c9c9"/>`+T(752,276,'−',`text-anchor="middle" font-size="12" font-weight="700" fill="#fff"`)+T(792,276,'+',`text-anchor="middle" font-size="12" font-weight="700" fill="#fff"`)+ttl(664,38,'Alto-falante','4 Ω · base quadrada')+`</g>`;
@@ -548,7 +571,7 @@ function side(){const el=document.getElementById('side');let h='';
   h+=`<div class="sc"><p class="k">Visão geral</p><h3>Tudo ligado</h3><p class="m">São ${tot} ligações em 6 etapas. Abra uma etapa para acender só os fios dela, ou clique num pino do desenho.</p>
   <div class="tot"><div class="ring" style="--p:${ok/tot*100}%"><b>${ok}</b></div><p>de ${tot} fios marcados como prontos. Este navegador guarda o seu progresso.</p></div>
   <ol class="slist">`+STEPS.map((s,i)=>{const[a,b]=cnt(i);if(!b)return'';return `<li><button data-s="${i}" class="${a===b?'ok':''}"><i>${a===b?'✓':i}</i><span>${esc(s.n)}<small>${b} fios</small></span><em><u style="width:${a/b*100}%"></u></em></button></li>`}).join('')+`</ol>
-  <div class="pre"><h4>Antes de mexer nos fios</h4><ul><li>Desligue a bateria e o cabo USB.</li><li>Siga o nome impresso em cada módulo, não a posição no desenho.</li><li>Confira cada fio com o multímetro no modo de continuidade.</li><li>Ligue o GND das duas placas juntos.</li></ul></div></div>
+  <div class="pre"><h4>Antes de mexer nos fios</h4><ul><li>Desligue a Voyager no botão (dois toques) e tire o cabo USB.</li><li>Siga o nome impresso em cada módulo, não a posição no desenho.</li><li>Confira cada fio com o multímetro no modo de continuidade.</li><li>Ligue o GND das duas placas juntos.</li></ul></div></div>
   <div class="snav"><button class="btn pr" data-s="1">Começar pela etapa 1</button></div>`;
  }else{const s=STEPS[cur],[a,b]=cnt(cur);
   h+=`<div class="sc"><p class="k">Etapa ${cur} de 6</p><h3>${s.t}</h3><p class="m">${s.d}</p>
@@ -574,7 +597,7 @@ function tabs(){const el=document.getElementById('tabs');el.hidden=false;const t
  el.querySelectorAll('button').forEach(b=>b.onclick=()=>go(+b.dataset.t))}
 function go(i){if(i===0)i=cur<0?1:-1;const n=Math.max(-1,Math.min(6,i));anim=n!==cur;cur=n;selPin=null;draw();side();cards();tabs()}
 /* passar o mouse: isola os fios do componente, do pino ou do fio */
-function CK(e){return e[0]==='b'?e[1]:e[1]==='term'?'amp':e[1]}
+function CK(e){return e[0]==='b'?e[1]:e[1]==='term'||e[1]==='cap'?'amp':e[1]==='hold'||e[1]==='btn'?'bat':e[1]}
 let hovK='';
 function hov(k,wi){if(k===hovK)return;hovK=k;svg.classList.toggle('hov',!!k);
  const link=new Set([k]);
@@ -603,12 +626,15 @@ const PARTS=[
  ['Amplificador MAX98357A','essencial','Amplificador I2S classe D, até 3 W.'],
  ['Alto-falante 4 a 8 Ω, 3 W','essencial','Um falante maior deixa a voz mais grave.'],
  ['Tela 2,4" 240×320 ST7789 com slot SD e touch','essencial','Módulo SPI com touch resistivo XPT2046.'],
- ['Battery Shield V8 (2× 18650)','opcional','Entrega 5 V e 3 A. Para testar, o USB do computador basta.'],
+ ['2 pilhas Samsung INR18650-35E + suporte 2× 18650 em paralelo','opcional','3500 mAh cada, umas 7 h longe da tomada. O suporte tem que ser em paralelo (3,7 V); em série (7,4 V) não serve. Para testar, o USB do computador basta.'],
+ ['Placa de carga e boost USB-C 5 V 2 A','opcional','Carrega as pilhas pelo USB-C, entrega 5 V às duas placas e funciona enquanto carrega. Ela desliga sozinha abaixo de 50 mA, então não ponha as duas placas em deep sleep.'],
+ ['Botão de pressão 12 mm sem trava','opcional','Vai no ponto K da placa de carga: um toque liga, dois toques rápidos desligam.'],
+ ['Capacitor eletrolítico 1000 µF 10 V','opcional','No VIN e GND do amplificador: segura os picos do som para nada reiniciar na bateria.'],
  ['Jumpers fêmea-fêmea','essencial','Ligam pino a pino, sem protoboard. Use fios curtos na tela e, na versão final, solde ou use conectores.'],
  ['Caixa de madeira','opcional','A frente inclinada deixa você ver a tela sentado ou em pé. O projeto da caixa está no Fusion.']
 ];
 const FAQ=[
- ['A placa reinicia sozinha','Se o monitor mostra “QUEDA DE TENSÃO”, a fonte ou o cabo está fraco. Por isso o firmware já limita o Wi-Fi a 17 dBm.'],
+ ['A placa reinicia sozinha','Se o monitor mostra “QUEDA DE TENSÃO”, a fonte ou o cabo está fraco. Por isso o firmware já limita o Wi-Fi a 17 dBm. Na bateria, confira o capacitor de 1000 µF no amplificador e use fios curtos de 22 AWG. Se ainda reiniciar no volume máximo, limite o volume a uns 80%.'],
  ['O Upload diz SUCCESS, mas nada muda','O Monitor abriu depois do boot ou estava prendendo a porta. Feche o Monitor, grave e abra de novo; confira a versão na primeira linha.'],
  ['Toque fantasma na tela','T_IRQ solto lê como “sempre apertado”. O firmware liga o pull-up interno; confira se o fio do T_IRQ está no GPIO6.'],
  ['Cores em negativo','Troque TFT_INVERT em display.cpp (0 para a TPM408, 1 em outras ST7789).'],

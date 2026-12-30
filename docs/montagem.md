@@ -6,16 +6,20 @@ Sem protoboard: cada fio vai **direto de um pino ao outro** (jumper fêmea-fême
 
 ## Etapa 1 — Energia
 
-O Battery Shield tem mais de um pino de 5 V e de GND: use um par para cada placa. O amplificador pega 5 V e GND do WROOM (etapa 4). Se o seu tiver só um par, emende os fios.
+Duas pilhas 18650 num suporte **em paralelo** (fio vermelho no **B+**, preto no **B−**) alimentam a placa de carga e boost USB-C 5 V / 2 A. Dos pontos **5V+** e **5V−** saem dois fios soldados cada, um para cada placa (fio 22 AWG, curto). O amplificador pega 5 V e GND do WROOM (etapa 4). O botão traseiro de 12 mm sem trava vai no **K** e no **5V−**: um toque liga, dois desligam.
 
 > **Cores dos fios:** a coluna "Cor do fio" é a cor dos jumpers do protótipo original, para conferir fio por fio. Você pode usar outras cores; o que vale é o pino.
 
 | De | Para | Observação |
 |---|---|---|
-| Bateria 5V (1) | S3 **5V** | |
-| Bateria GND (1) | S3 **G** | |
-| Bateria 5V (2) | WROOM **VIN** | |
-| Bateria GND (2) | WROOM **GND** | GND comum entre as placas |
+| Suporte (+) | Placa de carga **B+** | Medir antes: 3,0 a 4,2 V, nunca 7 ou 8 V |
+| Suporte (−) | Placa de carga **B−** | |
+| Placa de carga 5V+ (1) | S3 **5V** | |
+| Placa de carga 5V− (1) | S3 **G** | |
+| Placa de carga 5V+ (2) | WROOM **VIN** | |
+| Placa de carga 5V− (2) | WROOM **GND** | GND comum entre as placas |
+| Botão traseiro (1) | Placa de carga **K** | Tanto faz qual terminal |
+| Botão traseiro (2) | Placa de carga **5V−** | |
 
 ## Etapa 2 — Ligação entre as placas (UART, 921600 baud)
 
@@ -47,6 +51,8 @@ O Battery Shield tem mais de um pino de 5 V e de GND: use um par para cada placa
 | DIN | GPIO22 | roxo |
 | SD, GAIN | soltos (liga, ganho de 9 dB) |
 | + / − | alto-falante |
+
+**Capacitor 1000 µF 10 V:** solde por baixo do MAX98357A, no **VIN** (perna comprida) e no **GND** (lado da faixa), sem tirar os fios. Ele segura os picos do som para nada reiniciar na bateria.
 
 ## Etapa 5 — Tela 2,4" ST7789 (SPI2 do S3)
 
