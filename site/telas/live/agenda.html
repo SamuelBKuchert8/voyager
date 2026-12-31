@@ -19,7 +19,7 @@ class DCLogic{constructor(){this.props={};this.state={};}setState(s,cb){Object.a
 <a href="EcoInicio9Dia.dc.html" aria-label="Voltar" style="position: absolute; left: 12px; top: 12px; width: 44px; height: 44px; box-sizing: border-box; display: flex; align-items: center; justify-content: center; border: 1px solid rgba(201, 192, 230, 0.35); border-radius: 22px; color: #E4DEF6"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"></path></svg></a>
 <p style="position: absolute; left: 68px; top: 14px; margin: 0; font-family: 'Space Grotesk', system-ui, sans-serif; font-size: 26px; line-height: 40px; font-weight: 500; color: #F6F2FF">Agenda</p>
 <p style="position: absolute; right: 24px; top: 26px; margin: 0; font-size: 15px; color: #B3AACF">5 compromissos</p>
-<div style="position: absolute; left: 56px; top: 84px; width: 1px; height: 330px; background: linear-gradient(180deg, rgba(123, 77, 255, 0), rgba(170, 140, 255, 0.45), rgba(255, 95, 208, 0))"></div>
+<div style="position: absolute; left: 48px; top: 84px; width: 1px; height: 330px; background: linear-gradient(180deg, rgba(123, 77, 255, 0), rgba(170, 140, 255, 0.45), rgba(255, 95, 208, 0))"></div>
 <p style="position: absolute; left: 84px; top: 78px; margin: 0; font-size: 15px; font-weight: 600; color: #C9B8FF">Hoje, quarta 16</p>
 <p style="position: absolute; left: 84px; top: 106px; margin: 0; font-size: 20px; line-height: 26px; font-weight: 500; color: #F3EEFB">Entrega parcial do TCC</p>
 <p style="position: absolute; left: 84px; top: 134px; margin: 0; font-size: 15px; color: #B9B0D6">14:00, FSG</p>
@@ -152,6 +152,28 @@ class Component extends DCLogic {
     }
     ctx.restore();
   }
+  // cores das categorias da Agenda, as mesmas da placa (Google Agenda)
+  agPal(cat) {
+    const hx = n => '#' + n.toString(16).padStart(6, '0'), rgb = n => `${n >> 16 & 255},${n >> 8 & 255},${n & 255}`;
+    const T = {
+      estudos:  [[0x060107, 0x110414, 0x2D0C36, 0x611874, 0x8E24AA, 0xC187D0, 0xEBD8F0], [0xFFFFFF, 0x8E24AA, 0xB671C8, 0x721D88], 0x721D88, [0x8E24AA, 0xB671C8, 0x741E8B, 0xA24BB9, 0x8E24AA], 0xEEDEF2],
+      saude:    [[0x090000, 0x1A0000, 0x440000, 0x910000, 0xD50000, 0xE87373, 0xF7D1D1], [0xFFFFFF, 0xD50000, 0xE45A5A, 0xAB0000], 0xAB0000, [0xD50000, 0xE45A5A, 0xAF0000, 0xDD2E2E, 0xD50000], 0xF9D9D9],
+      financas: [[0x0A0802, 0x1E1705, 0x4F3D0C, 0xA7821A, 0xF6BF26, 0xFADC88, 0xFDF3D8], [0xFFFFFF, 0xF6BF26, 0xF9D572, 0xC5991E], 0xC5991E, [0xF6BF26, 0xF9D572, 0xCA9D1F, 0xF8CB4D, 0xF6BF26], 0xFEF5DE],
+    }[cat];
+    const A = [0.45, 0.45, 0.30, 0.25];
+    return { lg: T[0].map(hx), bl: T[1].map((n, i) => [rgb(n), A[i]]), halo: rgb(T[2]), anel: T[3].map(hx), fio: hx(T[4]) };
+  }
+  // símbolo de cada categoria, desenhado como na placa: primeiro uma sombra 1 px abaixo, depois em branco
+  agSimbolo(x, cat, cx, cy, k) {
+    const L = v => Math.round(v * k);
+    for (const pass of [0, 1]) {
+      const ox = cx + (pass ? 0 : 2), oy = cy + (pass ? 0 : 2);
+      x.fillStyle = x.strokeStyle = pass ? '#FFFFFF' : 'rgba(16,16,26,.85)';
+      if (cat === 'financas') { x.font = `700 ${L(12)}px Inter, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('$', ox, oy + 1); }
+      else if (cat === 'estudos') { x.fillRect(ox - L(5), oy - L(3), L(5), L(7)); x.fillRect(ox + L(1), oy - L(3), L(5), L(7)); }
+      else if (cat === 'saude') { x.fillRect(ox - L(1), oy - L(4), L(3), L(9)); x.fillRect(ox - L(4), oy - L(1), L(9), L(3)); }
+    }
+  }
   pal(tp) {
     return {
       'Ensolarado': { lg: ['#140602', '#3a1204', '#8a2e0a', '#e2621c', '#ffa640', '#ffd98a', '#fff1c9'], bl: [['255,255,255', 0.55], ['255,120,40', 0.45], ['255,80,120', 0.25], ['255,210,90', 0.35]], halo: '190,95,40', anel: ['#FF7A2A', '#FFC24A', '#FF5A3C', '#FF4F8A', '#FF7A2A'], fio: '#FFF2DC' },
@@ -198,8 +220,9 @@ class Component extends DCLogic {
 
   halos() { return [[80, 220, 300, '80,55,170', 0.18], [520, 110, 280, '40,70,200', 0.10], [580, 420, 300, '160,60,150', 0.11]]; }
   pinta(c, f, t) {
-    const O = [["Voz", 120], ["Música", 182], ["Chuva", 282], ["Ensolarado", 344]];
-    O.forEach(([p, y], i) => { const P = this.pal(p); this.poe(c, 'a' + i, 56, y, 10, P); this.anel(c, 56, y, 11, P.anel, 0.3, i === 0 ? 0.7 : 0.3, i === 0 ? 0.3 : 0.18, P.fio); });
+    // 31/12: igual à placa: bolinha de vidro na cor da categoria do compromisso, com o símbolo dela em branco no centro
+    const O = [["estudos", 131], ["estudos", 193], ["saude", 293], ["financas", 355]];
+    O.forEach(([cat, y], i) => { const P = this.agPal(cat); this.poe(c, 'g' + cat, 48, y, 19, P); this.anel(c, 48, y, 20, P.anel, 0.3, 0.35, 0.22, P.fio); this.agSimbolo(f, cat, 48, y, 2.3); });
   }
   renderVals() {
     return Object.assign({ cvRef: (el) => { this.el = el; this.start(); }, fxRef: (el) => { this.fx = el; this.start(); } }, {});

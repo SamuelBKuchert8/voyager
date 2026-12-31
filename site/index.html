@@ -314,7 +314,7 @@ const SCR={
  wifi:['wifi','wifi','Redes Wi-Fi'],senha:['senha','senha','Senha'],conectando:['conectando','conectando','Conectando'],config:['config','config','Configurações'],micro:['micro','micro','Microfone'],diag:['diag','diag','Diagnóstico']};
 const screen=$('#screen'),cap=$('#cap'),EL={};
 for(const k in SCR){const[live,poster,,fill]=SCR[k];const d=document.createElement('div');d.className='scr';d.dataset.k=k;if(fill)d.dataset.fill='1';
- d.innerHTML=`<img src="telas/${poster}.webp?v=2814" alt="" width="640" height="480" decoding="async" loading="${k==='boot'?'eager':'lazy'}">`;screen.appendChild(d);EL[k]=d}
+ d.innerHTML=`<img src="telas/${poster}.webp?v=2815" alt="" width="640" height="480" decoding="async" loading="${k==='boot'?'eager':'lazy'}">`;screen.appendChild(d);EL[k]=d}
 let cur=null;
 /* a tela visível roda; as outras ficam pausadas (o quadro seguinte só é entregue a quem está aparecendo) */
 const fit=d=>{if(d._f&&!d.dataset.fill)d._f.style.transform=`scale(${screen.clientWidth/640})`};
